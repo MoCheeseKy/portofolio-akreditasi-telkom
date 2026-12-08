@@ -54,7 +54,7 @@ export const skemaEnv = z.object({
   SMTP_PASSWORD: teksOpsional,
   SMTP_FROM: teksOpsional,
 
-  // Rahasia pemanggil `GET /api/cron/notifikasi` (KF-PDK-04); kosong berarti pengingat terjadwal nonaktif.
+  // Rahasia pemanggil `GET /api/cron/notifications` (KF-PDK-04); kosong berarti pengingat terjadwal nonaktif.
   CRON_SECRET: teksOpsional.pipe(z.string().min(32, "minimal 32 karakter acak; buat dengan `openssl rand -base64 32`").optional()),
 });
 

@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:cakupan": "vitest run --coverage",
-    "demo:skenario": "vitest run --config vitest.demo.config.mts",
+    "test:coverage": "vitest run --coverage",
+    "demo:scenario": "vitest run --config vitest.demo.config.mts",
     "postinstall": "prisma generate"
   },
   "engines": {

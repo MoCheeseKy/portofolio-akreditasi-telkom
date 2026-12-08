@@ -6,10 +6,10 @@ import { nextCookies } from "better-auth/next-js";
 
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
-import { periksaKebijakanKataSandi } from "@/lib/kata-sandi";
-import { catatAudit, LINGKUP_UMUM } from "@/server/audit/catat";
+import { periksaKebijakanKataSandi } from "@/lib/password";
+import { catatAudit, LINGKUP_UMUM } from "@/server/audit/record";
 import { hashKataSandi, verifikasiKataSandi } from "./hash";
-import { masihTerkunci, pesanAkunTerkunci, setelahGagalMasuk } from "./penguncian";
+import { masihTerkunci, pesanAkunTerkunci, setelahGagalMasuk } from "./lockout";
 
 /** Masa sesi tanpa aktivitas (KF-AUT-10). */
 export const MASA_SESI_DETIK = 120 * 60;

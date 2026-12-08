@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 
 /*
  * Konfigurasi khusus skenario demo (`npm run demo:skenario`). Memakai alias yang sama dengan tes biasa, tetapi
- * hanya menjalankan `prisma/skenario-demo.ts` dan memuat `.env` agar layanan dapat mengakses basis data dan
+ * hanya menjalankan `prisma/demo-scenario.ts` dan memuat `.env` agar layanan dapat mengakses basis data dan
  * penyimpanan. Skenario ini MENGUBAH data pengembangan secara permanen; jangan jalankan terhadap produksi.
  */
 export default defineConfig({
@@ -16,7 +16,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["prisma/skenario-demo.ts"],
+    include: ["prisma/demo-scenario.ts"],
     env: loadEnv("", process.cwd(), ""),
     testTimeout: 600_000,
     hookTimeout: 600_000,

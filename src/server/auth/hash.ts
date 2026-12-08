@@ -1,7 +1,7 @@
 import "server-only";
 import { hash, verify } from "@node-rs/argon2";
 
-import { OPSI_ARGON2 } from "./opsi-argon2";
+import { OPSI_ARGON2 } from "./argon2-options";
 
 /** Hash kata sandi Argon2id untuk Better Auth (SDD 7.16). */
 export function hashKataSandi(kataSandi: string): Promise<string> {

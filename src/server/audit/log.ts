@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { AksiAudit } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/db";
-import type { LingkupPeran } from "@/lib/peran";
+import type { LingkupPeran } from "@/lib/roles";
 
 /*
  * Pembacaan log audit (UI-13, KF-PDK-01, SDD 9.3, 11.3). Admin dan Penjamin Mutu seluruh data

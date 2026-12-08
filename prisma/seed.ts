@@ -14,9 +14,9 @@ import "dotenv/config";
 import { hash, verify } from "@node-rs/argon2";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { Decimal, periksaBobotCpmk, periksaBobotKomponen } from "../src/lib/perhitungan";
-import { OPSI_ARGON2 } from "../src/server/auth/opsi-argon2";
-import { DOSEN_CONTOH, KODE_PRODI_CONTOH, PRODI_FIF, periksaDataDosen } from "./data-dosen";
+import { Decimal, periksaBobotCpmk, periksaBobotKomponen } from "../src/lib/calculations";
+import { OPSI_ARGON2 } from "../src/server/auth/argon2-options";
+import { DOSEN_CONTOH, KODE_PRODI_CONTOH, PRODI_FIF, periksaDataDosen } from "./lecturer-data";
 import { AspekCpl, Jenjang, LevelDokumen, PeranGlobal, PeranPengampu, Semester, StatusKeterkaitan } from "../src/generated/prisma/enums";
 
 const urlBasisData = process.env["DATABASE_URL"];

@@ -55,28 +55,38 @@ prisma/
   schema.prisma
   migrations/
   seed.ts
+  lecturer-data.ts
+  demo-scenario.ts
 prisma.config.ts
+public/
+  images/                    # auth-banner.svg, telkom-logo.png
 src/
-  app/                       # rute sesuai SDD 3.2
-    (auth)/masuk/
-    (app)/beranda/
-    (app)/admin/...
-    (app)/kurikulum/...
-    (app)/mata-kuliah/[id]/cpmk/
-    (app)/portofolio-mk/[id]/...
-    (app)/portofolio-prodi/[id]/
-    (app)/audit/
+  app/                       # thin route entrypoints, layouts, actions, API handlers
+    (auth)/login/
+    (main)/home/
+    (main)/account/password/
+    (main)/admin/...         # master-data/, parameters/, assignments/
+    (main)/curriculum/...    # cpl/, matrix/
+    (main)/courses/[id]/cpmk/
+    (main)/course-portfolios/[id]/...
+    (main)/program-portfolios/[id]/
+    (main)/audit/
     api/                     # Route Handler sesuai SDD 10.3
-  server/                    # modul layanan sesuai SDD 3.1
-    akses/  auth/  data-induk/  impor/  kurikulum/  nilai/
-    portofolio-mk/  portofolio-prodi/  dokumen/  laporan/
-    dasbor/  notifikasi/  audit/
+  components/
+    ui/                      # primitif shadcn/ui
+    _layouts/                # AuthLayout/, MainLayout/
+    _shared/                 # komponen reusable lintas halaman (PascalCase/)
+    _views/                  # komponen tampilan per fitur/halaman
+  server/                    # modul layanan server-only sesuai SDD 3.1
+    access/  audit/  auth/  course-portfolios/  curriculum/  dashboard/
+    documents/  grades/  imports/  master-data/  notifications/
+    program-portfolios/  reports/
   lib/
-    perhitungan/             # AB-01 s.d. AB-13, fungsi murni + tes
+    calculations/            # AB-01 s.d. AB-13, fungsi murni + tes
+    imports/                 # pembantu impor XLSX/CSV
     db.ts                    # PrismaClient + PrismaNeon (singleton)
     s3.ts                    # S3Client Neon Object Storage
     env.ts
-  components/
 ```
 
 ## 5. Aturan basis data
@@ -88,7 +98,7 @@ src/
 
 ## 6. Aturan perhitungan (paling penting)
 
-- Semua rumus berada di `src/lib/perhitungan/` sebagai fungsi murni dengan tanda tangan sesuai SDD 8.1. Fungsi ini tidak boleh mengimpor Prisma atau mengakses jaringan.
+- Semua rumus berada di `src/lib/calculations/` sebagai fungsi murni dengan tanda tangan sesuai SDD 8.1. Fungsi ini tidak boleh mengimpor Prisma atau mengakses jaringan.
 - Perhitungan hanya di server, tidak pernah di Client Component.
 - Setiap fungsi wajib punya tes Vitest yang mencakup seluruh kasus uji di SDD 8.1, termasuk CPL-02 = **70%** dan nilai akhir MK = **75,2**.
 - Tampilan dibulatkan 2 desimal; perhitungan antara memakai presisi penuh.
@@ -133,6 +143,8 @@ npx prisma generate         # bangkitkan Prisma Client
 npx prisma db seed          # isi data contoh
 npx prisma studio           # lihat isi database
 npx vitest run              # jalankan tes
+npm run test:coverage       # jalankan tes dengan cakupan (ambang 90%)
+npm run demo:scenario       # jalankan skenario demo ujung ke ujung
 npx tsc --noEmit            # cek tipe
 npm run lint                # cek lint
 ```

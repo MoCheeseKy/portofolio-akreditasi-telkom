@@ -17,8 +17,8 @@ export default defineConfig({
     // KNF-16: cakupan uji unit modul aturan bisnis perhitungan minimal 90%. Dijalankan dengan `npm run test:cakupan`.
     coverage: {
       provider: "v8",
-      include: ["src/lib/perhitungan/**/*.ts"],
-      exclude: ["src/lib/perhitungan/**/*.test.ts"],
+      include: ["src/lib/calculations/**/*.ts"],
+      exclude: ["src/lib/calculations/**/*.test.ts"],
       reporter: ["text", "html"],
       thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
     },

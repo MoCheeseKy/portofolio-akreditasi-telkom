@@ -1,6 +1,6 @@
 # SDD — Sistem Informasi Portofolio Capaian Pembelajaran Telkom University
 
-Versi 1.62 · 7 Desember 2026 · Penyusun: Muhammad Rizqie Sufiawan
+Versi 1.63 · 8 Desember 2026 · Penyusun: Muhammad Rizqie Sufiawan
 
 ## 1. Pendahuluan
 
@@ -81,6 +81,7 @@ Dokumen ini menjelaskan rancangan perangkat lunak Sistem Informasi Portofolio Ca
 | 1.60 | 7 Desember 2026 | Masuk hanya dengan nama pengguna dan kata sandi (SRS KF-AUT-01, 03 v1.2, keputusan pemilik produk): kolom `nama_pengguna` pada `pengguna` (5.5, migrasi `nama_pengguna`), `dosen.kode` wajib dan `dosen.nip` opsional (5.7, migrasi `dosen_kode_wajib`); surel hanya kunci internal Better Auth; rute `/lupa-sandi` dan `/atur-ulang-sandi` dihapus, Admin menetapkan kata sandi awal dan mengatur ulang kata sandi dosen (`aturKataSandiDosen`, 7.16 butir 1, 6–9, 12; 10.2); surel notifikasi dimatikan (7.14); impor dosen pengampu memakai kolom `kode_dosen` |
 | 1.61 | 7 Desember 2026 | Ubah kata sandi sendiri (SRS KF-AUT-11): rute `/akun/kata-sandi` (3.2) dari menu akun; Server Action `ubahKataSandi` (10.2); modul `src/server/auth/kata-sandi.ts` memverifikasi kata sandi saat ini, menulis hash baru, mencabut sesi lain, dan mencatat log audit tanpa nilai kata sandi (7.16 butir 13) |
 | 1.62 | 7 Desember 2026 | Kepala halaman dirapikan (keputusan pemilik produk): kepala hanya memuat aksi halaman, lonceng notifikasi, dan profil pengguna; pengalih peran aktif dan penyaring periode Beranda pindah ke menu profil (`ProfilPengguna`, properti `pilihanPeriode` pada `Halaman`); periode akademik aktif tampil di kaki bilah samping di atas tombol Keluar (`InfoPeriodeAktif`); teks banner halaman masuk rata tengah vertikal (3.3) |
+| 1.63 | 8 Desember 2026 | Penataan ulang struktur folder, penamaan folder, dan nama berkas ke bahasa Inggris mengikuti standar `telu-knowledge` (`src/components/{ui,_layouts,_shared,_views}`, `src/lib/calculations/`, `src/server/*`, `src/app/(auth)/login`, `src/app/(main)/*`, `/api/*`, `public/images/`, dan error boundaries App Router) tanpa mengubah skema basis data atau teks UI bahasa Indonesia (2, 3, 10.3, 11, 12) |
 
 ### 1.4 Keputusan Teknologi
 
@@ -98,7 +99,7 @@ Dokumen ini menjelaskan rancangan perangkat lunak Sistem Informasi Portofolio Ca
 | Excel | `exceljs` | Impor dan ekspor XLSX |
 | Arsip ZIP | `archiver` | Paket bukti ZIP yang dialirkan langsung ke respons (KF-LAP-05) |
 | Surel | Nodemailer melalui SMTP | Notifikasi dan atur ulang kata sandi |
-| Tes | Vitest + `@vitest/coverage-v8` | Tes unit modul perhitungan dan layanan; `npm run test:cakupan` mengukur cakupan `src/lib/perhitungan` dengan ambang 90% untuk pernyataan, cabang, fungsi, dan baris (KNF-16); `npm run demo:skenario` mengisi data demo ujung ke ujung di basis data pengembangan |
+| Tes | Vitest + `@vitest/coverage-v8` | Tes unit modul perhitungan dan layanan; `npm run test:coverage` mengukur cakupan `src/lib/calculations` dengan ambang 90% untuk pernyataan, cabang, fungsi, dan baris (KNF-16); `npm run demo:scenario` mengisi data demo ujung ke ujung di basis data pengembangan |
 
 ### 1.5 Istilah Teknis
 
@@ -121,9 +122,9 @@ flowchart TD
         UI[Server & Client Components<br/>layar UI-01 s.d. UI-13]
         SA[Server Actions<br/>mutasi formulir]
         RH[Route Handlers /api<br/>unduh, impor, ekspor]
-        AK[src/server/akses<br/>wajibSesi, wajibPeran, wajibLingkup]
+        AK[src/server/access<br/>wajibSesi, wajibPeran, wajibLingkup]
         SV[src/server/* modul layanan]
-        HT[src/lib/perhitungan<br/>fungsi murni AB-01 s.d. AB-13]
+        HT[src/lib/calculations<br/>fungsi murni AB-01 s.d. AB-13]
         UI --> SA
         UI --> RH
         SA --> AK --> SV
@@ -141,7 +142,7 @@ flowchart TD
 | Presentasi | Server dan Client Components | Menampilkan layar UI-01 sampai UI-13 sesuai peran aktif, validasi awal formulir |
 | Aplikasi | Server Actions dan Route Handlers | Titik masuk permintaan; memanggil pemeriksaan akses lalu modul layanan |
 | Aplikasi | `src/server/*` | Aturan bisnis, transisi status, transaksi, log audit |
-| Aplikasi | `src/lib/perhitungan` | Rumus capaian, tanpa akses basis data |
+| Aplikasi | `src/lib/calculations` | Rumus capaian, tanpa akses basis data |
 | Data | Neon PostgreSQL | Data transaksi dan salinan beku hasil perhitungan |
 | Data | Neon Object Storage | Dokumen unggahan dan berkas hasil ekspor |
 
@@ -151,44 +152,44 @@ Pekerjaan berat (impor berkas, ekspor PDF/ZIP) dijalankan sinkron di Route Handl
 
 ### 3.1 Modul Layanan
 
-Setiap modul berada di `src/server/<modul>/` dan hanya dipanggil dari Server Action atau Route Handler. Modul `perhitungan` di `src/lib/perhitungan/` tidak bergantung pada modul lain dan tidak mengakses basis data, sehingga seluruh rumus dapat diuji unit secara terpisah (SRS KNF-16).
+Setiap modul berada di `src/server/<modul>/` dan hanya dipanggil dari Server Action atau Route Handler. Modul `calculations` di `src/lib/calculations/` tidak bergantung pada modul lain dan tidak mengakses basis data, sehingga seluruh rumus dapat diuji unit secara terpisah (SRS KNF-16).
 
 | Modul | Tanggung jawab | Bergantung pada | Kebutuhan SRS |
 | --- | --- | --- | --- |
-| `auth` | Konfigurasi Better Auth, masuk, keluar, atur ulang kata sandi, penguncian akun | `akses`, `audit` | KF-AUT-01 s.d. 03, 09, 10 |
-| `akses` | Daftar peran dan lingkup pengguna, peran aktif, `wajibSesi`, `wajibPeran`, `wajibLingkup`, penugasan Kaprodi dan Koordinator | – | KF-AUT-04 s.d. 08 |
-| `data-induk` | CRUD fakultas, program studi, kurikulum, periode, dosen, mahasiswa, mata kuliah, kelas, peserta, data referensi, parameter | `akses`, `audit` | KF-DI-01, 02, 06 s.d. 08 |
-| `impor` | Templat impor, validasi per baris, pencocokan kunci alami, laporan kesalahan | `data-induk`, `nilai` | KF-DI-03 s.d. 05, KF-PMK-08 |
-| `kurikulum` | Profil Lulusan, CPL, CPMK, keterkaitan CPMK–CPL, validasi Kaprodi, matriks | `akses`, `audit` | KF-OBE-01 s.d. 10 |
-| `portofolio-mk` | Pembuatan portofolio per periode, rencana penilaian, analisis, CQI, transisi status kelas dan portofolio | `kurikulum`, `nilai`, `dokumen` | KF-PMK-01 s.d. 05, 09 s.d. 20 |
-| `nilai` | Penyimpanan nilai komponen per kelas, validasi rentang, perhitungan ulang | `perhitungan` | KF-PMK-06, 07 |
-| `portofolio-prodi` | Pembuatan portofolio per angkatan, rekapitulasi CPL, analisis, CQI, kesimpulan, lampiran, finalisasi | `kurikulum`, `dokumen` | KF-PPS-01 s.d. 19 |
-| `dokumen` | Unggah, unduh, daftar periksa dokumen wajib, larangan hapus setelah dikunci | `src/lib/s3` | KF-PMK-15, 16, KF-PPS-14 s.d. 16, KF-PDK-06, 07 |
-| `laporan` | Ekspor PDF, XLSX, dan ZIP | `dokumen` | KF-LAP-01 s.d. 05 |
-| `dasbor` | Kueri ringkasan per peran | `akses` | KF-LAP-06 s.d. 08 |
-| `notifikasi` | Notifikasi aplikasi dan surel | – | KF-PDK-04 |
+| `auth` | Konfigurasi Better Auth, masuk, keluar, atur ulang kata sandi, penguncian akun | `access`, `audit` | KF-AUT-01 s.d. 03, 09, 10 |
+| `access` | Daftar peran dan lingkup pengguna, peran aktif, `wajibSesi`, `wajibPeran`, `wajibLingkup`, penugasan Kaprodi dan Koordinator | – | KF-AUT-04 s.d. 08 |
+| `master-data` | CRUD fakultas, program studi, kurikulum, periode, dosen, mahasiswa, mata kuliah, kelas, peserta, data referensi, parameter | `access`, `audit` | KF-DI-01, 02, 06 s.d. 08 |
+| `imports` | Templat impor, validasi per baris, pencocokan kunci alami, laporan kesalahan | `master-data`, `grades` | KF-DI-03 s.d. 05, KF-PMK-08 |
+| `curriculum` | Profil Lulusan, CPL, CPMK, keterkaitan CPMK–CPL, validasi Kaprodi, matriks | `access`, `audit` | KF-OBE-01 s.d. 10 |
+| `course-portfolios` | Pembuatan portofolio per periode, rencana penilaian, analisis, CQI, transisi status kelas dan portofolio | `curriculum`, `grades`, `documents` | KF-PMK-01 s.d. 05, 09 s.d. 20 |
+| `grades` | Penyimpanan nilai komponen per kelas, validasi rentang, perhitungan ulang | `calculations` | KF-PMK-06, 07 |
+| `program-portfolios` | Pembuatan portofolio per angkatan, rekapitulasi CPL, analisis, CQI, kesimpulan, lampiran, finalisasi | `curriculum`, `documents` | KF-PPS-01 s.d. 19 |
+| `documents` | Unggah, unduh, daftar periksa dokumen wajib, larangan hapus setelah dikunci | `src/lib/s3` | KF-PMK-15, 16, KF-PPS-14 s.d. 16, KF-PDK-06, 07 |
+| `reports` | Ekspor PDF, XLSX, dan ZIP | `documents` | KF-LAP-01 s.d. 05 |
+| `dashboard` | Kueri ringkasan per peran | `access` | KF-LAP-06 s.d. 08 |
+| `notifications` | Notifikasi aplikasi dan surel | – | KF-PDK-04 |
 | `audit` | Pencatatan log audit, catatan tinjauan, pembukaan kunci oleh Admin | – | KF-PDK-01 s.d. 03, 05 |
 
-Modul `perhitungan` (`src/lib/perhitungan/`) memuat fungsi murni AB-01 s.d. AB-13 (KF-HIT-02, 06). Berkas infrastruktur: `src/lib/db.ts` (PrismaClient + PrismaNeon, singleton), `src/lib/s3.ts` (S3Client dengan `forcePathStyle: true`), `src/lib/env.ts` (validasi variabel lingkungan dengan Zod).
+Modul `calculations` (`src/lib/calculations/`) memuat fungsi murni AB-01 s.d. AB-13 (KF-HIT-02, 06). Berkas infrastruktur: `src/lib/db.ts` (PrismaClient + PrismaNeon, singleton), `src/lib/s3.ts` (S3Client dengan `forcePathStyle: true`), `src/lib/env.ts` (validasi variabel lingkungan dengan Zod).
 
 ### 3.2 Struktur Rute
 
-Peran aktif disimpan pada cookie `peran_aktif` (`HttpOnly`, `SameSite=Lax`, 30 hari, dihapus saat keluar) dan divalidasi ulang di server pada setiap permintaan (bagian 9). Mengganti peran membawa pengguna ke `/beranda`.
+Peran aktif disimpan pada cookie `peran_aktif` (`HttpOnly`, `SameSite=Lax`, 30 hari, dihapus saat keluar) dan divalidasi ulang di server pada setiap permintaan (bagian 9). Mengganti peran membawa pengguna ke `/home`.
 
 | Rute | Layar SRS | Peran |
 | --- | --- | --- |
-| `/masuk` | UI-01 | Semua (tanpa sesi) |
-| `/akun/kata-sandi` | UI-01 | Semua pengguna yang masuk |
-| `/beranda` | UI-02 | Semua |
-| `/admin/data-induk/*`, `/admin/penugasan` | UI-03, UI-04 | Admin |
-| `/admin/parameter` | UI-05 | Admin, Kaprodi (kurikulum program studinya) |
-| `/admin/data-induk/perguruan-tinggi`, `…/fakultas`, `…/program-studi`, `…/kurikulum`, `…/mata-kuliah`, `…/kelas` (penyaring `?periode=`), `…/kelas/[id]` (pengampu dan peserta), `…/dosen`, `…/mahasiswa`, `…/periode`, `…/metode-pembelajaran`, `…/teknik-asesmen`, `…/jenis-dokumen` (`/admin/data-induk` mengalihkan ke tab pertama; tab lain ditambahkan bersama modulnya) | UI-03 | Admin |
-| `/kurikulum/cpl` (penyaring `?kurikulum=`, bawaan kurikulum aktif terbaru program studinya), `/kurikulum/matriks` | UI-06, UI-08 | Kaprodi |
-| `/mata-kuliah/[id]/cpmk` (hanya mata kuliah pada peran Koordinator aktif); `/mata-kuliah` mengalihkan ke sana dan menjadi tautan menu "CPMK Mata Kuliah" | UI-07 | Koordinator Mata Kuliah |
-| `/portofolio-mk` (daftar menurut lingkup peran, penyaring `?periode=` bawaan periode aktif; Koordinator dialihkan ke portofolio pada peran aktifnya, Dosen melihat periode perannya) | UI-09 | Admin, Dosen, Koordinator, Kaprodi, Penjamin Mutu |
-| `/portofolio-mk/[id]` (bagian templat lewat `?bagian=identitas`, `cpmk`, `penilaian`, `analisis`, `cqi`, `dokumen`; UI-11 berada pada tabel kelas di bagian Identitas, dengan tombol Verifikasi dan Kembalikan untuk Koordinator pada kelas berstatus Diajukan; bagian Analisis memuat penyunting analisis singkat untuk Koordinator dan catatan analisis kelas untuk dosen pengampunya) | UI-09, UI-11 | Admin (baca, 9.3), Dosen, Koordinator, Kaprodi, Penjamin Mutu |
-| `/portofolio-mk/[id]/kelas/[kelasId]/nilai` (dibuka dari tabel kelas di bagian Identitas; Dosen hanya melihat tautan kelas yang diampunya; memuat tombol Ajukan untuk Dosen dan tombol Verifikasi serta Kembalikan untuk Koordinator) | UI-10 | Dosen pengampu (ubah); Admin, Koordinator, Kaprodi, Penjamin Mutu (baca sesuai lingkup, 9.3) |
-| `/portofolio-prodi/[id]` | UI-12 | Kaprodi, Penjamin Mutu |
+| `/login` | UI-01 | Semua (tanpa sesi) |
+| `/account/password` | UI-01 | Semua pengguna yang masuk |
+| `/home` | UI-02 | Semua |
+| `/admin/master-data/*`, `/admin/assignments` | UI-03, UI-04 | Admin |
+| `/admin/parameters` | UI-05 | Admin, Kaprodi (kurikulum program studinya) |
+| `/admin/master-data/universities`, `…/faculties`, `…/study-programs`, `…/curricula`, `…/courses`, `…/classes` (penyaring `?periode=`), `…/classes/[id]` (pengampu dan peserta), `…/lecturers`, `…/students`, `…/periods`, `…/learning-methods`, `…/assessment-techniques`, `…/document-types` (`/admin/master-data` mengalihkan ke tab pertama) | UI-03 | Admin |
+| `/curriculum/cpl` (penyaring `?kurikulum=`, bawaan kurikulum aktif terbaru program studinya), `/curriculum/matrix` | UI-06, UI-08 | Kaprodi |
+| `/courses/[id]/cpmk` (hanya mata kuliah pada peran Koordinator aktif); `/courses` mengalihkan ke sana dan menjadi tautan menu "CPMK Mata Kuliah" | UI-07 | Koordinator Mata Kuliah |
+| `/course-portfolios` (daftar menurut lingkup peran, penyaring `?periode=` bawaan periode aktif; Koordinator dialihkan ke portofolio pada peran aktifnya, Dosen melihat periode perannya) | UI-09 | Admin, Dosen, Koordinator, Kaprodi, Penjamin Mutu |
+| `/course-portfolios/[id]` (bagian templat lewat `?bagian=identitas`, `cpmk`, `penilaian`, `analisis`, `cqi`, `dokumen`; UI-11 berada pada tabel kelas di bagian Identitas, dengan tombol Verifikasi dan Kembalikan untuk Koordinator pada kelas berstatus Diajukan; bagian Analisis memuat penyunting analisis singkat untuk Koordinator dan catatan analisis kelas untuk dosen pengampunya) | UI-09, UI-11 | Admin (baca, 9.3), Dosen, Koordinator, Kaprodi, Penjamin Mutu |
+| `/course-portfolios/[id]/classes/[classId]/grades` (dibuka dari tabel kelas di bagian Identitas; Dosen hanya melihat tautan kelas yang diampunya; memuat tombol Ajukan untuk Dosen dan tombol Verifikasi serta Kembalikan untuk Koordinator) | UI-10 | Dosen pengampu (ubah); Admin, Koordinator, Kaprodi, Penjamin Mutu (baca sesuai lingkup, 9.3) |
+| `/program-portfolios/[id]` | UI-12 | Kaprodi, Penjamin Mutu |
 | `/audit` | UI-13 | Admin, Penjamin Mutu, Kaprodi |
 
 ### 3.3 Rancangan Antarmuka
@@ -201,15 +202,15 @@ Design system diadaptasi dari App-SoC (repositori `Apps-SOC/frontend`, cabang `d
 | Warna | Satu warna utama merah Telkom `#b6252a` (hover `#9e1a1e`), skala `maroon-50…900`, abu-abu netral saja; status `success`, `warning`, `info`, `destructive`. Mode gelap tidak dipakai |
 | Huruf | Geist untuk teks dan Poppins untuk judul, dimuat dengan `next/font`; utilitas `type-*` (tinggi baris 127%) di `globals.css` |
 | Tombol | Tinggi bawaan 40px, varian `outline-primary` untuk aksi sekunder, properti `isLoading` |
-| Tata letak | `src/app/(app)/layout.tsx`: bilah samping 256px yang dapat diciutkan menjadi rel 48px dan terbentang saat kursor diam di atasnya (layar ≥ 1024px); di bawah 1024px diganti bilah atas dengan laci menu (KNF-15) |
-| Halaman | Komponen server `Halaman` (`src/components/tata-letak/halaman.tsx`): judul merah `text-2xl` tebal dengan subjudul; di kanan hanya slot aksi halaman, lonceng notifikasi, dan profil pengguna; isi di dalam kartu `rounded-2xl shadow-card`. Periode akademik aktif tampil di kaki bilah samping, di atas tombol Keluar (`InfoPeriodeAktif`). Dirender per permintaan (`connection()`) |
-| Menu | `src/components/tata-letak/menu.ts`: menu dikelompokkan dan disaring menurut peran aktif (`menuUntukPeran`); menyembunyikan menu tidak menggantikan pemeriksaan di server (9.2) |
-| Peran | Jenis peran aktif dan labelnya di `src/lib/peran.ts`: ADMIN (termasuk ADMIN_FAKULTAS), PENJAMIN_MUTU, KAPRODI, KOORDINATOR, DOSEN |
+| Tata letak | `src/app/(main)/layout.tsx` + `src/components/_layouts/MainLayout/`: bilah samping 256px yang dapat diciutkan menjadi rel 48px dan terbentang saat kursor diam di atasnya (layar ≥ 1024px); di bawah 1024px diganti bilah atas dengan laci menu (KNF-15) |
+| Halaman | Komponen server `Halaman` (`src/components/_shared/PageContainer/index.tsx`): judul merah `text-2xl` tebal dengan subjudul; di kanan hanya slot aksi halaman, lonceng notifikasi, dan profil pengguna; isi di dalam kartu `rounded-2xl shadow-card`. Periode akademik aktif tampil di kaki bilah samping, di atas tombol Keluar (`InfoPeriodeAktif`). Dirender per permintaan (`connection()`) |
+| Menu | `src/components/_layouts/MainLayout/menu.ts`: menu dikelompokkan dan disaring menurut peran aktif (`menuUntukPeran`); menyembunyikan menu tidak menggantikan pemeriksaan di server (9.2) |
+| Peran | Jenis peran aktif dan labelnya di `src/lib/roles.ts`: ADMIN (termasuk ADMIN_FAKULTAS), PENJAMIN_MUTU, KAPRODI, KOORDINATOR, DOSEN |
 | Menu profil | `ProfilPengguna` di kepala setiap halaman hanya menampilkan avatar dan nama. Menunya memuat nama dan nama pengguna, pilihan peran aktif beserta lingkupnya (misalnya "Koordinator Mata Kuliah · Struktur Data — 2026/2027 Ganjil"; KF-AUT-04), penyaring periode akademik bila halaman mengirim `pilihanPeriode` (Beranda; parameter URL `?periode=`), Ubah kata sandi, dan Keluar |
 | Akses ditolak | Halaman yang perannya tidak sesuai menampilkan `AksesDitolak` (ikon perisai, penyebab, dan petunjuk memilih peran lain) di dalam kerangka `Halaman` |
-| Tabel data | `TabelData` (`src/components/data/tabel-data.tsx`, TanStack Table v9 dengan fitur pengurutan, pencarian global, dan halaman 20 baris di klien). Kolom didefinisikan di komponen klien per entitas dengan `createColumnHelper<FiturTabel, Baris>()`; aksi baris berupa tombol ikon berlabel (`aria-label` dan tooltip) |
-| Formulir | `DialogFormulir` (`src/components/formulir/dialog-formulir.tsx`): formulir tambah/ubah di dalam dialog, memanggil Server Action lewat `useActionState`, menampilkan pesan dan galat per field, dan setelah gagal memasang ulang bidang dengan isian terakhir (React mengosongkan formulir setelah aksi). Bidang: `BidangIsian` dan `BidangPilihan` (Select Base UI dengan isian tersembunyi `name`) |
-| Konfirmasi | `KonfirmasiAksi` (`src/components/data/konfirmasi-aksi.tsx`): dialog peringatan untuk aksi satu klik (nonaktifkan, aktifkan, tutup periode); aksi yang tidak dapat dibatalkan menyebutkannya dengan huruf tebal |
+| Tabel data | `TabelData` (`src/components/_shared/DataTable/index.tsx`, TanStack Table v9 dengan fitur pengurutan, pencarian global, dan halaman 20 baris di klien). Kolom didefinisikan di komponen klien per entitas dengan `createColumnHelper<FiturTabel, Baris>()`; aksi baris berupa tombol ikon berlabel (`aria-label` dan tooltip) |
+| Formulir | `DialogFormulir` (`src/components/_shared/FormDialog/index.tsx`): formulir tambah/ubah di dalam dialog, memanggil Server Action lewat `useActionState`, menampilkan pesan dan galat per field, dan setelah gagal memasang ulang bidang dengan isian terakhir (React mengosongkan formulir setelah aksi). Bidang: `BidangIsian` dan `BidangPilihan` (`src/components/_shared/FormFields/`, Select Base UI dengan isian tersembunyi `name`) |
+| Konfirmasi | `KonfirmasiAksi` (`src/components/_shared/ConfirmAction/index.tsx`): dialog peringatan untuk aksi satu klik (nonaktifkan, aktifkan, tutup periode); aksi yang tidak dapat dibatalkan menyebutkannya dengan huruf tebal |
 
 ## 4. Rancangan Basis Data
 
@@ -1154,19 +1155,19 @@ C = membuat, R = membaca, U = mengubah, V = memverifikasi, mengunci, atau memfin
 | Metode | Jalur | Peran | Fungsi |
 | --- | --- | --- | --- |
 | GET, POST | `/api/auth/[...all]` | Publik | Penanganan Better Auth (masuk, keluar, atur ulang kata sandi) |
-| GET | `/api/impor/templat/[jenis]` | Admin | Unduh templat impor XLSX data induk |
-| GET | `/api/kelas/[id]/nilai/templat` | Dosen pengampu | Unduh templat impor nilai kelas (9.2): peserta aktif dan nilai tersimpan |
-| POST | `/api/impor/[jenis]` | Admin | Unggah dan proses berkas impor data induk (multipart, isian `berkas`); berkas asli disimpan ke bucket `temporary`, lalu mengembalikan `{ ok: true, data: LaporanImpor }` berisi jumlah ditambah, diperbarui, tidak berubah, dan baris gagal beserta alasannya. Galat berkas (format, kolom wajib hilang, kosong, terlalu besar) dikembalikan sebagai `{ ok: false, … }` dengan HTTP 400; akses ditolak dengan HTTP 403 |
-| POST | `/api/kelas/[id]/nilai/impor` | Dosen pengampu | Membaca berkas nilai kelas (multipart, isian `berkas`) selama nilai kelas dapat diubah; berkas asli disimpan ke bucket `temporary`, lalu mengembalikan `{ ok: true, data: { jumlahBaris, sel, gagal } }`. `sel` berisi `{ kelasMahasiswaId, komponenPenilaianId, nilai }` untuk mengisi tabel UI-10 dan kosong bila `gagal` berisi baris. Tidak ada nilai yang disimpan; penyimpanan lewat `simpanNilaiKelas`. Galat berkas (format, kolom, kosong, terlalu besar) dan nilai yang terkunci dikembalikan sebagai `{ ok: false, … }` dengan HTTP 400; akses ditolak dengan HTTP 403 |
-| POST | `/api/dokumen` | Dosen pengampu, Koordinator, Kaprodi (lingkup portofolio) | Bila formulir membawa `portofolioProdiId`: Kaprodi mengunggah dokumen Portofolio Program Studi (multipart: `portofolioProdiId`, `jenisDokumenId` tingkat `PROGRAM_STUDI` yang bukan bangkitan Sistem, `berkas`) dengan pemeriksaan berkas yang sama, kunci objek `portofolio-prodi/{id}/{kodeJenis}/{uuid}.{ext}`, selama portofolio DRAF dan periode belum ditutup (KF-PPS-16). Selain itu: unggah dokumen Portofolio Mata Kuliah (multipart: `portofolioMkId`, `jenisDokumenId`, `kelasId` berisi ID kelas atau `mk` untuk tingkat mata kuliah, `berkas`) ke bucket `document` (9.2). Urutan: `Origin`, peran, lingkup, aturan pengunggah, ukuran (≤ 20 MB), format dari isi berkas, keadaan portofolio dan jenis, `PutObject`, lalu pencatatan; bila pencatatan gagal, objeknya dihapus. Mengembalikan `{ ok: true, data: { id } }`; galat isian dengan HTTP 400 dan `rincian` per bidang, akses ditolak HTTP 403 |
-| GET | `/api/dokumen/[id]` | Semua peran dalam lingkup portofolio | Mengalihkan (302) ke presigned URL `GetObject` berumur 5 menit dengan `Content-Disposition: attachment` berisi nama asli berkas; dokumen yang tidak ada atau di luar lingkup dijawab 404 atau 403. Lingkup diperiksa terhadap Portofolio Mata Kuliah atau Portofolio Program Studi pemilik dokumen |
-| DELETE | `/api/dokumen/[id]` | Dosen (unggahan sendiri), Koordinator, Kaprodi (lingkup portofolio) | Hapus catatan dokumen selama portofolio DRAF dan periode belum ditutup (9.2), lalu menghapus objeknya; kegagalan menghapus objek setelah catatan terhapus hanya dicatat di log server. Dokumen Portofolio Program Studi hanya dihapus Kaprodi, dan lampiran bangkitan Sistem tidak dapat dihapus |
-| GET | `/api/laporan/portofolio-mk/[id]/pdf` | Sesuai lingkup | Ekspor PDF Portofolio Mata Kuliah: portofolio Dikunci dialihkan (302) ke `/api/dokumen/[id]` milik PDF yang tersimpan saat penguncian; portofolio Draf, atau Dikunci tanpa PDF tersimpan, dibangkitkan saat diminta |
-| GET | `/api/laporan/portofolio-prodi/[id]/lampiran/[jenis]` | Admin, Penjamin Mutu, Kaprodi (lingkup portofolio) | Lampiran XLSX bagian 8 (KF-PPS-14), `jenis` = `rekap-nilai-cpmk` atau `matriks`: portofolio FINAL yang menyimpan lampirannya dialihkan (302) ke `/api/dokumen/[id]`; selain itu dibangkitkan saat diminta dengan nama berkas bertanda "(Draf)" (8.4) |
-| GET | `/api/laporan/portofolio-prodi/[id]/pdf` | Admin, Penjamin Mutu, Kaprodi (lingkup portofolio) | Ekspor PDF Portofolio Program Studi (KF-LAP-02, 03): portofolio FINAL dialihkan (302) ke `/api/dokumen/[id]` milik PDF yang tersimpan saat finalisasi; portofolio Draf, atau FINAL tanpa PDF tersimpan, dibangkitkan saat diminta dengan tanda air dan nama berkas bertanda "(Draf)" bila Draf |
-| GET | `/api/cron/notifikasi` | Penjadwal (bukan pengguna): `Authorization: Bearer <CRON_SECRET>` | Pengingat terjadwal KF-PDK-04 (7.14 butir 3) dalam satu transaksi, lalu surel; mengembalikan jumlah notifikasi tenggat dan CQI serta surel terkirim dan gagal. Tanpa `CRON_SECRET` dijawab 503 `TIDAK_AKTIF`; header tidak cocok dijawab 401. Dijadwalkan sekali sehari pukul 00.00 UTC (07.00 WIB) lewat `vercel.json` atau cron server |
-| GET | `/api/laporan/portofolio-mk/[id]/xlsx`, `/api/laporan/portofolio-prodi/[id]/xlsx` | Sesuai lingkup (Portofolio Program Studi: Admin, Penjamin Mutu, Kaprodi) | Ekspor XLSX (KF-LAP-04), satu buku kerja per portofolio yang selalu disusun saat diminta. Portofolio Mata Kuliah: lembar "Nilai CPMK per Mahasiswa" (nilai komponen, nilai CPMK, dan nilai akhir) dan "Rekap CPMK" (per kelas dan gabungan); Draf memakai CPMK aktif, rekap tersimpan, serta T dan S kurikulum, Dikunci memakai salinan beku (8.3). Portofolio Program Studi: lembar "Rekap CPL" (kontributor, skor, total, capaian, status), "Nilai CPMK per Mahasiswa", dan "Matriks CPMK–CPL"; Draf dari data terkini, Final dari rekap CPL beku (8.4) dan salinan lembar lampiran XLSX yang disimpan saat finalisasi (atau data terkini bila tidak tersimpan). Kepala setiap lembar menyebutkan sumber data; nama berkas Draf bertanda "(Draf)" |
-| GET | `/api/laporan/portofolio-mk/[id]/zip`, `/api/laporan/portofolio-prodi/[id]/zip` | Sesuai lingkup (Portofolio Program Studi: Admin, Penjamin Mutu, Kaprodi) | Paket bukti ZIP (KF-LAP-05) yang dialirkan langsung: PDF portofolio di akar (PDF tersimpan bila Dikunci atau Final, selain itu dibangkitkan saat diminta), lalu seluruh catatan `dokumen` milik portofolio itu, unggahan maupun bangkitan, dalam satu folder per nama jenis dokumen; dokumen tingkat kelas diberi awalan kode kelas, nama yang sama diberi nomor " (2)", dan karakter terlarang diganti "-". Paket Portofolio Program Studi tidak memuat berkas milik Portofolio Mata Kuliah. Tersedia juga selama Draf dengan nama "Paket Bukti … (Draf).zip". Objek diambil satu per satu; bila satu objek gagal diambil, arus dihentikan sehingga unduhan gagal, bukan tidak lengkap |
+| GET | `/api/imports/templates/[type]` | Admin | Unduh templat impor XLSX data induk |
+| GET | `/api/classes/[id]/grades/template` | Dosen pengampu | Unduh templat impor nilai kelas (9.2): peserta aktif dan nilai tersimpan |
+| POST | `/api/imports/[type]` | Admin | Unggah dan proses berkas impor data induk (multipart, isian `berkas`); berkas asli disimpan ke bucket `temporary`, lalu mengembalikan `{ ok: true, data: LaporanImpor }` berisi jumlah ditambah, diperbarui, tidak berubah, dan baris gagal beserta alasannya. Galat berkas (format, kolom wajib hilang, kosong, terlalu besar) dikembalikan sebagai `{ ok: false, … }` dengan HTTP 400; akses ditolak dengan HTTP 403 |
+| POST | `/api/classes/[id]/grades/import` | Dosen pengampu | Membaca berkas nilai kelas (multipart, isian `berkas`) selama nilai kelas dapat diubah; berkas asli disimpan ke bucket `temporary`, lalu mengembalikan `{ ok: true, data: { jumlahBaris, sel, gagal } }`. `sel` berisi `{ kelasMahasiswaId, komponenPenilaianId, nilai }` untuk mengisi tabel UI-10 dan kosong bila `gagal` berisi baris. Tidak ada nilai yang disimpan; penyimpanan lewat `simpanNilaiKelas`. Galat berkas (format, kolom, kosong, terlalu besar) dan nilai yang terkunci dikembalikan sebagai `{ ok: false, … }` dengan HTTP 400; akses ditolak dengan HTTP 403 |
+| POST | `/api/documents` | Dosen pengampu, Koordinator, Kaprodi (lingkup portofolio) | Bila formulir membawa `portofolioProdiId`: Kaprodi mengunggah dokumen Portofolio Program Studi (multipart: `portofolioProdiId`, `jenisDokumenId` tingkat `PROGRAM_STUDI` yang bukan bangkitan Sistem, `berkas`) dengan pemeriksaan berkas yang sama, kunci objek `portofolio-prodi/{id}/{kodeJenis}/{uuid}.{ext}`, selama portofolio DRAF dan periode belum ditutup (KF-PPS-16). Selain itu: unggah dokumen Portofolio Mata Kuliah (multipart: `portofolioMkId`, `jenisDokumenId`, `kelasId` berisi ID kelas atau `mk` untuk tingkat mata kuliah, `berkas`) ke bucket `document` (9.2). Urutan: `Origin`, peran, lingkup, aturan pengunggah, ukuran (≤ 20 MB), format dari isi berkas, keadaan portofolio dan jenis, `PutObject`, lalu pencatatan; bila pencatatan gagal, objeknya dihapus. Mengembalikan `{ ok: true, data: { id } }`; galat isian dengan HTTP 400 dan `rincian` per bidang, akses ditolak HTTP 403 |
+| GET | `/api/documents/[id]` | Semua peran dalam lingkup portofolio | Mengalihkan (302) ke presigned URL `GetObject` berumur 5 menit dengan `Content-Disposition: attachment` berisi nama asli berkas; dokumen yang tidak ada atau di luar lingkup dijawab 404 atau 403. Lingkup diperiksa terhadap Portofolio Mata Kuliah atau Portofolio Program Studi pemilik dokumen |
+| DELETE | `/api/documents/[id]` | Dosen (unggahan sendiri), Koordinator, Kaprodi (lingkup portofolio) | Hapus catatan dokumen selama portofolio DRAF dan periode belum ditutup (9.2), lalu menghapus objeknya; kegagalan menghapus objek setelah catatan terhapus hanya dicatat di log server. Dokumen Portofolio Program Studi hanya dihapus Kaprodi, dan lampiran bangkitan Sistem tidak dapat dihapus |
+| GET | `/api/reports/course-portfolios/[id]/pdf` | Sesuai lingkup | Ekspor PDF Portofolio Mata Kuliah: portofolio Dikunci dialihkan (302) ke `/api/documents/[id]` milik PDF yang tersimpan saat penguncian; portofolio Draf, atau Dikunci tanpa PDF tersimpan, dibangkitkan saat diminta |
+| GET | `/api/reports/program-portfolios/[id]/attachments/[type]` | Admin, Penjamin Mutu, Kaprodi (lingkup portofolio) | Lampiran XLSX bagian 8 (KF-PPS-14), `type` = `rekap-nilai-cpmk` atau `matriks`: portofolio FINAL yang menyimpan lampirannya dialihkan (302) ke `/api/documents/[id]`; selain itu dibangkitkan saat diminta dengan nama berkas bertanda "(Draf)" (8.4) |
+| GET | `/api/reports/program-portfolios/[id]/pdf` | Admin, Penjamin Mutu, Kaprodi (lingkup portofolio) | Ekspor PDF Portofolio Program Studi (KF-LAP-02, 03): portofolio FINAL dialihkan (302) ke `/api/documents/[id]` milik PDF yang tersimpan saat finalisasi; portofolio Draf, atau FINAL tanpa PDF tersimpan, dibangkitkan saat diminta dengan tanda air dan nama berkas bertanda "(Draf)" bila Draf |
+| GET | `/api/cron/notifications` | Penjadwal (bukan pengguna): `Authorization: Bearer <CRON_SECRET>` | Pengingat terjadwal KF-PDK-04 (7.14 butir 3) dalam satu transaksi, lalu surel; mengembalikan jumlah notifikasi tenggat dan CQI serta surel terkirim dan gagal. Tanpa `CRON_SECRET` dijawab 503 `TIDAK_AKTIF`; header tidak cocok dijawab 401. Dijadwalkan sekali sehari pukul 00.00 UTC (07.00 WIB) lewat `vercel.json` atau cron server |
+| GET | `/api/reports/course-portfolios/[id]/xlsx`, `/api/reports/program-portfolios/[id]/xlsx` | Sesuai lingkup (Portofolio Program Studi: Admin, Penjamin Mutu, Kaprodi) | Ekspor XLSX (KF-LAP-04), satu buku kerja per portofolio yang selalu disusun saat diminta. Portofolio Mata Kuliah: lembar "Nilai CPMK per Mahasiswa" (nilai komponen, nilai CPMK, dan nilai akhir) dan "Rekap CPMK" (per kelas dan gabungan); Draf memakai CPMK aktif, rekap tersimpan, serta T dan S kurikulum, Dikunci memakai salinan beku (8.3). Portofolio Program Studi: lembar "Rekap CPL" (kontributor, skor, total, capaian, status), "Nilai CPMK per Mahasiswa", dan "Matriks CPMK–CPL"; Draf dari data terkini, Final dari rekap CPL beku (8.4) dan salinan lembar lampiran XLSX yang disimpan saat finalisasi (atau data terkini bila tidak tersimpan). Kepala setiap lembar menyebutkan sumber data; nama berkas Draf bertanda "(Draf)" |
+| GET | `/api/reports/course-portfolios/[id]/zip`, `/api/reports/program-portfolios/[id]/zip` | Sesuai lingkup (Portofolio Program Studi: Admin, Penjamin Mutu, Kaprodi) | Paket bukti ZIP (KF-LAP-05) yang dialirkan langsung: PDF portofolio di akar (PDF tersimpan bila Dikunci atau Final, selain itu dibangkitkan saat diminta), lalu seluruh catatan `dokumen` milik portofolio itu, unggahan maupun bangkitan, dalam satu folder per nama jenis dokumen; dokumen tingkat kelas diberi awalan kode kelas, nama yang sama diberi nomor " (2)", dan karakter terlarang diganti "-". Paket Portofolio Program Studi tidak memuat berkas milik Portofolio Mata Kuliah. Tersedia juga selama Draf dengan nama "Paket Bukti … (Draf).zip". Objek diambil satu per satu; bila satu objek gagal diambil, arus dihentikan sehingga unduhan gagal, bukan tidak lengkap |
 
 Data untuk halaman (daftar portofolio, isi portofolio, matriks, dasbor, log audit) dibaca langsung oleh Server Components melalui modul layanan, setelah pemeriksaan akses yang sama.
 
@@ -1181,7 +1182,7 @@ Data untuk halaman (daftar portofolio, isi portofolio, matriks, dasbor, log audi
 | Penyadapan | HTTPS dengan TLS 1.2+, HSTS dari platform hosting, cookie sesi `Secure`, `HttpOnly`, `SameSite=Lax` | KNF-06 |
 | Injeksi SQL | Seluruh akses melalui Prisma; kueri mentah hanya dengan `$queryRaw` bertemplat (parameter terikat), tidak pernah `$queryRawUnsafe` dengan masukan pengguna | KNF-07 |
 | XSS | Keluaran di-*escape* oleh React; tidak memakai `dangerouslySetInnerHTML` untuk masukan pengguna; header Content-Security-Policy | KNF-07 |
-| CSRF | Pemeriksaan asal bawaan Server Actions; Route Handler yang mengubah data memeriksa header `Origin` dengan `tolakAsalAsing` (`src/server/akses/asal.ts`): asal sah adalah `BETTER_AUTH_URL` atau host penerima permintaan, dan permintaan tanpa `Origin` ditolak (HTTP 403, `ASAL_DITOLAK`) | KNF-07 |
+| CSRF | Pemeriksaan asal bawaan Server Actions; Route Handler yang mengubah data memeriksa header `Origin` dengan `tolakAsalAsing` (`src/server/access/origin.ts`): asal sah adalah `BETTER_AUTH_URL` atau host penerima permintaan, dan permintaan tanpa `Origin` ditolak (HTTP 403, `ASAL_DITOLAK`) | KNF-07 |
 | Akses di luar lingkup | `wajibSesi`, `wajibPeran`, `wajibLingkup` pada setiap Server Action dan Route Handler; uji otomatis per peran | KF-AUT-06, KNF-08 |
 | Berkas berbahaya | Validasi tipe dari isi berkas (*magic bytes*), batas 20 MB, nama objek acak | KF-PDK-06 |
 | Kebocoran rahasia | `.env` tidak di-commit; variabel divalidasi di `src/lib/env.ts`; rahasia tidak pernah dicetak ke log | – |
@@ -1216,7 +1217,7 @@ Neon Object Storage diakses dengan `@aws-sdk/client-s3` (`forcePathStyle: true`,
 | Basis data | Neon PostgreSQL, `aws-ap-southeast-1` | Runtime memakai koneksi pooler (`DATABASE_URL`); Prisma CLI memakai koneksi langsung (`DIRECT_URL`) |
 | Penyimpanan berkas | Neon Object Storage | Bucket `document` dan `temporary` |
 | Surel | SMTP | Untuk notifikasi dan atur ulang kata sandi |
-| Penjadwal | Vercel Cron (`vercel.json`) atau cron server | Memanggil `GET /api/cron/notifikasi` sekali sehari dengan `CRON_SECRET` |
+| Penjadwal | Vercel Cron (`vercel.json`) atau cron server | Memanggil `GET /api/cron/notifications` sekali sehari dengan `CRON_SECRET` |
 
 Lingkungan dipisahkan menjadi pengembangan dan produksi dengan cabang (*branch*) Neon yang berbeda. Migrasi basis data dijalankan dengan `prisma migrate deploy` pada saat rilis. Pencadangan harian dilakukan dengan `pg_dump` terjadwal di samping fitur pemulihan bawaan Neon (KNF-12).
 
@@ -1224,19 +1225,19 @@ Lingkungan dipisahkan menjadi pengembangan dan produksi dengan cabang (*branch*)
 
 | Kelompok kebutuhan SRS | Modul | Tabel utama | Bagian SDD |
 | --- | --- | --- | --- |
-| KF-AUT-01 s.d. 10 | `auth`, `akses` | pengguna, sesi, akun_auth, verifikasi, pengguna_peran, penugasan_kaprodi, penugasan_koordinator, kelas_dosen | 3, 5, 7.16, 9, 11.1 |
-| KF-DI-01 s.d. 08 | `data-induk`, `impor` | Kelompok organisasi dan akademik, parameter_penilaian, tabel `ref_` | 3, 5, 6 |
-| KF-OBE-01 s.d. 10 | `kurikulum` | kurikulum, profil_lulusan, cpl, cpl_profil_lulusan, cpmk, cpmk_cpl, cpmk_metode_pembelajaran | 3, 6 |
-| KF-PMK-01 s.d. 20 | `portofolio-mk`, `nilai`, `dokumen` | portofolio_mk, komponen_penilaian, nilai_komponen, nilai_cpmk_mahasiswa, rekap_cpmk_mk, cqi_mk, kelas | 3, 7, 8.2, 8.3 |
-| KF-PPS-01 s.d. 19 | `portofolio-prodi`, `dokumen` | portofolio_prodi, rekap_cpl_detail, rekap_cpl, cqi_prodi | 3, 7, 8.4 |
-| KF-HIT-01 s.d. 06 | `src/lib/perhitungan` | nilai_cpmk_mahasiswa, rekap_cpmk_mk, rekap_cpl_detail, rekap_cpl | 8 |
-| KF-LAP-01 s.d. 08 | `laporan`, `dasbor` | Seluruh tabel portofolio | 3, 10.3 |
-| KF-PDK-01 s.d. 07 | `audit`, `notifikasi`, `dokumen` | log_audit, notifikasi, catatan_tinjauan, dokumen, ref_jenis_dokumen | 7, 11.2, 11.3 |
-| AB-01 s.d. AB-13 | `src/lib/perhitungan` | – | 8.1 |
-| Transisi status (SRS bagian 8) | `portofolio-mk`, `portofolio-prodi`, `audit` | kelas, portofolio_mk, portofolio_prodi, log_audit | 8.3 s.d. 8.5 |
+| KF-AUT-01 s.d. 10 | `auth`, `access` | pengguna, sesi, akun_auth, verifikasi, pengguna_peran, penugasan_kaprodi, penugasan_koordinator, kelas_dosen | 3, 5, 7.16, 9, 11.1 |
+| KF-DI-01 s.d. 08 | `master-data`, `imports` | Kelompok organisasi dan akademik, parameter_penilaian, tabel `ref_` | 3, 5, 6 |
+| KF-OBE-01 s.d. 10 | `curriculum` | kurikulum, profil_lulusan, cpl, cpl_profil_lulusan, cpmk, cpmk_cpl, cpmk_metode_pembelajaran | 3, 6 |
+| KF-PMK-01 s.d. 20 | `course-portfolios`, `grades`, `documents` | portofolio_mk, komponen_penilaian, nilai_komponen, nilai_cpmk_mahasiswa, rekap_cpmk_mk, cqi_mk, kelas | 3, 7, 8.2, 8.3 |
+| KF-PPS-01 s.d. 19 | `program-portfolios`, `documents` | portofolio_prodi, rekap_cpl_detail, rekap_cpl, cqi_prodi | 3, 7, 8.4 |
+| KF-HIT-01 s.d. 06 | `src/lib/calculations` | nilai_cpmk_mahasiswa, rekap_cpmk_mk, rekap_cpl_detail, rekap_cpl | 8 |
+| KF-LAP-01 s.d. 08 | `reports`, `dashboard` | Seluruh tabel portofolio | 3, 10.3 |
+| KF-PDK-01 s.d. 07 | `audit`, `notifications`, `documents` | log_audit, notifikasi, catatan_tinjauan, dokumen, ref_jenis_dokumen | 7, 11.2, 11.3 |
+| AB-01 s.d. AB-13 | `src/lib/calculations` | – | 8.1 |
+| Transisi status (SRS bagian 8) | `course-portfolios`, `program-portfolios`, `audit` | kelas, portofolio_mk, portofolio_prodi, log_audit | 8.3 s.d. 8.5 |
 | KNF-01 s.d. 04 | Indeks basis data, kueri rekap | mahasiswa, nilai_cpmk_mahasiswa | 5.8, 7.4, 8.4 |
-| KNF-05 s.d. 08 | `auth`, `akses` | pengguna, akun_auth | 7.16, 9, 11.1 |
-| KNF-09, 10 | `src/lib/perhitungan` | Tabel `rekap_` | 8 |
+| KNF-05 s.d. 08 | `auth`, `access` | pengguna, akun_auth | 7.16, 9, 11.1 |
+| KNF-09, 10 | `src/lib/calculations` | Tabel `rekap_` | 8 |
 | KNF-11, 12 | Penyebaran | – | 11.4 |
-| KNF-16 | `src/lib/perhitungan` | – | 3.1, 8.1 |
+| KNF-16 | `src/lib/calculations` | – | 3.1, 8.1 |
 | KNF-17 | `audit` | log_audit | 11.3 |

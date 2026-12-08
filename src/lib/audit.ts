@@ -1,6 +1,6 @@
 /** Label tampilan log audit (UI-13). Hanya data dan fungsi murni sehingga aman dipakai di klien. */
 import type { AksiAudit } from "@/generated/prisma/enums";
-import { JENIS_PERAN, LABEL_PERAN, type JenisPeran } from "@/lib/peran";
+import { JENIS_PERAN, LABEL_PERAN, type JenisPeran } from "@/lib/roles";
 
 export const LABEL_AKSI: Record<AksiAudit, string> = {
   TAMBAH: "Tambah",
