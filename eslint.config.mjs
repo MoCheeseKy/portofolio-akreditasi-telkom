@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Prisma Client hasil `prisma generate`.
+    "src/generated/**",
+    // Laporan HTML `npm run test:cakupan`.
+    "coverage/**",
   ]),
 ]);
 

@@ -1,26 +1,222 @@
+/*
+ * Design system — diadaptasi dari App-SoC (Apps-SOC/frontend, cabang dev): warna merah Telkom
+ * #b6252a sebagai satu-satunya warna utama, skala abu-abu netral, Geist untuk teks dan Poppins
+ * untuk judul (utilitas `type-*`, tinggi baris 127%). Mode gelap tidak dipakai.
+ */
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-poppins), var(--font-geist-sans), sans-serif;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Skala merah Telkom (App-SoC `maroon`); 500 = warna utama. */
+  --color-maroon-50: #fbeced;
+  --color-maroon-100: #f6d3d4;
+  --color-maroon-200: #e29295;
+  --color-maroon-300: #d84f54;
+  --color-maroon-400: #cb2a2f;
+  --color-maroon-500: #b6252a;
+  --color-maroon-600: #9e1a1e;
+  --color-maroon-700: #7e1115;
+  --color-maroon-800: #550609;
+  --color-maroon-900: #280102;
+
+  --shadow-card: 0px 4px 8px 0px #00000014;
+}
+
+:root {
+  --background: #fdfdfd;
+  --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  --primary: #b6252a;
+  --primary-hover: #9e1a1e;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #262626;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --accent: #f5f5f5;
+  --accent-foreground: #262626;
+  --destructive: #dc2626;
+  --success: #16a34a;
+  --warning: #d97706;
+  --info: #2563eb;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #b6252a;
+  --chart-1: #b6252a;
+  --chart-2: #525252;
+  --chart-3: #d84f54;
+  --chart-4: #a3a3a3;
+  --chart-5: #7e1115;
+  --radius: 0.625rem;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #525252;
+  --sidebar-primary: #b6252a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #b6252a0d;
+  --sidebar-accent-foreground: #b6252a;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: #b6252a;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Tipografi (App-SoC typography.css; hanya ukuran yang dipakai) ---------- */
+
+@utility type-heading-4 {
+  font-family: var(--font-heading);
+  font-size: 1.5625rem; /* 25px */
+  line-height: 127%;
+  font-weight: 600;
+}
+
+@utility type-heading-5 {
+  font-family: var(--font-heading);
+  font-size: 1.3125rem; /* 21px */
+  line-height: 127%;
+  font-weight: 600;
+}
+
+@utility type-heading-6 {
+  font-family: var(--font-heading);
+  font-size: 1.125rem; /* 18px */
+  line-height: 127%;
+  font-weight: 600;
+}
+
+@utility type-subtitle-1-semibold {
+  font-family: var(--font-heading);
+  font-size: 1.25rem; /* 20px */
+  line-height: 127%;
+  font-weight: 600;
+}
+
+@utility type-subtitle-2-semibold {
+  font-family: var(--font-heading);
+  font-size: 1rem; /* 16px */
+  line-height: 127%;
+  font-weight: 600;
+}
+
+@utility type-subtitle-2-medium {
+  font-family: var(--font-heading);
+  font-size: 1rem; /* 16px */
+  line-height: 127%;
+  font-weight: 500;
+}
+
+@utility type-subtitle-3-semibold {
+  font-family: var(--font-heading);
+  font-size: 0.75rem; /* 12px */
+  line-height: 127%;
+  font-weight: 600;
+}
+
+@utility type-subtitle-3-medium {
+  font-family: var(--font-heading);
+  font-size: 0.75rem; /* 12px */
+  line-height: 127%;
+  font-weight: 500;
+}
+
+@utility type-subtitle-3-regular {
+  font-family: var(--font-heading);
+  font-size: 0.75rem; /* 12px */
+  line-height: 127%;
+  font-weight: 400;
+}
+
+@utility type-body-1-semibold {
+  font-family: var(--font-heading);
+  font-size: 0.875rem; /* 14px */
+  line-height: 127%;
+  font-weight: 600;
+}
+
+@utility type-body-1-regular {
+  font-family: var(--font-heading);
+  font-size: 0.875rem; /* 14px */
+  line-height: 127%;
+  font-weight: 400;
+}
+
+@utility type-body-2-regular {
+  font-family: var(--font-heading);
+  font-size: 0.75rem; /* 12px */
+  line-height: 127%;
+  font-weight: 400;
+}
+
+@utility type-caption-regular {
+  font-family: var(--font-heading);
+  font-size: 0.625rem; /* 10px */
+  line-height: 127%;
+  font-weight: 400;
 }

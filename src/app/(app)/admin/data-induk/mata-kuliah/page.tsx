@@ -1,0 +1,38 @@
+import type { Metadata } from "next";
+
+import { cekPeran } from "@/server/akses/peran";
+import { daftarKurikulum, daftarMataKuliah } from "@/server/data-induk/akademik";
+import { HalamanDataInduk } from "../_komponen/halaman-data-induk";
+import { fakultasLingkup } from "../_komponen/lingkup-admin";
+import { TabelMataKuliah } from "./tabel-mata-kuliah";
+
+export const metadata: Metadata = { title: "Mata Kuliah · Data Induk" };
+
+export default async function HalamanMataKuliah() {
+  const akses = await cekPeran(["ADMIN"]);
+  return (
+    <HalamanDataInduk akses={akses}>{akses.ok && <Isi fakultasId={fakultasLingkup(akses.data.lingkup)} />}</HalamanDataInduk>
+  );
+}
+
+async function Isi({ fakultasId }: { fakultasId: number | null }) {
+  const [daftar, kurikulum] = await Promise.all([daftarMataKuliah(fakultasId), daftarKurikulum(fakultasId)]);
+  return (
+    <TabelMataKuliah
+      opsiKurikulum={kurikulum
+        .filter((k) => k.aktif)
+        .map((k) => ({ nilai: String(k.id), label: `${k.prodi.nama} — ${k.nama}` }))}
+      data={daftar.map((mk) => ({
+        id: mk.id,
+        kode: mk.kode,
+        nama: mk.nama,
+        sks: mk.sks,
+        semesterKe: mk.semesterKe,
+        sifat: mk.sifat,
+        aktif: mk.aktif,
+        kurikulumId: mk.kurikulum.id,
+        kurikulum: `${mk.kurikulum.prodi.nama} — ${mk.kurikulum.nama}`,
+      }))}
+    />
+  );
+}

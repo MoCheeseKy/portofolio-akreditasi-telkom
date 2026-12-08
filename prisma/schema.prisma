@@ -1,0 +1,1017 @@
+// Skema basis data Sistem Informasi Portofolio Capaian Pembelajaran.
+// Mengikuti kamus data SDD bagian 4–7: 42 tabel (39 domain + 3 autentikasi Better Auth).
+// Indeks unik parsial ditulis di skema (preview feature `partialIndexes`) agar migrasi berikutnya
+// tidak menghapusnya. Constraint yang tidak dapat dinyatakan di Prisma (CHECK dan pemicu) ditulis
+// sebagai SQL manual di migrasi awal (prisma/migrations/*_awal/migration.sql).
+// URL koneksi untuk Prisma CLI berada di prisma.config.ts (Prisma 7+).
+
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// 4.2 Tipe Enum
+// ---------------------------------------------------------------------------
+
+enum PeranGlobal {
+  ADMIN
+  ADMIN_FAKULTAS
+  PENJAMIN_MUTU
+
+  @@map("peran_global")
+}
+
+enum Jenjang {
+  D3
+  D4
+  S1
+  S2
+  S3
+
+  @@map("jenjang")
+}
+
+enum Semester {
+  GANJIL
+  GENAP
+  PENDEK
+
+  @@map("semester")
+}
+
+enum StatusMahasiswa {
+  AKTIF
+  CUTI
+  LULUS
+  KELUAR
+
+  @@map("status_mahasiswa")
+}
+
+enum SifatMk {
+  WAJIB
+  PILIHAN
+
+  @@map("sifat_mk")
+}
+
+enum PeranPengampu {
+  UTAMA
+  ANGGOTA
+
+  @@map("peran_pengampu")
+}
+
+enum StatusPeserta {
+  AKTIF
+  MUNDUR
+
+  @@map("status_peserta")
+}
+
+enum AspekCpl {
+  SIKAP
+  PENGETAHUAN
+  KETERAMPILAN_UMUM
+  KETERAMPILAN_KHUSUS
+
+  @@map("aspek_cpl")
+}
+
+enum StatusKeterkaitan {
+  DIUSULKAN
+  DISETUJUI
+  DITOLAK
+
+  @@map("status_keterkaitan")
+}
+
+enum AturanMengulang {
+  TERAKHIR
+  TERBAIK
+
+  @@map("aturan_mengulang")
+}
+
+enum MetodeBobotCpl {
+  BOBOT
+  BOBOT_SKS
+
+  @@map("metode_bobot_cpl")
+}
+
+enum StatusNilaiKelas {
+  DRAF
+  DIAJUKAN
+  DIKEMBALIKAN
+  DIVERIFIKASI
+
+  @@map("status_nilai_kelas")
+}
+
+enum StatusPortofolioMk {
+  DRAF
+  DIKUNCI
+
+  @@map("status_portofolio_mk")
+}
+
+enum StatusPortofolioProdi {
+  DRAF
+  FINAL
+
+  @@map("status_portofolio_prodi")
+}
+
+enum StatusCqi {
+  DIRENCANAKAN
+  BERJALAN
+  SELESAI
+  DIBATALKAN
+
+  @@map("status_cqi")
+}
+
+enum LevelDokumen {
+  MATA_KULIAH
+  PROGRAM_STUDI
+
+  @@map("level_dokumen")
+}
+
+enum AksiAudit {
+  TAMBAH
+  UBAH
+  HAPUS
+  MASUK
+  AJUKAN
+  VERIFIKASI
+  KEMBALIKAN
+  KUNCI
+  FINALKAN
+  BUKA_KUNCI
+
+  @@map("aksi_audit")
+}
+
+// ---------------------------------------------------------------------------
+// 5. Organisasi, Akses, dan Akademik
+// ---------------------------------------------------------------------------
+
+/// 5.1
+model PerguruanTinggi {
+  id         Int      @id @default(autoincrement())
+  nama       String   @db.VarChar(150)
+  alamat     String?
+  logoPath   String?  @map("logo_path") @db.VarChar(255)
+  aktif      Boolean  @default(true)
+  dibuatPada DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  fakultas Fakultas[]
+
+  @@map("perguruan_tinggi")
+}
+
+/// 5.2
+model Fakultas {
+  id                Int      @id @default(autoincrement())
+  perguruanTinggiId Int      @map("perguruan_tinggi_id")
+  kode              String   @unique @db.VarChar(20)
+  nama              String   @db.VarChar(150)
+  aktif             Boolean  @default(true)
+  dibuatPada        DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada        DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  perguruanTinggi PerguruanTinggi @relation(fields: [perguruanTinggiId], references: [id], onDelete: Restrict)
+  prodi           Prodi[]
+  penggunaPeran   PenggunaPeran[]
+
+  @@map("fakultas")
+}
+
+/// 5.3
+model Prodi {
+  id         Int      @id @default(autoincrement())
+  fakultasId Int      @map("fakultas_id")
+  kode       String   @unique @db.VarChar(20)
+  nama       String   @db.VarChar(150)
+  jenjang    Jenjang
+  aktif      Boolean  @default(true)
+  dibuatPada DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  fakultas         Fakultas           @relation(fields: [fakultasId], references: [id], onDelete: Restrict)
+  dosen            Dosen[]
+  mahasiswa        Mahasiswa[]
+  penugasanKaprodi PenugasanKaprodi[]
+  kurikulum        Kurikulum[]
+  portofolioProdi  PortofolioProdi[]
+
+  @@map("prodi")
+}
+
+/// 5.4 — CHECK tanggal_selesai ≥ tanggal_mulai dan format tahun_ajaran ditulis sebagai SQL manual
+/// di migrasi.
+model PeriodeAkademik {
+  id             Int       @id @default(autoincrement())
+  tahunAjaran    String    @map("tahun_ajaran") @db.VarChar(9)
+  semester       Semester
+  tanggalMulai   DateTime  @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime  @map("tanggal_selesai") @db.Date
+  tenggatNilai   DateTime? @map("tenggat_nilai") @db.Date
+  aktif          Boolean   @default(false)
+  ditutup        Boolean   @default(false)
+  dibuatPada     DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada     DateTime  @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  kelas                Kelas[]
+  penugasanKoordinator PenugasanKoordinator[]
+  portofolioMk         PortofolioMk[]
+  portofolioProdi      PortofolioProdi[]
+
+  @@unique([tahunAjaran, semester])
+  /// Paling banyak satu periode aktif.
+  @@unique([aktif], map: "periode_akademik_satu_aktif_key", where: { aktif: true })
+  @@map("periode_akademik")
+}
+
+/// 5.5 — juga model `user` Better Auth (SDD 7.16). Field `name`, `email`, `emailVerified`,
+/// `image`, `createdAt`, dan `updatedAt` mengikuti nama bawaan Better Auth.
+model Pengguna {
+  id             Int       @id @default(autoincrement())
+  name           String    @map("nama") @db.VarChar(150)
+  /// Nama untuk masuk (KF-AUT-01 v1.2): kode dosen bagi dosen, nama khusus (misalnya ADMIN) bagi akun lain.
+  namaPengguna   String    @unique @map("nama_pengguna") @db.VarChar(20)
+  /// Kunci internal Better Auth; tidak ditampilkan dan tidak dipakai untuk masuk atau mengirim surel.
+  email          String    @unique @map("surel") @db.VarChar(150)
+  emailVerified  Boolean   @default(false) @map("surel_terverifikasi")
+  image          String?   @map("foto") @db.VarChar(255)
+  aktif          Boolean   @default(true)
+  gagalMasuk     Int       @default(0) @map("gagal_masuk") @db.SmallInt
+  terkunciSampai DateTime? @map("terkunci_sampai") @db.Timestamptz
+  terakhirMasuk  DateTime? @map("terakhir_masuk") @db.Timestamptz
+  createdAt      DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+  updatedAt      DateTime  @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  peran                 PenggunaPeran[]
+  dosen                 Dosen?
+  sesi                  Sesi[]
+  akunAuth              AkunAuth[]
+  kelasDiverifikasi     Kelas[]           @relation("KelasVerifikator")
+  keterkaitanDiusulkan  CpmkCpl[]         @relation("CpmkCplPengusul")
+  keterkaitanDivalidasi CpmkCpl[]         @relation("CpmkCplValidator")
+  portofolioMkDikunci   PortofolioMk[]    @relation("PortofolioMkPengunci")
+  nilaiDiinput          NilaiKomponen[]   @relation("NilaiKomponenPenginput")
+  portofolioProdiDibuat PortofolioProdi[] @relation("PortofolioProdiPembuat")
+  portofolioProdiFinal  PortofolioProdi[] @relation("PortofolioProdiPemfinal")
+  dokumenDiunggah       Dokumen[]
+  catatanTinjauan       CatatanTinjauan[]
+  notifikasi            Notifikasi[]
+  logAudit              LogAudit[]
+
+  @@map("pengguna")
+}
+
+/// 5.6
+model PenggunaPeran {
+  penggunaId    Int         @map("pengguna_id")
+  peran         PeranGlobal
+  fakultasId    Int?        @map("fakultas_id")
+  berlakuSampai DateTime?   @map("berlaku_sampai") @db.Date
+
+  pengguna Pengguna  @relation(fields: [penggunaId], references: [id], onDelete: Restrict)
+  fakultas Fakultas? @relation(fields: [fakultasId], references: [id], onDelete: Restrict)
+
+  @@id([penggunaId, peran])
+  @@map("pengguna_peran")
+}
+
+/// 5.7
+model Dosen {
+  id         Int      @id @default(autoincrement())
+  penggunaId Int      @unique @map("pengguna_id")
+  /// Kode dosen (misalnya JTI); sama dengan `pengguna.nama_pengguna` dan dipakai untuk masuk.
+  kode       String   @unique @db.VarChar(10)
+  nip        String?  @unique @db.VarChar(30)
+  nidn       String?  @db.VarChar(20)
+  nama       String   @db.VarChar(150)
+  prodiId    Int?     @map("prodi_id")
+  aktif      Boolean  @default(true)
+  dibuatPada DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  pengguna             Pengguna               @relation(fields: [penggunaId], references: [id], onDelete: Restrict)
+  prodi                Prodi?                 @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  penugasanKaprodi     PenugasanKaprodi[]
+  kelasDosen           KelasDosen[]
+  penugasanKoordinator PenugasanKoordinator[]
+
+  @@map("dosen")
+}
+
+/// 5.8
+model Mahasiswa {
+  id          Int             @id @default(autoincrement())
+  nim         String          @unique @db.VarChar(20)
+  nama        String          @db.VarChar(150)
+  prodiId     Int             @map("prodi_id")
+  kurikulumId Int             @map("kurikulum_id")
+  angkatan    Int             @db.SmallInt
+  status      StatusMahasiswa @default(AKTIF)
+  dibuatPada  DateTime        @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada  DateTime        @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  prodi              Prodi                @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  kurikulum          Kurikulum            @relation(fields: [kurikulumId], references: [id], onDelete: Restrict)
+  kelasMahasiswa     KelasMahasiswa[]
+  nilaiCpmkMahasiswa NilaiCpmkMahasiswa[]
+
+  @@index([kurikulumId, angkatan])
+  @@map("mahasiswa")
+}
+
+/// 5.9
+model PenugasanKaprodi {
+  id             Int       @id @default(autoincrement())
+  dosenId        Int       @map("dosen_id")
+  prodiId        Int       @map("prodi_id")
+  tanggalMulai   DateTime  @map("tanggal_mulai") @db.Date
+  tanggalSelesai DateTime? @map("tanggal_selesai") @db.Date
+  dibuatPada     DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada     DateTime  @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  dosen Dosen @relation(fields: [dosenId], references: [id], onDelete: Restrict)
+  prodi Prodi @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+
+  /// Satu Kaprodi aktif per program studi (KF-AUT-08).
+  @@unique([prodiId], map: "penugasan_kaprodi_satu_aktif_key", where: raw("tanggal_selesai IS NULL"))
+  @@map("penugasan_kaprodi")
+}
+
+/// 5.10 — CHECK sks 1–24 dan semester_ke 1–14 ditulis sebagai SQL manual di migrasi.
+model MataKuliah {
+  id          Int      @id @default(autoincrement())
+  kurikulumId Int      @map("kurikulum_id")
+  kode        String   @db.VarChar(20)
+  nama        String   @db.VarChar(150)
+  sks         Int      @db.SmallInt
+  semesterKe  Int      @map("semester_ke") @db.SmallInt
+  sifat       SifatMk  @default(WAJIB)
+  aktif       Boolean  @default(true)
+  dibuatPada  DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada  DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  kurikulum            Kurikulum              @relation(fields: [kurikulumId], references: [id], onDelete: Restrict)
+  kelas                Kelas[]
+  penugasanKoordinator PenugasanKoordinator[]
+  cpmk                 Cpmk[]
+  portofolioMk         PortofolioMk[]
+  rekapCplDetail       RekapCplDetail[]
+
+  @@unique([kurikulumId, kode])
+  @@map("mata_kuliah")
+}
+
+/// 5.11 — CHECK catatan_pengembalian wajib saat DIKEMBALIKAN ditulis sebagai SQL manual di migrasi.
+model Kelas {
+  id                  Int              @id @default(autoincrement())
+  mataKuliahId        Int              @map("mata_kuliah_id")
+  periodeAkademikId   Int              @map("periode_akademik_id")
+  kodeKelas           String           @map("kode_kelas") @db.VarChar(20)
+  statusNilai         StatusNilaiKelas @default(DRAF) @map("status_nilai")
+  catatanAnalisis     String?          @map("catatan_analisis")
+  catatanPengembalian String?          @map("catatan_pengembalian")
+  diajukanPada        DateTime?        @map("diajukan_pada") @db.Timestamptz
+  diverifikasiPada    DateTime?        @map("diverifikasi_pada") @db.Timestamptz
+  diverifikasiOleh    Int?             @map("diverifikasi_oleh")
+  dibuatPada          DateTime         @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada          DateTime         @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  mataKuliah      MataKuliah       @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  periodeAkademik PeriodeAkademik  @relation(fields: [periodeAkademikId], references: [id], onDelete: Restrict)
+  verifikator     Pengguna?        @relation("KelasVerifikator", fields: [diverifikasiOleh], references: [id], onDelete: Restrict)
+  kelasDosen      KelasDosen[]
+  kelasMahasiswa  KelasMahasiswa[]
+  dokumen         Dokumen[]
+
+  @@unique([mataKuliahId, periodeAkademikId, kodeKelas])
+  @@map("kelas")
+}
+
+/// 5.12
+model KelasDosen {
+  kelasId Int           @map("kelas_id")
+  dosenId Int           @map("dosen_id")
+  peran   PeranPengampu @default(UTAMA)
+
+  kelas Kelas @relation(fields: [kelasId], references: [id], onDelete: Cascade)
+  dosen Dosen @relation(fields: [dosenId], references: [id], onDelete: Restrict)
+
+  @@id([kelasId, dosenId])
+  @@map("kelas_dosen")
+}
+
+/// 5.13
+model KelasMahasiswa {
+  id          Int           @id @default(autoincrement())
+  kelasId     Int           @map("kelas_id")
+  mahasiswaId Int           @map("mahasiswa_id")
+  status      StatusPeserta @default(AKTIF)
+  dibuatPada  DateTime      @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada  DateTime      @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  kelas              Kelas                @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  mahasiswa          Mahasiswa            @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+  nilaiKomponen      NilaiKomponen[]
+  nilaiCpmkMahasiswa NilaiCpmkMahasiswa[]
+
+  @@unique([kelasId, mahasiswaId])
+  @@map("kelas_mahasiswa")
+}
+
+/// 5.14
+model PenugasanKoordinator {
+  id                Int      @id @default(autoincrement())
+  mataKuliahId      Int      @map("mata_kuliah_id")
+  periodeAkademikId Int      @map("periode_akademik_id")
+  dosenId           Int      @map("dosen_id")
+  dibuatPada        DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada        DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  mataKuliah      MataKuliah      @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  periodeAkademik PeriodeAkademik @relation(fields: [periodeAkademikId], references: [id], onDelete: Restrict)
+  dosen           Dosen           @relation(fields: [dosenId], references: [id], onDelete: Restrict)
+
+  @@unique([mataKuliahId, periodeAkademikId])
+  @@map("penugasan_koordinator")
+}
+
+// ---------------------------------------------------------------------------
+// 6. Kurikulum OBE
+// ---------------------------------------------------------------------------
+
+/// 6.1
+model Kurikulum {
+  id             Int      @id @default(autoincrement())
+  prodiId        Int      @map("prodi_id")
+  /// Kunci impor (SRS 9.2 `kode_kurikulum`), keputusan pemilik produk 5 Desember 2026.
+  kode           String   @unique @db.VarChar(20)
+  nama           String   @db.VarChar(100)
+  tahunPenerapan Int      @map("tahun_penerapan") @db.SmallInt
+  aktif          Boolean  @default(true)
+  dibuatPada     DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada     DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  prodi              Prodi               @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  parameterPenilaian ParameterPenilaian?
+  profilLulusan      ProfilLulusan[]
+  cpl                Cpl[]
+  mataKuliah         MataKuliah[]
+  mahasiswa          Mahasiswa[]
+  portofolioProdi    PortofolioProdi[]
+
+  @@map("kurikulum")
+}
+
+/// 6.2 — CHECK rentang S dan T 0–100 (SRS 2.5) ditulis sebagai SQL manual di migrasi.
+model ParameterPenilaian {
+  id              Int             @id @default(autoincrement())
+  kurikulumId     Int             @unique @map("kurikulum_id")
+  standarCapaian  Decimal         @default(75) @map("standar_capaian") @db.Decimal(5, 2)
+  batasNilaiCpmk  Decimal         @default(60) @map("batas_nilai_cpmk") @db.Decimal(5, 2)
+  aturanMengulang AturanMengulang @default(TERAKHIR) @map("aturan_mengulang")
+  metodeBobotCpl  MetodeBobotCpl  @default(BOBOT) @map("metode_bobot_cpl")
+  dibuatPada      DateTime        @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada      DateTime        @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  kurikulum Kurikulum @relation(fields: [kurikulumId], references: [id], onDelete: Restrict)
+
+  @@map("parameter_penilaian")
+}
+
+/// 6.3
+model ProfilLulusan {
+  id          Int      @id @default(autoincrement())
+  kurikulumId Int      @map("kurikulum_id")
+  kode        String   @db.VarChar(20)
+  nama        String   @db.VarChar(150)
+  deskripsi   String?
+  dibuatPada  DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada  DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  kurikulum Kurikulum          @relation(fields: [kurikulumId], references: [id], onDelete: Restrict)
+  cpl       CplProfilLulusan[]
+
+  @@unique([kurikulumId, kode])
+  @@map("profil_lulusan")
+}
+
+/// 6.4
+model Cpl {
+  id          Int      @id @default(autoincrement())
+  kurikulumId Int      @map("kurikulum_id")
+  kode        String   @db.VarChar(20)
+  rumusan     String
+  aspek       AspekCpl
+  urutan      Int?     @db.SmallInt
+  aktif       Boolean  @default(true)
+  dibuatPada  DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada  DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  kurikulum      Kurikulum          @relation(fields: [kurikulumId], references: [id], onDelete: Restrict)
+  profilLulusan  CplProfilLulusan[]
+  cpmk           CpmkCpl[]
+  rekapCplDetail RekapCplDetail[]
+  rekapCpl       RekapCpl[]
+  cqiProdi       CqiProdi[]
+
+  @@unique([kurikulumId, kode])
+  @@map("cpl")
+}
+
+/// 6.5
+model CplProfilLulusan {
+  cplId           Int @map("cpl_id")
+  profilLulusanId Int @map("profil_lulusan_id")
+
+  cpl           Cpl           @relation(fields: [cplId], references: [id], onDelete: Cascade)
+  profilLulusan ProfilLulusan @relation(fields: [profilLulusanId], references: [id], onDelete: Restrict)
+
+  @@id([cplId, profilLulusanId])
+  @@map("cpl_profil_lulusan")
+}
+
+/// 6.6 — CHECK 0 < bobot ≤ 100 ditulis sebagai SQL manual di migrasi; jumlah bobot per mata
+/// kuliah = 100 diperiksa di modul `kurikulum`.
+model Cpmk {
+  id           Int      @id @default(autoincrement())
+  mataKuliahId Int      @map("mata_kuliah_id")
+  kode         String   @db.VarChar(20)
+  rumusan      String
+  bobot        Decimal  @db.Decimal(5, 2)
+  urutan       Int?     @db.SmallInt
+  aktif        Boolean  @default(true)
+  dibuatPada   DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada   DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  mataKuliah         MataKuliah               @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  cpl                CpmkCpl[]
+  metodePembelajaran CpmkMetodePembelajaran[]
+  komponenPenilaian  KomponenPenilaian[]
+  nilaiCpmkMahasiswa NilaiCpmkMahasiswa[]
+  rekapCpmkMk        RekapCpmkMk[]
+  cqiMk              CqiMk[]
+  rekapCplDetail     RekapCplDetail[]
+
+  @@unique([mataKuliahId, kode])
+  @@map("cpmk")
+}
+
+/// 6.7 — pemicu kesamaan kurikulum CPMK–CPL, CHECK porsi 1–100, dan CHECK catatan wajib bila
+/// DITOLAK ditulis sebagai SQL manual di migrasi.
+model CpmkCpl {
+  cpmkId         Int               @map("cpmk_id")
+  cplId          Int               @map("cpl_id")
+  porsi          Decimal           @default(100) @db.Decimal(5, 2)
+  status         StatusKeterkaitan @default(DIUSULKAN)
+  catatan        String?
+  diusulkanOleh  Int?              @map("diusulkan_oleh")
+  divalidasiOleh Int?              @map("divalidasi_oleh")
+  divalidasiPada DateTime?         @map("divalidasi_pada") @db.Timestamptz
+
+  cpmk      Cpmk      @relation(fields: [cpmkId], references: [id], onDelete: Restrict)
+  cpl       Cpl       @relation(fields: [cplId], references: [id], onDelete: Restrict)
+  pengusul  Pengguna? @relation("CpmkCplPengusul", fields: [diusulkanOleh], references: [id], onDelete: Restrict)
+  validator Pengguna? @relation("CpmkCplValidator", fields: [divalidasiOleh], references: [id], onDelete: Restrict)
+
+  @@id([cpmkId, cplId])
+  @@map("cpmk_cpl")
+}
+
+/// 6.8
+model RefMetodePembelajaran {
+  id         Int      @id @default(autoincrement())
+  nama       String   @unique @db.VarChar(100)
+  aktif      Boolean  @default(true)
+  dibuatPada DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  cpmk CpmkMetodePembelajaran[]
+
+  @@map("ref_metode_pembelajaran")
+}
+
+/// 6.9
+model CpmkMetodePembelajaran {
+  cpmkId               Int @map("cpmk_id")
+  metodePembelajaranId Int @map("metode_pembelajaran_id")
+
+  cpmk               Cpmk                  @relation(fields: [cpmkId], references: [id], onDelete: Cascade)
+  metodePembelajaran RefMetodePembelajaran @relation(fields: [metodePembelajaranId], references: [id], onDelete: Restrict)
+
+  @@id([cpmkId, metodePembelajaranId])
+  @@map("cpmk_metode_pembelajaran")
+}
+
+/// 6.10
+model RefTeknikAsesmen {
+  id         Int      @id @default(autoincrement())
+  nama       String   @unique @db.VarChar(100)
+  aktif      Boolean  @default(true)
+  dibuatPada DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  komponenPenilaian KomponenPenilaian[]
+
+  @@map("ref_teknik_asesmen")
+}
+
+// ---------------------------------------------------------------------------
+// 7. Portofolio, Pendukung, dan Autentikasi
+// ---------------------------------------------------------------------------
+
+/// 7.1
+model PortofolioMk {
+  id                Int                @id @default(autoincrement())
+  mataKuliahId      Int                @map("mata_kuliah_id")
+  periodeAkademikId Int                @map("periode_akademik_id")
+  status            StatusPortofolioMk @default(DRAF)
+  analisisSingkat   String?            @map("analisis_singkat")
+  standarCapaian    Decimal?           @map("standar_capaian") @db.Decimal(5, 2)
+  batasNilaiCpmk    Decimal?           @map("batas_nilai_cpmk") @db.Decimal(5, 2)
+  dikunciPada       DateTime?          @map("dikunci_pada") @db.Timestamptz
+  dikunciOleh       Int?               @map("dikunci_oleh")
+  dibuatPada        DateTime           @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada        DateTime           @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  mataKuliah         MataKuliah           @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+  periodeAkademik    PeriodeAkademik      @relation(fields: [periodeAkademikId], references: [id], onDelete: Restrict)
+  pengunci           Pengguna?            @relation("PortofolioMkPengunci", fields: [dikunciOleh], references: [id], onDelete: Restrict)
+  komponenPenilaian  KomponenPenilaian[]
+  nilaiCpmkMahasiswa NilaiCpmkMahasiswa[]
+  rekapCpmkMk        RekapCpmkMk[]
+  cqiMk              CqiMk[]
+  dokumen            Dokumen[]
+  catatanTinjauan    CatatanTinjauan[]
+
+  @@unique([mataKuliahId, periodeAkademikId])
+  @@map("portofolio_mk")
+}
+
+/// 7.2
+model KomponenPenilaian {
+  id              Int      @id @default(autoincrement())
+  portofolioMkId  Int      @map("portofolio_mk_id")
+  cpmkId          Int      @map("cpmk_id")
+  teknikAsesmenId Int      @map("teknik_asesmen_id")
+  nama            String   @db.VarChar(100)
+  indikator       String?
+  bobot           Decimal  @db.Decimal(5, 2)
+  urutan          Int?     @db.SmallInt
+  dibuatPada      DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada      DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  portofolioMk  PortofolioMk     @relation(fields: [portofolioMkId], references: [id], onDelete: Restrict)
+  cpmk          Cpmk             @relation(fields: [cpmkId], references: [id], onDelete: Restrict)
+  teknikAsesmen RefTeknikAsesmen @relation(fields: [teknikAsesmenId], references: [id], onDelete: Restrict)
+  nilaiKomponen NilaiKomponen[]
+
+  @@map("komponen_penilaian")
+}
+
+/// 7.3 — CHECK nilai 0–100 ditulis sebagai SQL manual di migrasi.
+model NilaiKomponen {
+  id                  Int      @id @default(autoincrement())
+  komponenPenilaianId Int      @map("komponen_penilaian_id")
+  kelasMahasiswaId    Int      @map("kelas_mahasiswa_id")
+  nilai               Decimal  @db.Decimal(5, 2)
+  diinputOleh         Int?     @map("diinput_oleh")
+  dibuatPada          DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada          DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  komponenPenilaian KomponenPenilaian @relation(fields: [komponenPenilaianId], references: [id], onDelete: Cascade)
+  kelasMahasiswa    KelasMahasiswa    @relation(fields: [kelasMahasiswaId], references: [id], onDelete: Restrict)
+  penginput         Pengguna?         @relation("NilaiKomponenPenginput", fields: [diinputOleh], references: [id], onDelete: Restrict)
+
+  @@unique([komponenPenilaianId, kelasMahasiswaId])
+  @@map("nilai_komponen")
+}
+
+/// 7.4 — hasil AB-02.
+model NilaiCpmkMahasiswa {
+  id               Int      @id @default(autoincrement())
+  portofolioMkId   Int      @map("portofolio_mk_id")
+  cpmkId           Int      @map("cpmk_id")
+  kelasMahasiswaId Int      @map("kelas_mahasiswa_id")
+  mahasiswaId      Int      @map("mahasiswa_id")
+  nilai            Decimal? @db.Decimal(10, 4)
+  mencapai         Boolean?
+  dibuatPada       DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada       DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  portofolioMk   PortofolioMk   @relation(fields: [portofolioMkId], references: [id], onDelete: Restrict)
+  cpmk           Cpmk           @relation(fields: [cpmkId], references: [id], onDelete: Restrict)
+  kelasMahasiswa KelasMahasiswa @relation(fields: [kelasMahasiswaId], references: [id], onDelete: Restrict)
+  mahasiswa      Mahasiswa      @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
+
+  @@unique([portofolioMkId, cpmkId, mahasiswaId])
+  @@index([cpmkId, mahasiswaId])
+  @@map("nilai_cpmk_mahasiswa")
+}
+
+/// 7.5 — hasil AB-03 sampai AB-05 untuk gabungan seluruh kelas.
+model RekapCpmkMk {
+  portofolioMkId  Int      @map("portofolio_mk_id")
+  cpmkId          Int      @map("cpmk_id")
+  kodeCpmk        String?  @map("kode_cpmk") @db.VarChar(20)
+  bobot           Decimal? @db.Decimal(5, 2)
+  jumlahMahasiswa Int?     @map("jumlah_mahasiswa")
+  rataRata        Decimal? @map("rata_rata") @db.Decimal(10, 4)
+  persenCapaian   Decimal? @map("persen_capaian") @db.Decimal(7, 2)
+  tercapai        Boolean?
+
+  portofolioMk PortofolioMk @relation(fields: [portofolioMkId], references: [id], onDelete: Restrict)
+  cpmk         Cpmk         @relation(fields: [cpmkId], references: [id], onDelete: Restrict)
+
+  @@id([portofolioMkId, cpmkId])
+  @@map("rekap_cpmk_mk")
+}
+
+/// 7.6
+model CqiMk {
+  id                  Int       @id @default(autoincrement())
+  portofolioMkId      Int       @map("portofolio_mk_id")
+  cpmkId              Int?      @map("cpmk_id")
+  masalah             String
+  rencanaPerbaikan    String    @map("rencana_perbaikan")
+  penanggungJawab     String    @map("penanggung_jawab") @db.VarChar(150)
+  jadwalImplementasi  String    @map("jadwal_implementasi") @db.VarChar(100)
+  status              StatusCqi @default(DIRENCANAKAN)
+  catatanTindakLanjut String?   @map("catatan_tindak_lanjut")
+  cqiAsalId           Int?      @map("cqi_asal_id")
+  dibuatPada          DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada          DateTime  @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  portofolioMk PortofolioMk @relation(fields: [portofolioMkId], references: [id], onDelete: Restrict)
+  cpmk         Cpmk?        @relation(fields: [cpmkId], references: [id], onDelete: Restrict)
+  cqiAsal      CqiMk?       @relation("CqiMkTindakLanjut", fields: [cqiAsalId], references: [id], onDelete: Restrict)
+  tindakLanjut CqiMk[]      @relation("CqiMkTindakLanjut")
+
+  @@map("cqi_mk")
+}
+
+/// 7.7
+model PortofolioProdi {
+  id                 Int                   @id @default(autoincrement())
+  prodiId            Int                   @map("prodi_id")
+  kurikulumId        Int                   @map("kurikulum_id")
+  angkatan           Int                   @db.SmallInt
+  periodeAkademikId  Int                   @map("periode_akademik_id")
+  status             StatusPortofolioProdi @default(DRAF)
+  penyebabUtama      String?               @map("penyebab_utama")
+  keteranganTambahan String?               @map("keterangan_tambahan")
+  kesimpulan         String?
+  alasanPengecualian String?               @map("alasan_pengecualian")
+  standarCapaian     Decimal?              @map("standar_capaian") @db.Decimal(5, 2)
+  dibuatOleh         Int?                  @map("dibuat_oleh")
+  difinalkanPada     DateTime?             @map("difinalkan_pada") @db.Timestamptz
+  difinalkanOleh     Int?                  @map("difinalkan_oleh")
+  dibuatPada         DateTime              @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada         DateTime              @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  prodi           Prodi             @relation(fields: [prodiId], references: [id], onDelete: Restrict)
+  kurikulum       Kurikulum         @relation(fields: [kurikulumId], references: [id], onDelete: Restrict)
+  periodeAkademik PeriodeAkademik   @relation(fields: [periodeAkademikId], references: [id], onDelete: Restrict)
+  pembuat         Pengguna?         @relation("PortofolioProdiPembuat", fields: [dibuatOleh], references: [id], onDelete: Restrict)
+  pemfinal        Pengguna?         @relation("PortofolioProdiPemfinal", fields: [difinalkanOleh], references: [id], onDelete: Restrict)
+  rekapCplDetail  RekapCplDetail[]
+  rekapCpl        RekapCpl[]
+  cqiProdi        CqiProdi[]
+  dokumen         Dokumen[]
+  catatanTinjauan CatatanTinjauan[]
+
+  @@unique([kurikulumId, angkatan, periodeAkademikId])
+  @@map("portofolio_prodi")
+}
+
+/// 7.8 — hasil AB-09 dan AB-10 per CPMK kontributor.
+model RekapCplDetail {
+  id                Int      @id @default(autoincrement())
+  portofolioProdiId Int      @map("portofolio_prodi_id")
+  cplId             Int      @map("cpl_id")
+  cpmkId            Int      @map("cpmk_id")
+  mataKuliahId      Int      @map("mata_kuliah_id")
+  jumlahMahasiswa   Int?     @map("jumlah_mahasiswa")
+  rataRata          Decimal? @map("rata_rata") @db.Decimal(10, 4)
+  bobotEfektif      Decimal? @map("bobot_efektif") @db.Decimal(10, 4)
+  skor              Decimal? @db.Decimal(10, 4)
+  dibuatPada        DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada        DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  portofolioProdi PortofolioProdi @relation(fields: [portofolioProdiId], references: [id], onDelete: Cascade)
+  cpl             Cpl             @relation(fields: [cplId], references: [id], onDelete: Restrict)
+  cpmk            Cpmk            @relation(fields: [cpmkId], references: [id], onDelete: Restrict)
+  mataKuliah      MataKuliah      @relation(fields: [mataKuliahId], references: [id], onDelete: Restrict)
+
+  @@unique([portofolioProdiId, cplId, cpmkId])
+  @@map("rekap_cpl_detail")
+}
+
+/// 7.9 — hasil AB-11 dan AB-12.
+model RekapCpl {
+  portofolioProdiId Int      @map("portofolio_prodi_id")
+  cplId             Int      @map("cpl_id")
+  totalSkor         Decimal? @map("total_skor") @db.Decimal(10, 4)
+  totalMaks         Decimal? @map("total_maks") @db.Decimal(10, 4)
+  persen            Decimal? @db.Decimal(7, 2)
+  tercapai          Boolean?
+
+  portofolioProdi PortofolioProdi @relation(fields: [portofolioProdiId], references: [id], onDelete: Cascade)
+  cpl             Cpl             @relation(fields: [cplId], references: [id], onDelete: Restrict)
+
+  @@id([portofolioProdiId, cplId])
+  @@map("rekap_cpl")
+}
+
+/// 7.10
+model CqiProdi {
+  id                  Int       @id @default(autoincrement())
+  portofolioProdiId   Int       @map("portofolio_prodi_id")
+  cplId               Int       @map("cpl_id")
+  masalahUtama        String    @map("masalah_utama")
+  rencanaTindakan     String    @map("rencana_tindakan")
+  penanggungJawab     String    @map("penanggung_jawab") @db.VarChar(150)
+  waktuPelaksanaan    String    @map("waktu_pelaksanaan") @db.VarChar(100)
+  status              StatusCqi @default(DIRENCANAKAN)
+  /// Tindak lanjut setelah portofolio Final (keputusan pemilik produk, 7 Desember 2026).
+  catatanTindakLanjut String?   @map("catatan_tindak_lanjut")
+  dibuatPada          DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada          DateTime  @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  portofolioProdi PortofolioProdi @relation(fields: [portofolioProdiId], references: [id], onDelete: Restrict)
+  cpl             Cpl             @relation(fields: [cplId], references: [id], onDelete: Restrict)
+
+  @@map("cqi_prodi")
+}
+
+/// 7.11
+model RefJenisDokumen {
+  id                 Int          @id @default(autoincrement())
+  kode               String       @unique @db.VarChar(30)
+  nama               String       @db.VarChar(150)
+  level              LevelDokumen
+  wajib              Boolean      @default(false)
+  dibangkitkanSistem Boolean      @default(false) @map("dibangkitkan_sistem")
+  dibuatPada         DateTime     @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada         DateTime     @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  dokumen Dokumen[]
+
+  @@map("ref_jenis_dokumen")
+}
+
+/// 7.12 — CHECK tepat satu pemilik portofolio dan ukuran ≤ 20 MB ditulis sebagai SQL manual di migrasi.
+model Dokumen {
+  id                Int      @id @default(autoincrement())
+  jenisDokumenId    Int      @map("jenis_dokumen_id")
+  portofolioMkId    Int?     @map("portofolio_mk_id")
+  portofolioProdiId Int?     @map("portofolio_prodi_id")
+  kelasId           Int?     @map("kelas_id")
+  namaBerkas        String   @map("nama_berkas") @db.VarChar(255)
+  kunciPenyimpanan  String   @map("kunci_penyimpanan") @db.VarChar(500)
+  tipeMime          String   @map("tipe_mime") @db.VarChar(100)
+  ukuranBita        Int      @map("ukuran_bita")
+  diunggahOleh      Int      @map("diunggah_oleh")
+  dibuatPada        DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada        DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  jenisDokumen    RefJenisDokumen  @relation(fields: [jenisDokumenId], references: [id], onDelete: Restrict)
+  portofolioMk    PortofolioMk?    @relation(fields: [portofolioMkId], references: [id], onDelete: Restrict)
+  portofolioProdi PortofolioProdi? @relation(fields: [portofolioProdiId], references: [id], onDelete: Restrict)
+  kelas           Kelas?           @relation(fields: [kelasId], references: [id], onDelete: Restrict)
+  pengunggah      Pengguna         @relation(fields: [diunggahOleh], references: [id], onDelete: Restrict)
+
+  @@map("dokumen")
+}
+
+/// 7.13 — CHECK tepat satu pemilik portofolio ditulis sebagai SQL manual di migrasi.
+model CatatanTinjauan {
+  id                Int      @id @default(autoincrement())
+  portofolioMkId    Int?     @map("portofolio_mk_id")
+  portofolioProdiId Int?     @map("portofolio_prodi_id")
+  penggunaId        Int      @map("pengguna_id")
+  isi               String
+  dibuatPada        DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada        DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  portofolioMk    PortofolioMk?    @relation(fields: [portofolioMkId], references: [id], onDelete: Restrict)
+  portofolioProdi PortofolioProdi? @relation(fields: [portofolioProdiId], references: [id], onDelete: Restrict)
+  pengguna        Pengguna         @relation(fields: [penggunaId], references: [id], onDelete: Restrict)
+
+  @@map("catatan_tinjauan")
+}
+
+/// 7.14
+model Notifikasi {
+  id         Int       @id @default(autoincrement())
+  penggunaId Int       @map("pengguna_id")
+  judul      String    @db.VarChar(150)
+  isi        String?
+  tautan     String?   @db.VarChar(255)
+  dibacaPada DateTime? @map("dibaca_pada") @db.Timestamptz
+  dibuatPada DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+  diubahPada DateTime  @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  pengguna Pengguna @relation(fields: [penggunaId], references: [id], onDelete: Restrict)
+
+  @@map("notifikasi")
+}
+
+/// 7.15 — hanya dapat ditambah. Pemicu penolak UPDATE, DELETE, dan TRUNCATE serta CHECK alasan
+/// wajib untuk KEMBALIKAN dan BUKA_KUNCI ditulis sebagai SQL manual di migrasi.
+model LogAudit {
+  id          BigInt    @id @default(autoincrement())
+  penggunaId  Int?      @map("pengguna_id")
+  peranAktif  String?   @map("peran_aktif") @db.VarChar(80)
+  aksi        AksiAudit
+  namaTabel   String    @map("nama_tabel") @db.VarChar(60)
+  idRekaman   Int       @map("id_rekaman")
+  dataSebelum Json?     @map("data_sebelum") @db.JsonB
+  dataSesudah Json?     @map("data_sesudah") @db.JsonB
+  alasan      String?
+  alamatIp    String?   @map("alamat_ip") @db.Inet
+  /// Lingkup objek yang diubah, untuk penyaringan baca menurut lingkup peran (SDD 9.3). Tanpa FK
+  /// agar log tetap utuh bila program studi atau fakultas dihapus. CHECK prodi → fakultas di migrasi.
+  fakultasId  Int?      @map("fakultas_id")
+  prodiId     Int?      @map("prodi_id")
+  dibuatPada  DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+
+  pengguna Pengguna? @relation(fields: [penggunaId], references: [id], onDelete: Restrict)
+
+  @@index([namaTabel, idRekaman])
+  @@index([penggunaId, dibuatPada])
+  @@index([fakultasId, dibuatPada])
+  @@index([prodiId, dibuatPada])
+  @@index([dibuatPada])
+  @@map("log_audit")
+}
+
+// 7.16 Tabel autentikasi Better Auth (versi 1.7). Nama field mengikuti skema bawaan Better Auth;
+// kolom dipetakan ke nama Indonesia. Aksi hapus berantai pada pengguna_id mengikuti skema bawaan
+// Better Auth (pengguna tidak pernah dihapus fisik, hanya dinonaktifkan).
+
+model Sesi {
+  id        Int      @id @default(autoincrement())
+  expiresAt DateTime @map("kedaluwarsa_pada") @db.Timestamptz
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  updatedAt DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+  ipAddress String?  @map("alamat_ip")
+  userAgent String?  @map("agen_pengguna")
+  userId    Int      @map("pengguna_id")
+
+  user Pengguna @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sesi")
+}
+
+model AkunAuth {
+  id                    Int       @id @default(autoincrement())
+  accountId             String    @map("id_akun")
+  providerId            String    @map("id_penyedia")
+  userId                Int       @map("pengguna_id")
+  accessToken           String?   @map("token_akses")
+  refreshToken          String?   @map("token_penyegaran")
+  idToken               String?   @map("token_id")
+  accessTokenExpiresAt  DateTime? @map("token_akses_kedaluwarsa_pada") @db.Timestamptz
+  refreshTokenExpiresAt DateTime? @map("token_penyegaran_kedaluwarsa_pada") @db.Timestamptz
+  scope                 String?   @map("cakupan")
+  password              String?   @map("hash_kata_sandi")
+  createdAt             DateTime  @default(now()) @map("dibuat_pada") @db.Timestamptz
+  updatedAt             DateTime  @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  user Pengguna @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("akun_auth")
+}
+
+model Verifikasi {
+  id         Int      @id @default(autoincrement())
+  identifier String   @map("pengenal")
+  value      String   @map("nilai")
+  expiresAt  DateTime @map("kedaluwarsa_pada") @db.Timestamptz
+  createdAt  DateTime @default(now()) @map("dibuat_pada") @db.Timestamptz
+  updatedAt  DateTime @default(now()) @updatedAt @map("diubah_pada") @db.Timestamptz
+
+  @@index([identifier])
+  @@map("verifikasi")
+}
