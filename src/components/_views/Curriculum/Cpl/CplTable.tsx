@@ -17,7 +17,7 @@ import type { AspekCpl } from "@/generated/prisma/enums";
 import { LencanaAktif } from "@/components/_shared/StatusBadge";
 import { TombolKonfirmasi, TombolTambah, TombolUbah } from "@/components/_shared/ActionButtons";
 import { aktifkanCpl, hapusCpl, nonaktifkanCpl, simpanCpl } from "@/app/(main)/curriculum/cpl/actions";
-import { LABEL_ASPEK } from "@/lib/cpl";
+import { LABEL_ASPEK } from "@/lib/constants/cpl";
 
 export interface BarisCpl {
   id: number;

@@ -3,17 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/form";
+import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import * as akademik from "@/server/master-data/academic";
-import * as organisasi from "@/server/master-data/organization";
-import * as kelas from "@/server/master-data/classes";
-import * as periode from "@/server/master-data/periods";
-import * as referensi from "@/server/master-data/reference";
-import * as sivitas from "@/server/master-data/members";
-import type { Aktor } from "@/server/audit/record";
-import { hasilGalat } from "@/server/errors";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import * as akademik from "@/server/modules/master-data/academic/academic";
+import * as organisasi from "@/server/modules/master-data/academic/organization";
+import * as kelas from "@/server/modules/master-data/academic/classes";
+import * as periode from "@/server/modules/master-data/academic/periods";
+import * as referensi from "@/server/modules/master-data/config/reference";
+import * as sivitas from "@/server/modules/master-data/academic/members";
+import type { Aktor } from "@/server/shared/audit";
+import { hasilGalat } from "@/server/shared/errors";
 
 /*
  * Server Action data induk (SDD 10.2, KF-DI-01, 02, 06). Urutan setiap aksi: peran Admin, validasi

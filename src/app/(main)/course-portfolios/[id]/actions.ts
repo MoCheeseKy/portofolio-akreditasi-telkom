@@ -2,18 +2,18 @@
 
 import { revalidatePath } from "next/cache";
 
-import { objekFormulir, PESAN_VALIDASI, rincianZod, rincianZodBersarang } from "@/lib/form";
+import { objekFormulir, PESAN_VALIDASI, rincianZod, rincianZodBersarang } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import * as bukaKunci from "@/server/audit/unlock";
-import * as tinjauan from "@/server/audit/review";
-import { hasilGalat } from "@/server/errors";
-import * as analisis from "@/server/course-portfolios/analysis";
-import * as cqi from "@/server/course-portfolios/cqi";
-import * as kunci from "@/server/course-portfolios/lock";
-import * as rencana from "@/server/course-portfolios/assessment-plan";
-import * as statusKelas from "@/server/course-portfolios/class-status";
-import * as tindakLanjut from "@/server/course-portfolios/follow-up";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import * as bukaKunci from "@/server/workflows/course-portfolio-lock";
+import * as tinjauan from "@/server/modules/audit/review";
+import { hasilGalat } from "@/server/shared/errors";
+import * as analisis from "@/server/modules/portfolios/course/evaluation/analysis";
+import * as cqi from "@/server/modules/portfolios/course/evaluation/cqi";
+import * as kunci from "@/server/workflows/course-portfolio-lock";
+import * as rencana from "@/server/modules/portfolios/course/assessment/assessment-plan";
+import * as statusKelas from "@/server/modules/portfolios/course/assessment/class-status";
+import * as tindakLanjut from "@/server/modules/portfolios/course/evaluation/cqi-follow-up";
 
 /*
  * Server Action Portofolio Mata Kuliah (SDD 10.2). Rencana penilaian hanya untuk Koordinator Mata

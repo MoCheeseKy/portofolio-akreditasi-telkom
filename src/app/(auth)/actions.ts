@@ -4,12 +4,12 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { rincianZod } from "@/lib/form";
+import { rincianZod } from "@/lib/validation/form";
 import { gagal, type HasilAksi } from "@/lib/action-result";
-import { COOKIE_PERAN_AKTIF } from "@/lib/roles";
-import { auth } from "@/server/auth";
-import { surelUntukMasuk } from "@/server/auth/identity";
-import { pesanGalatAuth } from "@/server/auth/messages";
+import { COOKIE_PERAN_AKTIF } from "@/lib/constants/roles";
+import { auth } from "@/server/security/auth/auth";
+import { surelUntukMasuk } from "@/server/security/auth/login/identity";
+import { pesanGalatAuth } from "@/server/security/auth/login/messages";
 
 const skemaMasuk = z.object({
   identitas: z

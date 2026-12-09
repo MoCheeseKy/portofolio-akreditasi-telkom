@@ -1,8 +1,8 @@
-import { lampiran } from "@/lib/documents";
+import { lampiran } from "@/server/shared/http";
 import { gagal } from "@/lib/action-result";
-import { responsGalatAkses } from "@/server/access/errors";
-import { wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { alirkanPaket, isiPaketProdi, MIME_ZIP } from "@/server/reports/zip-package";
+import { responsGalatAkses } from "@/server/shared/errors";
+import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { alirkanPaket, isiPaketProdi, MIME_ZIP } from "@/server/reports/zip/zip-package";
 
 /*
  * GET /api/reports/program-portfolios/[id]/zip — paket bukti ZIP Portofolio Program Studi (KF-LAP-05; SDD 10.3) untuk

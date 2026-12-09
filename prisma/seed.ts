@@ -15,8 +15,9 @@ import { hash, verify } from "@node-rs/argon2";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { Decimal, periksaBobotCpmk, periksaBobotKomponen } from "../src/lib/calculations";
-import { OPSI_ARGON2 } from "../src/server/auth/argon2-options";
+import { OPSI_ARGON2 } from "../src/server/security/auth/credentials/argon2-options";
 import { DOSEN_CONTOH, KODE_PRODI_CONTOH, PRODI_FIF, periksaDataDosen } from "./lecturer-data";
+import { KODE_PRODI_RPL, KURIKULUM_RPL, MATA_KULIAH_RPL, periksaDataMataKuliahRpl } from "./rpl-courses-data";
 import { AspekCpl, Jenjang, LevelDokumen, PeranGlobal, PeranPengampu, Semester, StatusKeterkaitan } from "../src/generated/prisma/enums";
 
 const urlBasisData = process.env["DATABASE_URL"];
@@ -591,8 +592,31 @@ async function seedMataKuliah(args: {
   }
 }
 
+async function seedMataKuliahRpl(prodiRplId: number) {
+  const kurikulum = await prisma.kurikulum.upsert({
+    where: { kode: KURIKULUM_RPL.kode },
+    update: { prodiId: prodiRplId, nama: KURIKULUM_RPL.nama, tahunPenerapan: KURIKULUM_RPL.tahunPenerapan },
+    create: { prodiId: prodiRplId, ...KURIKULUM_RPL },
+  });
+
+  await prisma.parameterPenilaian.upsert({
+    where: { kurikulumId: kurikulum.id },
+    update: {},
+    create: { kurikulumId: kurikulum.id },
+  });
+
+  for (const mk of MATA_KULIAH_RPL) {
+    await prisma.mataKuliah.upsert({
+      where: { kurikulumId_kode: { kurikulumId: kurikulum.id, kode: mk.kode } },
+      update: { nama: mk.nama, sks: mk.sks, semesterKe: mk.semesterKe, sifat: mk.sifat },
+      create: { kurikulumId: kurikulum.id, ...mk },
+    });
+  }
+}
+
 async function main() {
   periksaDataDosen();
+  periksaDataMataKuliahRpl();
   periksaDataContoh();
   const { fakultas, prodiId, prodiContohId } = await seedOrganisasi();
   const periode = await seedPeriode();
@@ -609,6 +633,7 @@ async function main() {
     metode,
     teknik,
   });
+  await seedMataKuliahRpl(prodiId.get(KODE_PRODI_RPL)!);
   await seedAkunKredensial();
 
   const jumlah = {

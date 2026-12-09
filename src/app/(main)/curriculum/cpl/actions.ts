@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/form";
+import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import type { Aktor } from "@/server/audit/record";
-import { hasilGalat } from "@/server/errors";
-import * as obe from "@/server/curriculum/obe";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import type { Aktor } from "@/server/shared/audit";
+import { hasilGalat } from "@/server/shared/errors";
+import * as obe from "@/server/modules/curriculum/obe";
 
 /*
  * Server Action Profil Lulusan dan CPL (SDD 10.2, KF-OBE-01 s.d. 03). Hanya Kaprodi, pada kurikulum

@@ -13,12 +13,11 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/*.test.ts", "prisma/**/*.test.ts"],
-    // KNF-16: cakupan uji unit modul aturan bisnis perhitungan minimal 90%. Dijalankan dengan `npm run test:cakupan`.
+    include: ["test/**/*.test.ts", "prisma/**/*.test.ts"],
+    // KNF-16: cakupan uji unit modul aturan bisnis perhitungan minimal 90%. Dijalankan dengan `npm run test:coverage`.
     coverage: {
       provider: "v8",
       include: ["src/lib/calculations/**/*.ts"],
-      exclude: ["src/lib/calculations/**/*.test.ts"],
       reporter: ["text", "html"],
       thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
     },

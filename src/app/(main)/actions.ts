@@ -6,8 +6,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { gagal, type HasilAksi } from "@/lib/action-result";
-import { COOKIE_PERAN_AKTIF } from "@/lib/roles";
-import { ambilPeranAktif } from "@/server/access/roles";
+import { COOKIE_PERAN_AKTIF } from "@/lib/constants/roles";
+import { ambilPeranAktif } from "@/server/security/access/roles";
 
 /** Cookie peran aktif bertahan 30 hari; nilainya tetap divalidasi ulang pada setiap permintaan. */
 const MASA_COOKIE_PERAN_DETIK = 30 * 24 * 60 * 60;

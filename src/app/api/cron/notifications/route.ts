@@ -1,10 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 
-import { prisma } from "@/lib/db";
-import { env } from "@/lib/env";
+import { prisma } from "@/server/infra/db";
+import { env } from "@/server/infra/env";
 import { berhasil, gagal } from "@/lib/action-result";
-import { kirimSurelNotifikasi } from "@/server/notifications/record";
-import { catatPengingatTerjadwal } from "@/server/notifications/scheduled";
+import { kirimSurelNotifikasi } from "@/server/modules/notifications/service";
+import { catatPengingatTerjadwal } from "@/server/modules/notifications/scheduled";
 
 /*
  * GET /api/cron/notifications — pengingat terjadwal KF-PDK-04 (tenggat input nilai H-7 dan H-1, CQI jatuh tempo),

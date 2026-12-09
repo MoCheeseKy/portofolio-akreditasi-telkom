@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
-import type { LingkupPeran } from "@/lib/roles";
-import { cekPeran } from "@/server/access/roles";
-import { daftarParameterPenilaian, type PenyaringKurikulum } from "@/server/master-data/parameters";
+import type { LingkupPeran } from "@/lib/constants/roles";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarParameterPenilaian, type PenyaringKurikulum } from "@/server/modules/master-data/config/parameters";
 import { TabelParameter } from "@/components/_views/Admin/Parameters/ParametersTable";
 
 export const metadata: Metadata = { title: "Parameter Penilaian" };

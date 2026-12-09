@@ -1,8 +1,8 @@
-import { lampiran } from "@/lib/documents";
+import { lampiran } from "@/server/shared/http";
 import { gagal } from "@/lib/action-result";
-import { responsGalatAkses } from "@/server/access/errors";
-import { wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { eksporXlsxProdi, MIME_XLSX } from "@/server/reports/export-xlsx";
+import { responsGalatAkses } from "@/server/shared/errors";
+import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { eksporXlsxProdi, MIME_XLSX } from "@/server/reports/xlsx/export";
 
 /*
  * GET /api/reports/program-portfolios/[id]/xlsx — ekspor XLSX Portofolio Program Studi (KF-LAP-04; SDD 10.3) untuk

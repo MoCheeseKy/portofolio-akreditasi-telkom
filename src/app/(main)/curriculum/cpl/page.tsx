@@ -4,8 +4,8 @@ import { PilihParameterUrl } from "@/components/_shared/UrlParamSelector";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { cekPeran } from "@/server/access/roles";
-import { daftarCpl, daftarKurikulumProdi, daftarProfilLulusan } from "@/server/curriculum/obe";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarCpl, daftarKurikulumProdi, daftarProfilLulusan } from "@/server/modules/curriculum/obe";
 import { TabelCpl } from "@/components/_views/Curriculum/Cpl/CplTable";
 import { TabelProfilLulusan } from "@/components/_views/Curriculum/Cpl/GraduateProfilesTable";
 

@@ -9,7 +9,7 @@ import { BidangPilihan } from "@/components/_shared/FormFields/SelectField";
 import { DialogFormulir } from "@/components/_shared/FormDialog";
 import { Badge } from "@/components/ui/badge";
 import type { AturanMengulang, MetodeBobotCpl } from "@/generated/prisma/enums";
-import { LABEL_BOBOT, LABEL_MENGULANG } from "@/lib/parameters";
+import { LABEL_BOBOT, LABEL_MENGULANG } from "@/lib/constants/parameters";
 import { LencanaAktif } from "@/components/_shared/StatusBadge";
 import { TombolUbah } from "@/components/_shared/ActionButtons";
 import { simpanParameterPenilaian } from "@/app/(main)/admin/parameters/actions";

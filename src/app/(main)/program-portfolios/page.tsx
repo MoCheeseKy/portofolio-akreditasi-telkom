@@ -6,12 +6,12 @@ import { Halaman } from "@/components/_shared/PageContainer";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { JenisPeran } from "@/lib/roles";
-import { labelPeriode } from "@/lib/periods";
-import { LENCANA_STATUS_PORTOFOLIO_PRODI } from "@/lib/program-portfolio";
-import { cekPeran } from "@/server/access/roles";
-import { daftarPortofolioProdi, syaratLingkupPortofolioProdi } from "@/server/program-portfolios/read";
-import { opsiBuatPortofolioProdi } from "@/server/program-portfolios/create";
+import type { JenisPeran } from "@/lib/constants/roles";
+import { labelPeriode } from "@/lib/format/periods";
+import { LENCANA_STATUS_PORTOFOLIO_PRODI } from "@/lib/constants/portfolios";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarPortofolioProdi, syaratLingkupPortofolioProdi } from "@/server/modules/portfolios/program/queries";
+import { opsiBuatPortofolioProdi } from "@/server/modules/portfolios/program/lifecycle";
 import { BuatPortofolioProdi } from "@/components/_views/ProgramPortfolios/List/CreateProgramPortfolioDialog";
 
 export const metadata: Metadata = { title: "Portofolio Program Studi" };

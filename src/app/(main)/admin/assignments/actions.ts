@@ -3,11 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/form";
+import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import * as penugasan from "@/server/access/assignments";
-import { hasilGalat } from "@/server/errors";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import * as penugasan from "@/server/modules/master-data/config/assignments";
+import { hasilGalat } from "@/server/shared/errors";
 
 /*
  * Server Action penugasan (SDD 10.2, KF-AUT-07, 08). Urutan: peran Admin, validasi Zod, lingkup

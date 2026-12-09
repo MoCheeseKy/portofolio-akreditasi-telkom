@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 
 import MainLayout from "@/components/_layouts/MainLayout";
-import { labelPeriode } from "@/lib/periods";
-import { ambilPeranAktif } from "@/server/access/roles";
-import { ambilPeriodeAktif } from "@/server/master-data/periods";
+import { labelPeriode } from "@/lib/format/periods";
+import { ambilPeranAktif } from "@/server/security/access/roles";
+import { ambilPeriodeAktif } from "@/server/modules/master-data/academic/periods";
 
 /**
  * Kerangka halaman setelah masuk: membaca peran dan periode aktif di server lalu meneruskannya

@@ -12,7 +12,7 @@ import { AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/dialog";
-import { BATAS_UKURAN_DOKUMEN, labelUkuran, TERIMA_DOKUMEN } from "@/lib/documents";
+import { BATAS_UKURAN_DOKUMEN, labelUkuran, TERIMA_DOKUMEN } from "@/lib/validation/documents";
 import { gagal, type HasilAksi } from "@/lib/action-result";
 
 export interface BarisDokumen {

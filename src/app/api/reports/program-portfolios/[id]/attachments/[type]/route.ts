@@ -1,16 +1,16 @@
-import { lampiran } from "@/lib/documents";
-import { prisma } from "@/lib/db";
+import { lampiran } from "@/server/shared/http";
+import { prisma } from "@/server/infra/db";
 import { gagal } from "@/lib/action-result";
-import { responsGalatAkses } from "@/server/access/errors";
-import { wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { buatMatriksProdi, buatRekapNilaiCpmkProdi } from "@/server/documents/program-xlsx";
+import { responsGalatAkses } from "@/server/shared/errors";
+import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { buatMatriksProdi, buatRekapNilaiCpmkProdi } from "@/server/reports/xlsx/program-portfolio";
 import {
   JENIS_LAMPIRAN_PRODI,
   muatMatriksProdi,
   muatRekapNilaiProdi,
   namaBerkasLampiran,
   type JenisLampiranProdi,
-} from "@/server/program-portfolios/attachments";
+} from "@/server/modules/portfolios/program/attachments";
 
 /*
  * GET /api/reports/program-portfolios/[id]/attachments/[type] — lampiran XLSX bangkitan Portofolio Program Studi

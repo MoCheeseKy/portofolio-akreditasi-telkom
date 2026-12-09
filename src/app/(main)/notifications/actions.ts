@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-import { PESAN_VALIDASI, rincianZodBersarang } from "@/lib/form";
+import { PESAN_VALIDASI, rincianZodBersarang } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { alamatIpPermintaan, ambilPeranAktif } from "@/server/access/roles";
-import { wajibSesi } from "@/server/access/session";
-import { hasilGalat } from "@/server/errors";
-import * as notifikasi from "@/server/notifications/read";
+import { alamatIpPermintaan, ambilPeranAktif } from "@/server/security/access/roles";
+import { wajibSesi } from "@/server/security/access/session";
+import { hasilGalat } from "@/server/shared/errors";
+import * as notifikasi from "@/server/modules/notifications/queries";
 
 /*
  * Server Action notifikasi (SDD 10.2, KF-PDK-04). Semua pengguna yang masuk, tanpa syarat peran aktif, dan hanya

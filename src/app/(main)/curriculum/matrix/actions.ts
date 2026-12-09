@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 
-import { PESAN_VALIDASI, rincianZod } from "@/lib/form";
+import { PESAN_VALIDASI, rincianZod } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import { hasilGalat } from "@/server/errors";
-import * as keterkaitan from "@/server/curriculum/mapping";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import { hasilGalat } from "@/server/shared/errors";
+import * as keterkaitan from "@/server/modules/curriculum/mapping";
 
 /*
  * Server Action validasi keterkaitan CPMK–CPL (SDD 10.2, KF-OBE-07). Hanya Kaprodi, pada kurikulum

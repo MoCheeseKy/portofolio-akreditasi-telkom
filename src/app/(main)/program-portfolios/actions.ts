@@ -2,16 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 
-import { objekFormulir, PESAN_VALIDASI, rincianZod, rincianZodBersarang } from "@/lib/form";
+import { objekFormulir, PESAN_VALIDASI, rincianZod, rincianZodBersarang } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { hasilGalat } from "@/server/errors";
-import * as bukaKunci from "@/server/audit/unlock";
-import * as tinjauan from "@/server/audit/review";
-import * as analisis from "@/server/program-portfolios/analysis";
-import * as cqi from "@/server/program-portfolios/cqi";
-import * as finalisasi from "@/server/program-portfolios/finalize";
-import { buatPortofolioProdi as buat, skemaBuatPortofolioProdi } from "@/server/program-portfolios/create";
+import { wajibAktor, wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { hasilGalat } from "@/server/shared/errors";
+import * as bukaKunci from "@/server/workflows/program-portfolio-finalize";
+import * as tinjauan from "@/server/modules/audit/review";
+import * as analisis from "@/server/modules/portfolios/program/analysis";
+import * as cqi from "@/server/modules/portfolios/program/cqi";
+import * as finalisasi from "@/server/workflows/program-portfolio-finalize";
+import { buatPortofolioProdi as buat, skemaBuatPortofolioProdi } from "@/server/modules/portfolios/program/lifecycle";
 
 /*
  * Server Action Portofolio Program Studi (SDD 10.2). Pembuatan hanya oleh Kaprodi pada program studi peran

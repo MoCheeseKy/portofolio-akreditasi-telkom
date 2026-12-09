@@ -9,12 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { Prisma } from "@/generated/prisma/client";
-import type { JenisPeran } from "@/lib/roles";
-import { labelPeriode } from "@/lib/periods";
-import { LENCANA_STATUS_PORTOFOLIO_MK } from "@/lib/course-portfolio";
-import { ambilPeranAktif, cekPeran } from "@/server/access/roles";
-import { ambilPeriodeAktif, daftarPeriode } from "@/server/master-data/periods";
-import { daftarPortofolioMk, syaratLingkupPortofolio } from "@/server/course-portfolios/read";
+import type { JenisPeran } from "@/lib/constants/roles";
+import { labelPeriode } from "@/lib/format/periods";
+import { LENCANA_STATUS_PORTOFOLIO_MK } from "@/lib/constants/portfolios";
+import { ambilPeranAktif, cekPeran } from "@/server/security/access/roles";
+import { ambilPeriodeAktif, daftarPeriode } from "@/server/modules/master-data/academic/periods";
+import { daftarPortofolioMk, syaratLingkupPortofolio } from "@/server/modules/portfolios/course/queries";
 
 export const metadata: Metadata = { title: "Portofolio Mata Kuliah" };
 

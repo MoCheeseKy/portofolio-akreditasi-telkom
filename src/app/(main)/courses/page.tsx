@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
-import { cekPeran } from "@/server/access/roles";
+import { cekPeran } from "@/server/security/access/roles";
 
 /** Tautan menu Koordinator: mengalihkan ke CPMK mata kuliah pada peran aktif (UI-07). */
 export default async function HalamanMataKuliah() {

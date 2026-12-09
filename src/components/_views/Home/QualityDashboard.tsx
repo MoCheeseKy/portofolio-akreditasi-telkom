@@ -3,9 +3,9 @@ import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { BarisKelengkapan, BarisKelengkapanProdi, PortofolioProdiTertahan, PortofolioTertahan } from "@/server/dashboard/admin-quality";
-import { LABEL_TAHAPAN, TAHAPAN_DRAF, type TahapanDraf } from "@/server/dashboard/completeness";
-import { LABEL_TAHAPAN_PRODI, TAHAPAN_PRODI, tahapanProdiKosong, type TahapanProdi } from "@/server/dashboard/program-completeness";
+import type { BarisKelengkapan, BarisKelengkapanProdi, PortofolioProdiTertahan, PortofolioTertahan } from "@/server/modules/dashboard/queries/admin-quality";
+import { LABEL_TAHAPAN, TAHAPAN_DRAF, type TahapanDraf } from "@/server/modules/dashboard/metrics/completeness";
+import { LABEL_TAHAPAN_PRODI, TAHAPAN_PRODI, tahapanProdiKosong, type TahapanProdi } from "@/server/modules/dashboard/metrics/program-completeness";
 
 /*
  * Tampilan dasbor Admin dan Penjamin Mutu (KF-LAP-08, UI-02). Angka disusun di server (`server/dasbor`).

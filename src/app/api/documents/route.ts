@@ -2,18 +2,18 @@ import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { BATAS_UKURAN_DOKUMEN, FORMAT_DOKUMEN, kenaliFormatDokumen, labelUkuran, TINGKAT_MK } from "@/lib/documents";
-import { idWajib, PESAN_VALIDASI, rincianZod } from "@/lib/form";
+import { BATAS_UKURAN_DOKUMEN, FORMAT_DOKUMEN, kenaliFormatDokumen, labelUkuran, TINGKAT_MK } from "@/lib/validation/documents";
+import { idWajib, PESAN_VALIDASI, rincianZod } from "@/lib/validation/form";
 import { berhasil, gagal } from "@/lib/action-result";
-import { bucket, s3 } from "@/lib/s3";
-import { tolakAsalAsing } from "@/server/access/origin";
-import { AksesDitolak, responsGalatAkses } from "@/server/access/errors";
-import { wajibAktor, wajibPeran } from "@/server/access/roles";
-import { alasanTidakDapatUnggah, catatDokumenMk, periksaUnggahDokumen } from "@/server/documents/course";
-import { catatDokumenProdi, periksaUnggahDokumenProdi } from "@/server/documents/program";
-import { ambilPeranDokumen } from "@/server/documents/roles";
-import { prisma } from "@/lib/db";
-import { GalatLayanan } from "@/server/errors";
+import { ambilBucket, ambilS3 } from "@/server/infra/s3";
+import { tolakAsalAsing } from "@/server/shared/http";
+import { AksesDitolak, responsGalatAkses } from "@/server/shared/errors";
+import { wajibAktor, wajibPeran } from "@/server/security/access/roles";
+import { alasanTidakDapatUnggah, catatDokumenMk, periksaUnggahDokumen } from "@/server/modules/portfolios/documents/course";
+import { catatDokumenProdi, periksaUnggahDokumenProdi } from "@/server/modules/portfolios/documents/program";
+import { ambilPeranDokumen } from "@/server/modules/portfolios/documents/roles";
+import { prisma } from "@/server/infra/db";
+import { GalatLayanan } from "@/server/shared/errors";
 
 /*
  * POST /api/documents — unggah dokumen pendukung Portofolio Mata Kuliah (SDD 10.3, 11.2; KF-PMK-15, KF-PDK-06)
@@ -67,11 +67,11 @@ async function periksaBerkas(formulir: FormData): Promise<BerkasSah | Response> 
 /** Menyimpan objek, lalu mencatatnya; bila pencatatan gagal (misalnya portofolio baru saja dikunci), objek yatim dihapus sebisanya. */
 async function simpanLaluCatat(kunci: string, berkas: BerkasSah, catat: (tipeMime: string) => Promise<{ id: number }>) {
   const tipeMime = FORMAT_DOKUMEN[berkas.format].mime;
-  await s3.send(new PutObjectCommand({ Bucket: bucket.dokumen, Key: kunci, Body: berkas.isi, ContentType: tipeMime }));
+  await ambilS3().send(new PutObjectCommand({ Bucket: ambilBucket().dokumen, Key: kunci, Body: berkas.isi, ContentType: tipeMime }));
   try {
     return await catat(tipeMime);
   } catch (galat) {
-    await s3.send(new DeleteObjectCommand({ Bucket: bucket.dokumen, Key: kunci })).catch(() => undefined);
+    await ambilS3().send(new DeleteObjectCommand({ Bucket: ambilBucket().dokumen, Key: kunci })).catch(() => undefined);
     throw galat;
   }
 }

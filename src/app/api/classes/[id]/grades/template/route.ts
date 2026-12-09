@@ -1,8 +1,8 @@
 import { gagal } from "@/lib/action-result";
-import { AksesDitolak, responsGalatAkses } from "@/server/access/errors";
-import { wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { buatTemplatNilai, namaBerkasTemplatNilai } from "@/server/imports/grades";
-import { ambilTabelNilai } from "@/server/grades/class-grades";
+import { AksesDitolak, responsGalatAkses } from "@/server/shared/errors";
+import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { buatTemplatNilai, namaBerkasTemplatNilai } from "@/server/modules/imports/grades";
+import { ambilTabelNilai } from "@/server/modules/portfolios/grades/class-grades";
 
 /** GET /api/classes/[id]/grades/template — templat impor nilai kelas berisi peserta aktif dan nilai tersimpan (SDD 10.3, KF-PMK-08). */
 export async function GET(_permintaan: Request, { params }: RouteContext<"/api/classes/[id]/grades/template">) {

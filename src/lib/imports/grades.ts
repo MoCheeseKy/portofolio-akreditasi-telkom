@@ -1,4 +1,4 @@
-import { desimalWajib } from "@/lib/form";
+import { desimalWajib } from "@/lib/validation/form";
 import type { BarisGagal } from "@/lib/imports/types";
 import { normalkanNamaKolom, type TabelImpor } from "@/lib/imports/table";
 

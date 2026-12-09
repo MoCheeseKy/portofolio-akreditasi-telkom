@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { cekPeran } from "@/server/access/roles";
-import { daftarKurikulum } from "@/server/master-data/academic";
-import { daftarProdi } from "@/server/master-data/organization";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarKurikulum } from "@/server/modules/master-data/academic/academic";
+import { daftarProdi } from "@/server/modules/master-data/academic/organization";
 import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDataPage";
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelKurikulum } from "@/components/_views/Admin/MasterData/Curricula/CurriculaTable";

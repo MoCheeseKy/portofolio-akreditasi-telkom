@@ -3,12 +3,12 @@ import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { LENCANA_STATUS_CQI } from "@/lib/cqi";
-import { LENCANA_STATUS_PORTOFOLIO_MK } from "@/lib/course-portfolio";
-import { LENCANA_STATUS_PORTOFOLIO_PRODI } from "@/lib/program-portfolio";
-import type { BarisKelengkapan, PortofolioTertahan } from "@/server/dashboard/admin-quality";
-import { LABEL_TAHAPAN, TAHAPAN_DRAF } from "@/server/dashboard/completeness";
-import type { BarisCqi, CapaianKurikulum, CapaianSel } from "@/server/dashboard/program-head";
+import { LENCANA_STATUS_CQI } from "@/lib/constants/cqi";
+import { LENCANA_STATUS_PORTOFOLIO_MK } from "@/lib/constants/portfolios";
+import { LENCANA_STATUS_PORTOFOLIO_PRODI } from "@/lib/constants/portfolios";
+import type { BarisKelengkapan, PortofolioTertahan } from "@/server/modules/dashboard/queries/admin-quality";
+import { LABEL_TAHAPAN, TAHAPAN_DRAF } from "@/server/modules/dashboard/metrics/completeness";
+import type { BarisCqi, CapaianKurikulum, CapaianSel } from "@/server/modules/dashboard/queries/program-head";
 import { BilahDikunci, VARIAN_TAHAPAN } from "./QualityDashboard";
 
 /*

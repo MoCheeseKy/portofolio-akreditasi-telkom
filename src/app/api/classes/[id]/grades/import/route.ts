@@ -3,12 +3,12 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { berhasil, gagal } from "@/lib/action-result";
 import { BATAS_JUMLAH_BARIS, BATAS_UKURAN_BERKAS } from "@/lib/imports/types";
 import { bacaNilaiImpor, GalatBerkasNilai } from "@/lib/imports/grades";
-import { bucket, s3 } from "@/lib/s3";
-import { AksesDitolak, responsGalatAkses } from "@/server/access/errors";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import { GalatLayanan } from "@/server/errors";
-import { bacaBerkas } from "@/server/imports/files";
-import { alasanNilaiTerkunci, ambilTabelNilai } from "@/server/grades/class-grades";
+import { ambilBucket, ambilS3 } from "@/server/infra/s3";
+import { AksesDitolak, responsGalatAkses } from "@/server/shared/errors";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import { GalatLayanan } from "@/server/shared/errors";
+import { bacaBerkas } from "@/server/modules/imports/files";
+import { alasanNilaiTerkunci, ambilTabelNilai } from "@/server/modules/portfolios/grades/class-grades";
 
 /*
  * POST /api/classes/[id]/grades/import — membaca berkas nilai kelas (SDD 10.3, KF-PMK-08). Berkas asli disimpan
@@ -52,9 +52,9 @@ export async function POST(permintaan: Request, { params }: RouteContext<"/api/c
     }
 
     const ekstensi = berkas.name.toLowerCase().endsWith(".csv") ? "csv" : "xlsx";
-    await s3.send(
+    await ambilS3().send(
       new PutObjectCommand({
-        Bucket: bucket.sementara,
+        Bucket: ambilBucket().sementara,
         Key: `impor/${crypto.randomUUID()}.${ekstensi}`,
         Body: new Uint8Array(isi),
         ContentType: berkas.type || undefined,

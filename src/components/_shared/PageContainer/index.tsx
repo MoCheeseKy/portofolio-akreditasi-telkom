@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { connection } from "next/server";
 import { cn } from "cn";
 
-import { ambilPeranAktif } from "@/server/access/roles";
-import { daftarNotifikasi } from "@/server/notifications/read";
-import { LoncengNotifikasi } from "@/components/_layouts/MainLayout/notification-bell";
-import { ProfilPengguna, type PilihanPeriodeHalaman } from "@/components/_layouts/MainLayout/user-profile";
+import { ambilPeranAktif } from "@/server/security/access/roles";
+import { daftarNotifikasi } from "@/server/modules/notifications/queries";
+import { LoncengNotifikasi } from "@/components/_layouts/MainLayout/header/notification-bell";
+import { ProfilPengguna, type PilihanPeriodeHalaman } from "@/components/_layouts/MainLayout/header/user-profile";
 
 interface HalamanProps {
   judul: string;

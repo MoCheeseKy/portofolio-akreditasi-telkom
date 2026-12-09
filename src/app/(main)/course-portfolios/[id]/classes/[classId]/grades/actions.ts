@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 
-import { PESAN_VALIDASI, rincianZodBersarang } from "@/lib/form";
+import { PESAN_VALIDASI, rincianZodBersarang } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import { hasilGalat } from "@/server/errors";
-import * as nilai from "@/server/grades/class-grades";
-import * as statusKelas from "@/server/course-portfolios/class-status";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import { hasilGalat } from "@/server/shared/errors";
+import * as nilai from "@/server/modules/portfolios/grades/class-grades";
+import * as statusKelas from "@/server/modules/portfolios/course/assessment/class-status";
 
 /*
  * Server Action nilai kelas (SDD 10.2, KF-PMK-06, 07). Hanya dosen pengampu kelas itu dengan peran

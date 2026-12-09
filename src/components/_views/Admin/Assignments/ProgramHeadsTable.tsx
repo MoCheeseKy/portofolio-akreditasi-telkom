@@ -11,7 +11,7 @@ import { BidangPilihan, type OpsiPilihan } from "@/components/_shared/FormFields
 import { DialogFormulir } from "@/components/_shared/FormDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { formatTanggal } from "@/lib/date";
+import { formatTanggal } from "@/lib/format/date";
 import { TombolKonfirmasi, TombolTambah } from "@/components/_shared/ActionButtons";
 import { akhiriKaprodi, tetapkanKaprodi } from "@/app/(main)/admin/assignments/actions";
 

@@ -1,9 +1,9 @@
-import { lampiran } from "@/lib/documents";
+import { lampiran } from "@/server/shared/http";
 import { gagal } from "@/lib/action-result";
-import { JENIS_PERAN } from "@/lib/roles";
-import { responsGalatAkses } from "@/server/access/errors";
-import { wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { alirkanPaket, isiPaketMk, MIME_ZIP } from "@/server/reports/zip-package";
+import { JENIS_PERAN } from "@/lib/constants/roles";
+import { responsGalatAkses } from "@/server/shared/errors";
+import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { alirkanPaket, isiPaketMk, MIME_ZIP } from "@/server/reports/zip/zip-package";
 
 /*
  * GET /api/reports/course-portfolios/[id]/zip — paket bukti ZIP Portofolio Mata Kuliah (KF-LAP-05; SDD 10.3) untuk

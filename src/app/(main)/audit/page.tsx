@@ -13,9 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AksiAudit } from "@/generated/prisma/enums";
-import { LABEL_AKSI, labelKunciPeran, labelTabel } from "@/lib/audit";
-import { ZONA_WAKTU } from "@/lib/date";
-import { cekPeran } from "@/server/access/roles";
+import { LABEL_AKSI, labelKunciPeran, labelTabel } from "@/lib/constants/audit";
+import { ZONA_WAKTU } from "@/lib/format/date";
+import { cekPeran } from "@/server/security/access/roles";
 import {
   bacaPenyaringLog,
   daftarLogAudit,
@@ -24,7 +24,7 @@ import {
   syaratLingkupLog,
   UKURAN_HALAMAN,
   type PenyaringLog,
-} from "@/server/audit/log";
+} from "@/server/modules/audit/log";
 
 export const metadata: Metadata = { title: "Log Audit" };
 

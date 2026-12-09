@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
-import { labelPeriode } from "@/lib/periods";
-import { cekPeran } from "@/server/access/roles";
-import { daftarMataKuliah } from "@/server/master-data/academic";
-import { daftarKelas } from "@/server/master-data/classes";
-import { ambilPeriodeAktif, daftarPeriode } from "@/server/master-data/periods";
+import { labelPeriode } from "@/lib/format/periods";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarMataKuliah } from "@/server/modules/master-data/academic/academic";
+import { daftarKelas } from "@/server/modules/master-data/academic/classes";
+import { ambilPeriodeAktif, daftarPeriode } from "@/server/modules/master-data/academic/periods";
 import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDataPage";
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelKelas } from "@/components/_views/Admin/MasterData/Classes/ClassesTable";

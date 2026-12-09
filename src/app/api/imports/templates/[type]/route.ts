@@ -1,8 +1,8 @@
 import { apakahJenisImpor } from "@/lib/imports/types";
 import { gagal } from "@/lib/action-result";
-import { responsGalatAkses } from "@/server/access/errors";
-import { wajibPeran } from "@/server/access/roles";
-import { buatTemplat } from "@/server/imports/files";
+import { responsGalatAkses } from "@/server/shared/errors";
+import { wajibPeran } from "@/server/security/access/roles";
+import { buatTemplat } from "@/server/modules/imports/files";
 
 /** GET /api/imports/templates/[type] — unduh templat impor XLSX data induk (SDD 10.3, KF-DI-03). */
 export async function GET(_permintaan: Request, { params }: RouteContext<"/api/imports/templates/[type]">) {

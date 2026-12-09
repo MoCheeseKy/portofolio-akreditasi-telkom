@@ -1,5 +1,5 @@
 /*
- * Skenario demo ujung ke ujung (jalankan: `npm run demo:skenario`). Mengisi data pengembangan agar seluruh bagian
+ * Skenario demo ujung ke ujung (jalankan: `npm run demo:scenario`). Mengisi data pengembangan agar seluruh bagian
  * templat Portofolio Mata Kuliah (1–6) dan Portofolio Program Studi (1–8) tampil dengan angka nyata:
  *   1. setiap Portofolio Mata Kuliah Draf pada periode aktif: nilai semua peserta aktif, catatan analisis kelas,
  *      ajukan (dosen pengampu), verifikasi (Koordinator), analisis singkat, CQI untuk setiap CPMK tidak tercapai,
@@ -19,21 +19,21 @@ import { describe, expect, it, vi } from "vitest";
 // `after()` hanya berlaku di dalam permintaan Next.js; surel notifikasi tidak dikirim dari skenario.
 vi.mock("next/server", async (asli) => ({ ...(await asli<typeof import("next/server")>()), after: () => undefined }));
 
-const { prisma } = await import("@/lib/db");
-const { bucket, s3 } = await import("@/lib/s3");
-const { kunciPeran } = await import("@/lib/roles");
+const { prisma } = await import("@/server/infra/db");
+const { ambilBucket, ambilS3 } = await import("@/server/infra/s3");
+const { kunciPeran } = await import("@/lib/constants/roles");
 const { bulatkan, susunKesimpulan } = await import("@/lib/calculations");
-const nilai = await import("@/server/grades/class-grades");
-const statusKelas = await import("@/server/course-portfolios/class-status");
-const analisisMk = await import("@/server/course-portfolios/analysis");
-const cqiMk = await import("@/server/course-portfolios/cqi");
-const kunci = await import("@/server/course-portfolios/lock");
-const dokumenMk = await import("@/server/documents/course");
-const dokumenProdi = await import("@/server/documents/program");
-const pembuatan = await import("@/server/program-portfolios/create");
-const analisisProdi = await import("@/server/program-portfolios/analysis");
-const cqiProdi = await import("@/server/program-portfolios/cqi");
-const finalisasi = await import("@/server/program-portfolios/finalize");
+const nilai = await import("@/server/modules/portfolios/grades/class-grades");
+const statusKelas = await import("@/server/modules/portfolios/course/assessment/class-status");
+const analisisMk = await import("@/server/modules/portfolios/course/evaluation/analysis");
+const cqiMk = await import("@/server/modules/portfolios/course/evaluation/cqi");
+const kunci = await import("@/server/workflows/course-portfolio-lock");
+const dokumenMk = await import("@/server/modules/portfolios/documents/course");
+const dokumenProdi = await import("@/server/modules/portfolios/documents/program");
+const pembuatan = await import("@/server/modules/portfolios/program/lifecycle");
+const analisisProdi = await import("@/server/modules/portfolios/program/analysis");
+const cqiProdi = await import("@/server/modules/portfolios/program/cqi");
+const finalisasi = await import("@/server/workflows/program-portfolio-finalize");
 
 type Aktor = { penggunaId: number; peranAktif: string; alamatIp: null };
 
@@ -66,7 +66,7 @@ function pdfContoh(judul: string): Uint8Array {
 
 async function unggahContoh(kunciObjek: string, judul: string) {
   const isi = pdfContoh(judul);
-  await s3.send(new PutObjectCommand({ Bucket: bucket.dokumen, Key: kunciObjek, Body: isi, ContentType: "application/pdf" }));
+  await ambilS3().send(new PutObjectCommand({ Bucket: ambilBucket().dokumen, Key: kunciObjek, Body: isi, ContentType: "application/pdf" }));
   return { tipeMime: "application/pdf", ukuranBita: isi.length };
 }
 
@@ -291,7 +291,7 @@ async function skenarioProgramStudi(periodeId: number) {
     });
   }
   if (!portofolio.kesimpulan) {
-    const hasil = await (await import("@/server/program-portfolios/recap")).hitungRekapCpl(id);
+    const hasil = await (await import("@/server/modules/portfolios/program/recap")).hitungRekapCpl(id);
     if (!hasil) throw new Error("Rekap CPL tidak dapat dihitung.");
     const diukur = hasil.rekap.filter((r) => r.tercapai !== null);
     const teks = susunKesimpulan(diukur.length, diukur.filter((r) => r.tercapai).length, hasil.standar);

@@ -4,9 +4,9 @@ import { PilihParameterUrl } from "@/components/_shared/UrlParamSelector";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { cekPeran } from "@/server/access/roles";
-import { ambilMatriks, susunMatriks } from "@/server/curriculum/mapping";
-import { daftarKurikulumProdi } from "@/server/curriculum/obe";
+import { cekPeran } from "@/server/security/access/roles";
+import { ambilMatriks, susunMatriks } from "@/server/modules/curriculum/mapping";
+import { daftarKurikulumProdi } from "@/server/modules/curriculum/obe";
 import { ValidasiKeterkaitan, type Usulan } from "@/components/_views/Curriculum/Matrix/MappingValidation";
 
 export const metadata: Metadata = { title: "Matriks CPMK–CPL" };

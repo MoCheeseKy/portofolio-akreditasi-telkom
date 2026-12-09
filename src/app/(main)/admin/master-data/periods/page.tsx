@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-import { keTeksTanggal } from "@/lib/date";
-import { cekPeran } from "@/server/access/roles";
-import { daftarPeriode } from "@/server/master-data/periods";
+import { keTeksTanggal } from "@/lib/format/date";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarPeriode } from "@/server/modules/master-data/academic/periods";
 import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDataPage";
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelPeriode } from "@/components/_views/Admin/MasterData/Periods/PeriodsTable";

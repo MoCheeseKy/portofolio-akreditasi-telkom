@@ -1,10 +1,10 @@
-import { lampiran } from "@/lib/documents";
-import { prisma } from "@/lib/db";
+import { lampiran } from "@/server/shared/http";
+import { prisma } from "@/server/infra/db";
 import { gagal } from "@/lib/action-result";
-import { responsGalatAkses } from "@/server/access/errors";
-import { wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { JENIS_PDF_PORTOFOLIO_PRODI, muatDataPdfPortofolioProdi } from "@/server/reports/program-portfolio-data";
-import { buatPdfPortofolioProdi, namaBerkasPdfProdi } from "@/server/reports/program-portfolio-pdf";
+import { responsGalatAkses } from "@/server/shared/errors";
+import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { JENIS_PDF_PORTOFOLIO_PRODI, muatDataPdfPortofolioProdi } from "@/server/reports/pdf/program-portfolio-data";
+import { buatPdfPortofolioProdi, namaBerkasPdfProdi } from "@/server/reports/pdf/program-portfolio";
 
 /*
  * GET /api/reports/program-portfolios/[id]/pdf — PDF Portofolio Program Studi (KF-LAP-02, 03; SDD 10.3) untuk Admin,

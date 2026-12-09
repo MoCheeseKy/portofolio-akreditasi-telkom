@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { cekPeran } from "@/server/access/roles";
-import { daftarTeknikAsesmen } from "@/server/master-data/reference";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarTeknikAsesmen } from "@/server/modules/master-data/config/reference";
 import { aktifkanTeknikAsesmen, nonaktifkanTeknikAsesmen, simpanTeknikAsesmen } from "../actions";
 import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDataPage";
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";

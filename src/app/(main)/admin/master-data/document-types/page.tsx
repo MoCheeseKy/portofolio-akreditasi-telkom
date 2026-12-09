@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { cekPeran } from "@/server/access/roles";
-import { daftarJenisDokumen } from "@/server/master-data/reference";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarJenisDokumen } from "@/server/modules/master-data/config/reference";
 import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDataPage";
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelJenisDokumen } from "@/components/_views/Admin/MasterData/DocumentTypes/DocumentTypesTable";

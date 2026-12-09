@@ -9,9 +9,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { RekapCpmk } from "@/lib/calculations";
 import { bulatkan, type Decimal } from "@/lib/calculations/decimal";
-import { LENCANA_STATUS_NILAI_KELAS, LENCANA_STATUS_PORTOFOLIO_MK } from "@/lib/course-portfolio";
-import type { CapaianCpmkRingkas, KelasDasbor, PortofolioDasbor } from "@/server/dashboard/lecturer-coordinator";
-import type { KemajuanKelas } from "@/server/dashboard/progress";
+import { LENCANA_STATUS_NILAI_KELAS, LENCANA_STATUS_PORTOFOLIO_MK } from "@/lib/constants/portfolios";
+import type { CapaianCpmkRingkas, KelasDasbor, PortofolioDasbor } from "@/server/modules/dashboard/queries/lecturer-coordinator";
+import type { KemajuanKelas } from "@/server/modules/dashboard/metrics/progress";
 
 /*
  * Tampilan dasbor Dosen dan Koordinator Mata Kuliah (KF-LAP-07, UI-02). Seluruh angka disusun di server

@@ -1,12 +1,12 @@
-import { lampiran } from "@/lib/documents";
-import { prisma } from "@/lib/db";
+import { lampiran } from "@/server/shared/http";
+import { prisma } from "@/server/infra/db";
 import { gagal } from "@/lib/action-result";
-import { JENIS_PERAN } from "@/lib/roles";
-import { responsGalatAkses } from "@/server/access/errors";
-import { wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { namaBerkasBangkitan } from "@/server/documents/course-xlsx";
-import { JENIS_PDF_PORTOFOLIO_MK, muatDataPdfPortofolioMk } from "@/server/reports/course-portfolio-data";
-import { buatPdfPortofolioMk, JUDUL_PDF_PORTOFOLIO_MK } from "@/server/reports/course-portfolio-pdf";
+import { JENIS_PERAN } from "@/lib/constants/roles";
+import { responsGalatAkses } from "@/server/shared/errors";
+import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { namaBerkasBangkitan } from "@/server/reports/xlsx/course-portfolio";
+import { JENIS_PDF_PORTOFOLIO_MK, muatDataPdfPortofolioMk } from "@/server/reports/pdf/course-portfolio-data";
+import { buatPdfPortofolioMk, JUDUL_PDF_PORTOFOLIO_MK } from "@/server/reports/pdf/course-portfolio";
 
 /*
  * GET /api/reports/course-portfolios/[id]/pdf — PDF Portofolio Mata Kuliah (KF-LAP-01, 03; SDD 10.3) untuk semua

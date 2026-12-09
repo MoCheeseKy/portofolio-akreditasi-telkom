@@ -2,17 +2,17 @@ import { DeleteObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { revalidatePath } from "next/cache";
 
-import { lampiran } from "@/lib/documents";
+import { lampiran } from "@/server/shared/http";
 import { berhasil, gagal } from "@/lib/action-result";
-import { JENIS_PERAN } from "@/lib/roles";
-import { bucket, s3 } from "@/lib/s3";
-import { tolakAsalAsing } from "@/server/access/origin";
-import { AksesDitolak, responsGalatAkses } from "@/server/access/errors";
-import { wajibAktor, wajibLingkup, wajibPeran } from "@/server/access/roles";
-import { ambilDokumen, hapusDokumenMk } from "@/server/documents/course";
-import { hapusDokumenProdi } from "@/server/documents/program";
-import { ambilPeranDokumen } from "@/server/documents/roles";
-import { GalatLayanan } from "@/server/errors";
+import { JENIS_PERAN } from "@/lib/constants/roles";
+import { ambilBucket, ambilS3 } from "@/server/infra/s3";
+import { tolakAsalAsing } from "@/server/shared/http";
+import { AksesDitolak, responsGalatAkses } from "@/server/shared/errors";
+import { wajibAktor, wajibLingkup, wajibPeran } from "@/server/security/access/roles";
+import { ambilDokumen, hapusDokumenMk } from "@/server/modules/portfolios/documents/course";
+import { hapusDokumenProdi } from "@/server/modules/portfolios/documents/program";
+import { ambilPeranDokumen } from "@/server/modules/portfolios/documents/roles";
+import { GalatLayanan } from "@/server/shared/errors";
 
 /*
  * GET /api/documents/[id] — mengalihkan ke presigned URL berumur 5 menit (SDD 10.3, 11.2), untuk semua peran
@@ -44,9 +44,9 @@ export async function GET(_permintaan: Request, { params }: RouteContext<"/api/d
     const dokumen = await dokumenDalamLingkup(id);
     if (!dokumen) return tolak(404, "TIDAK_DITEMUKAN", TIDAK_DITEMUKAN);
     const url = await getSignedUrl(
-      s3,
+      ambilS3(),
       new GetObjectCommand({
-        Bucket: bucket.dokumen,
+        Bucket: ambilBucket().dokumen,
         Key: dokumen.kunciPenyimpanan,
         ResponseContentDisposition: lampiran(dokumen.namaBerkas),
         ResponseContentType: dokumen.tipeMime,
@@ -61,7 +61,7 @@ export async function GET(_permintaan: Request, { params }: RouteContext<"/api/d
 
 /** Catatan sudah terhapus dan tercatat di log audit; objek yang gagal dihapus hanya menjadi berkas yatim. */
 async function hapusObjek(kunci: string, dokumenId: number) {
-  await s3.send(new DeleteObjectCommand({ Bucket: bucket.dokumen, Key: kunci })).catch((galat: unknown) => {
+  await ambilS3().send(new DeleteObjectCommand({ Bucket: ambilBucket().dokumen, Key: kunci })).catch((galat: unknown) => {
     console.error("Gagal menghapus objek dokumen dari penyimpanan.", { dokumenId, galat });
   });
 }

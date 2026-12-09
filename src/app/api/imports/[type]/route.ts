@@ -3,14 +3,14 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { apakahJenisImpor, BATAS_JUMLAH_BARIS, BATAS_UKURAN_BERKAS, kolomWajib, type JenisImpor } from "@/lib/imports/types";
 import { kolomHilang, type BarisImpor } from "@/lib/imports/table";
 import { berhasil, gagal } from "@/lib/action-result";
-import { bucket, s3 } from "@/lib/s3";
-import { AksesDitolak, responsGalatAkses } from "@/server/access/errors";
-import { wajibAktor, wajibPeran } from "@/server/access/roles";
-import type { Aktor } from "@/server/audit/record";
-import { GalatLayanan } from "@/server/errors";
-import { bacaBerkas } from "@/server/imports/files";
-import { imporMahasiswa, imporMataKuliah } from "@/server/imports/master-data";
-import { imporDosenPengampu, imporKelas, imporPesertaKelas } from "@/server/imports/classes";
+import { ambilBucket, ambilS3 } from "@/server/infra/s3";
+import { AksesDitolak, responsGalatAkses } from "@/server/shared/errors";
+import { wajibAktor, wajibPeran } from "@/server/security/access/roles";
+import type { Aktor } from "@/server/shared/audit";
+import { GalatLayanan } from "@/server/shared/errors";
+import { bacaBerkas } from "@/server/modules/imports/files";
+import { imporMahasiswa, imporMataKuliah } from "@/server/modules/imports/master-data";
+import { imporDosenPengampu, imporKelas, imporPesertaKelas } from "@/server/modules/imports/classes";
 
 /*
  * POST /api/imports/[type] — unggah dan proses berkas impor data induk (SDD 10.3, KF-DI-03 s.d. 05).
@@ -58,9 +58,9 @@ export async function POST(permintaan: Request, { params }: RouteContext<"/api/i
     }
 
     const ekstensi = berkas.name.toLowerCase().endsWith(".csv") ? "csv" : "xlsx";
-    await s3.send(
+    await ambilS3().send(
       new PutObjectCommand({
-        Bucket: bucket.sementara,
+        Bucket: ambilBucket().sementara,
         Key: `impor/${crypto.randomUUID()}.${ekstensi}`,
         Body: new Uint8Array(isi),
         ContentType: berkas.type || undefined,

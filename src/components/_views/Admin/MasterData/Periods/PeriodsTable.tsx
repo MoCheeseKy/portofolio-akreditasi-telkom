@@ -11,8 +11,8 @@ import { BidangPilihan, type OpsiPilihan } from "@/components/_shared/FormFields
 import { DialogFormulir } from "@/components/_shared/FormDialog";
 import { Badge } from "@/components/ui/badge";
 import type { Semester } from "@/generated/prisma/enums";
-import { labelPeriode } from "@/lib/periods";
-import { formatTanggal } from "@/lib/date";
+import { labelPeriode } from "@/lib/format/periods";
+import { formatTanggal } from "@/lib/format/date";
 import { aktifkanPeriode, simpanPeriode, tutupPeriode } from "@/app/(main)/admin/master-data/actions";
 import { TombolKonfirmasi, TombolTambah, TombolUbah } from "@/components/_shared/ActionButtons";
 

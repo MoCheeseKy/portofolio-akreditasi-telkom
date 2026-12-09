@@ -2,13 +2,13 @@
 
 import { redirect } from "next/navigation";
 
-import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/form";
+import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { skemaUbahKataSandi } from "@/lib/password";
-import { alamatIpPermintaan, ambilPeranAktif } from "@/server/access/roles";
-import { ambilSesi } from "@/server/access/session";
-import { ubahKataSandiSendiri } from "@/server/auth/password";
-import { hasilGalat } from "@/server/errors";
+import { skemaUbahKataSandi } from "@/lib/validation/password";
+import { alamatIpPermintaan, ambilPeranAktif } from "@/server/security/access/roles";
+import { ambilSesi } from "@/server/security/access/session";
+import { ubahKataSandiSendiri } from "@/server/security/auth/credentials/password";
+import { hasilGalat } from "@/server/shared/errors";
 
 /**
  * KF-AUT-11: pengguna yang sudah masuk mengubah kata sandinya sendiri. Terbuka untuk setiap pengguna

@@ -2,11 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 
-import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/form";
+import { objekFormulir, PESAN_VALIDASI, rincianZod } from "@/lib/validation/form";
 import { berhasil, gagal, type HasilAksi } from "@/lib/action-result";
-import { wajibAktor, wajibLingkup } from "@/server/access/roles";
-import * as parameter from "@/server/master-data/parameters";
-import { hasilGalat } from "@/server/errors";
+import { wajibAktor, wajibLingkup } from "@/server/security/access/roles";
+import * as parameter from "@/server/modules/master-data/config/parameters";
+import { hasilGalat } from "@/server/shared/errors";
 
 /*
  * Server Action parameter penilaian (SDD 10.2, KF-DI-08). Admin (seluruh data atau fakultasnya) dan

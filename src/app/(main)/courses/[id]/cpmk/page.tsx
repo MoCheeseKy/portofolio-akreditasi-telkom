@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
 import { jumlahkan, keDesimal } from "@/lib/calculations/decimal";
-import { cekPeran } from "@/server/access/roles";
-import { daftarMetodePembelajaran } from "@/server/master-data/reference";
-import { ambilMataKuliahCpmk } from "@/server/curriculum/cpmk";
+import { cekPeran } from "@/server/security/access/roles";
+import { daftarMetodePembelajaran } from "@/server/modules/master-data/config/reference";
+import { ambilMataKuliahCpmk } from "@/server/modules/curriculum/cpmk";
 import { SusunanCpmk, type BarisCpmk } from "@/components/_views/Courses/Cpmk/CpmkStructure";
 
 export const metadata: Metadata = { title: "CPMK Mata Kuliah" };

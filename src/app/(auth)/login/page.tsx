@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { ambilSesi } from "@/server/access/session";
+import { ambilSesi } from "@/server/security/access/session";
 import { FormulirMasuk } from "@/components/_views/Auth/Login/LoginForm";
 
 export const metadata: Metadata = { title: "Masuk" };

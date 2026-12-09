@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import type { JenisPeran } from "@/lib/roles";
-import { BilahAtasSeluler } from "./mobile-header";
-import { BilahSamping } from "./sidebar";
+import type { JenisPeran } from "@/lib/constants/roles";
+import { BilahAtasSeluler } from "./navigation/mobile-header";
+import { BilahSamping } from "./navigation/sidebar";
 import { PenjagaSesi } from "./session-guard";
 
 interface MainLayoutProps {
