@@ -14,9 +14,35 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Prisma Client hasil `prisma generate`.
     "src/generated/**",
-    // Laporan HTML `npm run test:cakupan`.
+    // Laporan HTML `npm run test:coverage`.
     "coverage/**",
   ]),
+  {
+    files: ["src/lib/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/server/*", "next/*", "@aws-sdk/*"],
+              message: "src/lib harus tetap isomorfik dan aman dipakai di klien; taruh kode server di src/server/.",
+            },
+          ],
+          paths: [
+            {
+              name: "server-only",
+              message: "src/lib harus tetap aman dipakai di klien; taruh modul server-only di src/server/.",
+            },
+            {
+              name: "@prisma/adapter-neon",
+              message: "Koneksi basis data berada di src/server/infra/db.ts.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;

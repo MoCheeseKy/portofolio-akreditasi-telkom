@@ -45,7 +45,7 @@ Jangan menambah Redis, antrean, ORM lain, atau layanan pihak ketiga tanpa perset
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Better Auth |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | Surel (boleh kosong sampai fitur notifikasi dikerjakan) |
 
-Semua variabel divalidasi di `src/lib/env.ts` dengan Zod. Bila menambah variabel baru, tambahkan juga ke `.env.example` tanpa nilai rahasia.
+Semua variabel divalidasi di `src/server/infra/env.ts` dengan Zod. Bila menambah variabel baru, tambahkan juga ke `.env.example` tanpa nilai rahasia.
 
 ## 4. Struktur folder
 
@@ -55,28 +55,45 @@ prisma/
   schema.prisma
   migrations/
   seed.ts
+  lecturer-data.ts
+  demo-scenario.ts
 prisma.config.ts
+public/
+  images/                    # auth-banner.svg, telkom-logo.png
 src/
-  app/                       # rute sesuai SDD 3.2
-    (auth)/masuk/
-    (app)/beranda/
-    (app)/admin/...
-    (app)/kurikulum/...
-    (app)/mata-kuliah/[id]/cpmk/
-    (app)/portofolio-mk/[id]/...
-    (app)/portofolio-prodi/[id]/
-    (app)/audit/
+  app/                       # thin route entrypoints, layouts, actions, API handlers
+    (auth)/login/
+    (main)/home/
+    (main)/account/password/
+    (main)/admin/...         # master-data/, parameters/, assignments/
+    (main)/curriculum/...    # cpl/, matrix/
+    (main)/courses/[id]/cpmk/
+    (main)/course-portfolios/[id]/...
+    (main)/program-portfolios/[id]/
+    (main)/audit/
     api/                     # Route Handler sesuai SDD 10.3
-  server/                    # modul layanan sesuai SDD 3.1
-    akses/  auth/  data-induk/  impor/  kurikulum/  nilai/
-    portofolio-mk/  portofolio-prodi/  dokumen/  laporan/
-    dasbor/  notifikasi/  audit/
-  lib/
-    perhitungan/             # AB-01 s.d. AB-13, fungsi murni + tes
-    db.ts                    # PrismaClient + PrismaNeon (singleton)
-    s3.ts                    # S3Client Neon Object Storage
-    env.ts
   components/
+    ui/                      # primitif shadcn/ui
+    _layouts/                # AuthLayout/, MainLayout/
+    _shared/                 # komponen reusable lintas halaman (PascalCase/)
+    _views/                  # komponen tampilan per fitur/halaman
+  server/                    # modul layanan server-only sesuai SDD 3.1 (berlapis & bebas siklus)
+    infra/                   # env.ts, db.ts, s3.ts, email.ts
+    shared/                  # errors.ts, audit.ts, http.ts, portfolio-guards.ts
+    security/                # auth/ (auth.ts, credentials/, login/), access/
+    modules/                 # master-data/, curriculum/, portfolios/, imports/, notifications/, audit/, dashboard/
+    reports/                 # pdf/, xlsx/, zip/, freeze/
+    workflows/               # course-portfolio-lock.ts, program-portfolio-finalize.ts
+  lib/                       # 100% client-safe & isomorfik
+    calculations/            # AB-01 s.d. AB-13, fungsi murni
+    constants/               # label, lencana, definisi peran & audit
+    format/                  # pemformat tanggal & periode
+    imports/                 # pembantu impor XLSX/CSV
+    types/                   # kontrak DTO lintas server–klien (`[feat].interface.ts`)
+    validation/              # skema & helper validasi Zod/berkas/sandi
+    action-result.ts         # tipe HasilAksi, berhasil(), gagal()
+    utils.ts                 # cn() untuk shadcn/ui
+test/                        # unit test terpusat (mirror struktur src/)
 ```
 
 ## 5. Aturan basis data
@@ -88,7 +105,7 @@ src/
 
 ## 6. Aturan perhitungan (paling penting)
 
-- Semua rumus berada di `src/lib/perhitungan/` sebagai fungsi murni dengan tanda tangan sesuai SDD 8.1. Fungsi ini tidak boleh mengimpor Prisma atau mengakses jaringan.
+- Semua rumus berada di `src/lib/calculations/` sebagai fungsi murni dengan tanda tangan sesuai SDD 8.1. Fungsi ini tidak boleh mengimpor Prisma atau mengakses jaringan.
 - Perhitungan hanya di server, tidak pernah di Client Component.
 - Setiap fungsi wajib punya tes Vitest yang mencakup seluruh kasus uji di SDD 8.1, termasuk CPL-02 = **70%** dan nilai akhir MK = **75,2**.
 - Tampilan dibulatkan 2 desimal; perhitungan antara memakai presisi penuh.
@@ -108,12 +125,13 @@ src/
 - Server Action mengembalikan `{ ok: true, data }` atau `{ ok: false, kode, pesan, rincian? }` (SDD 10.1).
 - Pesan kesalahan menyebutkan penyebab dan cara memperbaikinya.
 - Jangan memakai `any`. Jangan menonaktifkan aturan lint tanpa alasan tertulis di komentar.
+- File tes unit diletakkan terpusat di `test/` (mirror `src/`). Bila memisahkan file kontrak tipe atau galat per fitur (termasuk di `src/components/` atau `src/lib/types/`), gunakan konvensi `[feat].interface.ts` / `[feat].error.ts`.
 
 ## 9. Cara bekerja
 
 - Kerjakan **satu langkah kecil per permintaan**. Jangan mengerjakan beberapa tahap sekaligus.
 - Urutan pengerjaan:
-  0. Setup: Prisma + Neon adapter, `prisma.config.ts`, `src/lib/env.ts`, `src/lib/db.ts`, `src/lib/s3.ts`, Vitest.
+  0. Setup: Prisma + Neon adapter, `prisma.config.ts`, `src/server/infra/env.ts`, `src/server/infra/db.ts`, `src/server/infra/s3.ts`, Vitest.
   1. `schema.prisma` lengkap + migrasi awal + seed data contoh.
   2. Modul perhitungan + tes.
   3. Tahap 1 PRD: autentikasi, pengalih peran, data induk, impor, kurikulum OBE.
@@ -133,6 +151,8 @@ npx prisma generate         # bangkitkan Prisma Client
 npx prisma db seed          # isi data contoh
 npx prisma studio           # lihat isi database
 npx vitest run              # jalankan tes
+npm run test:coverage       # jalankan tes dengan cakupan (ambang 90%)
+npm run demo:scenario       # jalankan skenario demo ujung ke ujung
 npx tsc --noEmit            # cek tipe
 npm run lint                # cek lint
 ```

@@ -4,12 +4,12 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { rincianZod } from "@/lib/formulir";
-import { gagal, type HasilAksi } from "@/lib/hasil-aksi";
-import { COOKIE_PERAN_AKTIF } from "@/lib/peran";
-import { auth } from "@/server/auth";
-import { surelUntukMasuk } from "@/server/auth/identitas";
-import { pesanGalatAuth } from "@/server/auth/pesan";
+import { rincianZod } from "@/lib/validation/form";
+import { gagal, type HasilAksi } from "@/lib/action-result";
+import { COOKIE_PERAN_AKTIF } from "@/lib/constants/roles";
+import { auth } from "@/server/security/auth/auth";
+import { surelUntukMasuk } from "@/server/security/auth/login/identity";
+import { pesanGalatAuth } from "@/server/security/auth/login/messages";
 
 const skemaMasuk = z.object({
   identitas: z
@@ -23,7 +23,7 @@ const skemaMasuk = z.object({
 
 /** Hanya jalur relatif di dalam aplikasi yang boleh menjadi tujuan setelah masuk. */
 function tujuanAman(ke: string | undefined): string {
-  return ke && ke.startsWith("/") && !ke.startsWith("//") && !ke.startsWith("/\\") ? ke : "/beranda";
+  return ke && ke.startsWith("/") && !ke.startsWith("//") && !ke.startsWith("/\\") ? ke : "/home";
 }
 
 /** KF-AUT-01 v1.2: masuk dengan kode (kode dosen atau nama pengguna khusus) dan kata sandi. */
@@ -53,5 +53,5 @@ export async function masuk(_sebelumnya: HasilAksi | null, formData: FormData): 
 export async function keluar(): Promise<void> {
   await auth.api.signOut({ headers: await headers() });
   (await cookies()).delete(COOKIE_PERAN_AKTIF);
-  redirect("/masuk");
+  redirect("/login");
 }
