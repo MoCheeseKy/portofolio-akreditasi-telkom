@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { FileArchive, FileDown, FileSpreadsheet } from "lucide-react";
-import { cn } from "cn";
 
 import { CatatanTinjauan } from "@/components/_shared/ReviewNotes";
 import { TabelMatriks } from "@/components/_shared/MatrixTable";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
+import { MenuUnduhLaporan, NavigasiBagianPortofolio } from "@/components/_shared/PortfolioHeader";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LABEL_ASPEK } from "@/lib/constants/cpl";
 import { gagal, type HasilAksi } from "@/lib/action-result";
@@ -83,38 +80,26 @@ export default async function HalamanPortofolioProdi({ params, searchParams }: P
     >
       {akses.ok && data ? (
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3 rounded-xl bg-card px-5 pt-4 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card px-5 pt-4 shadow-card sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Status portofolio</span>
                 <Badge variant={LENCANA_STATUS_PORTOFOLIO_PRODI[data.status].varian}>{LENCANA_STATUS_PORTOFOLIO_PRODI[data.status].label}</Badge>
                 {data.status === "FINAL" && data.difinalkanPada ? (
-                  <span className="text-muted-foreground">
+                  <span className="text-xs text-muted-foreground sm:text-sm">
                     pada {formatWaktu.format(data.difinalkanPada)}
-                    {data.pemfinal && ` oleh ${data.pemfinal.name}`}; seluruh isi hanya dapat dibaca.
+                    {data.pemfinal && ` oleh ${data.pemfinal.name}`} · hanya baca
                   </span>
                 ) : (
-                  <span className="text-muted-foreground">
+                  <span className="text-xs text-muted-foreground sm:text-sm">
                     dibuat {formatWaktu.format(data.dibuatPada)}
                     {data.pembuat && ` oleh ${data.pembuat.name}`}
                   </span>
                 )}
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                {/* KF-LAP-02, 03: Draf dibangkitkan saat diminta dengan tanda air; Final memakai berkas tersimpan. */}
-                <a href={`/api/reports/program-portfolios/${data.id}/pdf`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <FileDown aria-hidden="true" />
-                  Unduh PDF
-                </a>
-                {/* KF-LAP-04: satu buku kerja per portofolio; KF-LAP-05: PDF dan seluruh dokumen portofolio dalam satu arsip. */}
-                <a href={`/api/reports/program-portfolios/${data.id}/xlsx`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <FileSpreadsheet aria-hidden="true" />
-                  Unduh XLSX
-                </a>
-                <a href={`/api/reports/program-portfolios/${data.id}/zip`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <FileArchive aria-hidden="true" />
-                  Unduh ZIP
-                </a>
+                {/* KF-LAP-02, 03, 04, 05: PDF, XLSX, dan paket bukti ZIP dikelompokkan dalam satu menu. */}
+                <MenuUnduhLaporan dasarJalur={`/api/reports/program-portfolios/${data.id}`} />
                 {/* KF-PDK-03: Admin membuka finalisasi selama periode pelaporan belum ditutup (SRS 8). */}
                 {data.status === "FINAL" && !data.periodeAkademik.ditutup && akses.data.jenis === "ADMIN" && (
                   <BukaFinalPortofolio portofolioProdiId={data.id} maksAlasan={MAKS_ALASAN_BUKA_KUNCI} />
@@ -122,7 +107,7 @@ export default async function HalamanPortofolioProdi({ params, searchParams }: P
               </div>
             </div>
             {data.status === "DRAF" && !data.periodeAkademik.ditutup && akses.data.jenis === "KAPRODI" && <SyaratFinal portofolioProdiId={data.id} />}
-            <NavigasiBagian id={data.id} aktif={aktif} />
+            <NavigasiBagianPortofolio dasarHref={`/program-portfolios/${data.id}`} bagian={BAGIAN} aktif={aktif} />
           </div>
           {aktif === "identitas" && <Identitas data={data} />}
           {aktif === "cpl" && <DaftarCpl data={data} />}
@@ -165,35 +150,9 @@ async function SyaratFinal({ portofolioProdiId }: { portofolioProdiId: number })
   );
 }
 
-function NavigasiBagian({ id, aktif }: { id: number; aktif: KunciBagian }) {
-  return (
-    <nav aria-label="Bagian portofolio" className="-mx-1 overflow-x-auto px-1">
-      <ul className="flex min-w-max gap-1">
-        {BAGIAN.map((b) => (
-          <li key={b.kunci}>
-            <Link
-              href={`/program-portfolios/${id}?bagian=${b.kunci}`}
-              aria-current={b.kunci === aktif ? "page" : undefined}
-              className={cn(
-                "inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium transition-colors",
-                "focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
-                b.kunci === aktif
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground",
-              )}
-            >
-              {b.judul}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 function Kartu({ judul, id, keterangan, children }: { judul: string; id: string; keterangan?: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
+    <section aria-labelledby={id} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
       <div className="flex flex-col gap-1">
         <h2 id={id} className="type-subtitle-2-semibold">
           {judul}
@@ -224,11 +183,11 @@ function Identitas({ data }: { data: Data }) {
       id="judul-identitas"
       keterangan="Diambil dari data induk dan diperbarui otomatis selama portofolio berstatus Draf."
     >
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
         {info.map(([label, nilai]) => (
-          <div key={label}>
+          <div key={label} className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
             <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="text-sm font-medium">{nilai}</dd>
+            <dd className="mt-0.5 text-sm font-medium text-foreground">{nilai}</dd>
           </div>
         ))}
       </dl>

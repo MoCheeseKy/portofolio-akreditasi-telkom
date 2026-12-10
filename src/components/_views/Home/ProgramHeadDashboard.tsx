@@ -4,15 +4,16 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LENCANA_STATUS_CQI } from "@/lib/constants/cqi";
-import { LENCANA_STATUS_PORTOFOLIO_MK } from "@/lib/constants/portfolios";
-import { LENCANA_STATUS_PORTOFOLIO_PRODI } from "@/lib/constants/portfolios";
+import { LENCANA_STATUS_PORTOFOLIO_MK, LENCANA_STATUS_PORTOFOLIO_PRODI } from "@/lib/constants/portfolios";
 import type { BarisKelengkapan, PortofolioTertahan } from "@/server/modules/dashboard/queries/admin-quality";
 import { LABEL_TAHAPAN, TAHAPAN_DRAF } from "@/server/modules/dashboard/metrics/completeness";
 import type { BarisCqi, CapaianKurikulum, CapaianSel } from "@/server/modules/dashboard/queries/program-head";
+import { TabDasbor, TombolKeteranganTahapan } from "./DashboardTabs";
 import { BilahDikunci, VARIAN_TAHAPAN } from "./QualityDashboard";
+import { DeretMetrik, KartuPanel } from "./StatCard";
 
 /*
- * Tampilan dasbor Kaprodi (KF-LAP-06, UI-02). Angka disusun di server (`server/dasbor/kaprodi.ts`).
+ * Tampilan dasbor Kaprodi (KF-LAP-06, UI-02). Angka disusun di server (`server/modules/dashboard/queries/program-head`).
  */
 
 const kelasTautan = "font-medium text-primary underline-offset-4 hover:underline";
@@ -34,162 +35,193 @@ export function DasborKaprodi({ periode, capaian, kelengkapan, tertahan, cqi }: 
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          { label: "Portofolio Mata Kuliah", nilai: String(jumlah), keterangan: `Periode ${periode}` },
-          { label: "Dikunci", nilai: String(dikunci), keterangan: `${jumlah - dikunci} masih Draf` },
+      <DeretMetrik
+        butir={[
+          { label: "Portofolio Mata Kuliah", nilai: jumlah, keterangan: `Periode ${periode}` },
+          { label: "Dikunci", nilai: dikunci, keterangan: `${jumlah - dikunci} masih Draf` },
           {
             label: "CPL belum tercapai",
-            nilai: String(belumTercapai),
-            keterangan: `Dari ${angkatanBerportofolio.length} angkatan yang memiliki Portofolio Program Studi`,
+            nilai: belumTercapai,
+            keterangan: `Dari ${angkatanBerportofolio.length} angkatan berportofolio`,
+            sorot: belumTercapai > 0,
           },
-          { label: "CQI belum selesai", nilai: String(cqi.jumlah), keterangan: "Mata kuliah dan program studi" },
-        ].map((b) => (
-          <div key={b.label} className="flex flex-col gap-1 rounded-xl bg-card p-4 shadow-sm">
-            <dt className="text-sm text-muted-foreground">{b.label}</dt>
-            <dd className="type-heading-5 text-foreground tabular-nums">{b.nilai}</dd>
-            <dd className="text-xs text-muted-foreground">{b.keterangan}</dd>
-          </div>
-        ))}
-      </dl>
+          {
+            label: "CQI belum selesai",
+            nilai: cqi.jumlah,
+            keterangan: "Mata kuliah dan program studi",
+            sorot: cqi.jumlah > 0,
+          },
+        ]}
+      />
 
-      <section aria-labelledby="capaian-angkatan" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <h2 id="capaian-angkatan" className="type-subtitle-2-semibold">
-            Capaian CPL per angkatan
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Diambil dari Portofolio Program Studi terbaru setiap angkatan hingga periode {periode}. Portofolio Final memakai angka yang dibekukan saat
-            finalisasi; portofolio Draf dihitung dari Portofolio Mata Kuliah yang sudah dikunci.
-          </p>
-        </div>
-        {capaian.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Program studi ini belum memiliki kurikulum.</p>
-        ) : (
-          capaian.map((k) => <TabelCapaian key={k.kurikulum.id} data={k} />)
-        )}
-      </section>
-
-      <section aria-labelledby="status-portofolio-mk" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <h2 id="status-portofolio-mk" className="type-subtitle-2-semibold">
-            Portofolio Mata Kuliah per status
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Periode {periode}. Portofolio Draf dikelompokkan menurut hambatan pertama yang masih ada, sama dengan dasbor Admin dan Penjamin Mutu.
-          </p>
-        </div>
-        {jumlah === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada Portofolio Mata Kuliah pada periode ini.</p>
-        ) : (
-          <>
-            <BilahDikunci dikunci={dikunci} jumlah={jumlah} />
-            <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {TAHAPAN_DRAF.map((t) => (
-                <div key={t} className="flex flex-col gap-1 rounded-lg border border-border p-3">
-                  <dt className="text-sm text-muted-foreground">{LABEL_TAHAPAN[t].label}</dt>
-                  <dd className={cn("type-subtitle-1-semibold tabular-nums", (kelengkapan?.tahapan[t] ?? 0) === 0 && "text-muted-foreground")}>
-                    {kelengkapan?.tahapan[t] ?? 0}
-                  </dd>
-                  <dd className="text-xs text-muted-foreground">{LABEL_TAHAPAN[t].keterangan}</dd>
-                </div>
-              ))}
-            </dl>
-            {urutTertahan.length > 0 && (
-              <Table aria-label="Portofolio Mata Kuliah belum dikunci">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Mata kuliah belum dikunci</TableHead>
-                    <TableHead>Tahapan</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {urutTertahan.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell>
-                        <Link href={`/course-portfolios/${p.id}`} className={kelasTautan}>
-                          {p.mataKuliah.kode} {p.mataKuliah.nama}
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={VARIAN_TAHAPAN[p.tahapan]}>{LABEL_TAHAPAN[p.tahapan].label}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </>
-        )}
-      </section>
-
-      <section aria-labelledby="cqi-belum-selesai" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <h2 id="cqi-belum-selesai" className="type-subtitle-2-semibold">
-            Rencana CQI belum selesai ({cqi.jumlah})
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            CQI mata kuliah dan rencana perbaikan program studi berstatus Direncanakan atau Berjalan, dari seluruh periode. Status CQI mata kuliah
-            diperbarui Koordinator pada portofolio periode berikutnya.
-            {cqi.jumlah > cqi.baris.length && ` Ditampilkan ${cqi.baris.length} terbaru.`}
-          </p>
-        </div>
-        {cqi.baris.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Tidak ada rencana CQI yang belum selesai.</p>
-        ) : (
-          <div className="overflow-x-auto">
-            <Table aria-label="Rencana CQI belum selesai">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Sumber</TableHead>
-                  <TableHead>Periode</TableHead>
-                  <TableHead>Masalah</TableHead>
-                  <TableHead>Penanggung jawab</TableHead>
-                  <TableHead>Waktu</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {cqi.baris.map((c) => {
-                  const lencana =
-                    c.sumber === "MK" ? LENCANA_STATUS_PORTOFOLIO_MK[c.statusPortofolio] : LENCANA_STATUS_PORTOFOLIO_PRODI[c.statusPortofolio];
-                  return (
-                    <TableRow key={c.kunci}>
-                      <TableCell className="min-w-56 align-top whitespace-normal">
-                        <Link href={c.tautan} className={kelasTautan}>
-                          {c.pemilik}
-                        </Link>
-                        <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
-                          {c.sumber === "MK" ? "CQI mata kuliah" : "Rencana perbaikan"} · <Badge variant={lencana.varian}>{lencana.label}</Badge>
-                        </span>
-                      </TableCell>
-                      <TableCell className="align-top whitespace-nowrap">{c.periode}</TableCell>
-                      <TableCell className="max-w-md min-w-56 align-top whitespace-normal">
-                        {c.kode && <span className="mr-1 font-mono text-xs">{c.kode}</span>}
-                        <span className="whitespace-pre-line">{c.masalah}</span>
-                      </TableCell>
-                      <TableCell className="align-top whitespace-normal">{c.penanggungJawab}</TableCell>
-                      <TableCell className="align-top whitespace-normal">{c.waktu}</TableCell>
-                      <TableCell className="align-top">
-                        <Badge variant={LENCANA_STATUS_CQI[c.status].varian}>{LENCANA_STATUS_CQI[c.status].label}</Badge>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </section>
+      <TabDasbor
+        tab={[
+          {
+            nilai: "cpl",
+            label: "Capaian CPL",
+            isi: (
+              <KartuPanel
+                id="capaian-angkatan"
+                judul="Capaian CPL per angkatan"
+                deskripsi={`Diambil dari Portofolio Program Studi terbaru setiap angkatan hingga periode ${periode}. Portofolio Final memakai angka saat finalisasi; Draf dihitung dari Portofolio MK yang sudah dikunci.`}
+              >
+                {capaian.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+                    Program studi ini belum memiliki kurikulum.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-5">
+                    {capaian.map((k) => (
+                      <TabelCapaian key={k.kurikulum.id} data={k} />
+                    ))}
+                  </div>
+                )}
+              </KartuPanel>
+            ),
+          },
+          {
+            nilai: "mk",
+            label: "Portofolio Mata Kuliah",
+            lencana: urutTertahan.length,
+            isi: (
+              <KartuPanel
+                id="status-portofolio-mk"
+                judul="Portofolio Mata Kuliah per status"
+                deskripsi={`Periode ${periode}. Portofolio Draf dikelompokkan menurut hambatan pertama yang masih ada.`}
+                aksi={
+                  <TombolKeteranganTahapan
+                    judul="Tahapan Portofolio Mata Kuliah"
+                    deskripsi="Setiap portofolio Draf dikelompokkan pada hambatan pertama yang belum terpenuhi."
+                    daftar={TAHAPAN_DRAF.map((t) => ({ label: LABEL_TAHAPAN[t].label, keterangan: LABEL_TAHAPAN[t].keterangan }))}
+                  />
+                }
+              >
+                {jumlah === 0 ? (
+                  <p className="rounded-xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+                    Belum ada Portofolio Mata Kuliah pada periode ini.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-5">
+                    <BilahDikunci dikunci={dikunci} jumlah={jumlah} />
+                    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                      {TAHAPAN_DRAF.map((t) => {
+                        const angka = kelengkapan?.tahapan[t] ?? 0;
+                        return (
+                          <div key={t} className="flex flex-col gap-1 rounded-xl border border-border bg-muted/25 p-3.5">
+                            <dt className="text-xs font-medium text-muted-foreground">{LABEL_TAHAPAN[t].label}</dt>
+                            <dd className={cn("font-heading text-xl font-bold tabular-nums", angka === 0 && "text-muted-foreground")}>{angka}</dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                    {urutTertahan.length > 0 && (
+                      <div className="overflow-x-auto rounded-xl border border-border">
+                        <Table aria-label="Portofolio Mata Kuliah belum dikunci">
+                          <TableHeader className="bg-muted/45">
+                            <TableRow>
+                              <TableHead className="px-4 py-3">Mata kuliah belum dikunci</TableHead>
+                              <TableHead className="px-4 py-3">Tahapan</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {urutTertahan.map((p) => (
+                              <TableRow key={p.id} className="transition-colors hover:bg-muted/35">
+                                <TableCell className="px-4 py-3.5">
+                                  <Link href={`/course-portfolios/${p.id}`} className={kelasTautan}>
+                                    {p.mataKuliah.kode} · {p.mataKuliah.nama}
+                                  </Link>
+                                </TableCell>
+                                <TableCell className="px-4 py-3.5">
+                                  <Badge variant={VARIAN_TAHAPAN[p.tahapan]}>{LABEL_TAHAPAN[p.tahapan].label}</Badge>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </KartuPanel>
+            ),
+          },
+          {
+            nilai: "cqi",
+            label: "Rencana CQI",
+            lencana: cqi.jumlah,
+            isi: (
+              <KartuPanel
+                id="cqi-belum-selesai"
+                judul={`Rencana CQI belum selesai (${cqi.jumlah})`}
+                deskripsi={`CQI mata kuliah dan rencana perbaikan program studi berstatus Direncanakan atau Berjalan dari seluruh periode.${
+                  cqi.jumlah > cqi.baris.length ? ` Ditampilkan ${cqi.baris.length} terbaru.` : ""
+                }`}
+              >
+                {cqi.baris.length === 0 ? (
+                  <p className="rounded-xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+                    Tidak ada rencana CQI yang belum selesai.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto rounded-xl border border-border">
+                    <Table aria-label="Rencana CQI belum selesai">
+                      <TableHeader className="bg-muted/45">
+                        <TableRow>
+                          <TableHead className="px-4 py-3">Sumber</TableHead>
+                          <TableHead className="px-4 py-3">Periode</TableHead>
+                          <TableHead className="px-4 py-3">Masalah</TableHead>
+                          <TableHead className="px-4 py-3">Penanggung jawab</TableHead>
+                          <TableHead className="px-4 py-3">Waktu</TableHead>
+                          <TableHead className="px-4 py-3">Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {cqi.baris.map((c) => {
+                          const lencana =
+                            c.sumber === "MK"
+                              ? LENCANA_STATUS_PORTOFOLIO_MK[c.statusPortofolio]
+                              : LENCANA_STATUS_PORTOFOLIO_PRODI[c.statusPortofolio];
+                          return (
+                            <TableRow key={c.kunci} className="transition-colors hover:bg-muted/35">
+                              <TableCell className="min-w-56 px-4 py-3.5 align-top whitespace-normal">
+                                <Link href={c.tautan} className={kelasTautan}>
+                                  {c.pemilik}
+                                </Link>
+                                <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                                  {c.sumber === "MK" ? "CQI mata kuliah" : "Rencana perbaikan"} ·{" "}
+                                  <Badge variant={lencana.varian}>{lencana.label}</Badge>
+                                </span>
+                              </TableCell>
+                              <TableCell className="px-4 py-3.5 align-top text-xs whitespace-nowrap text-muted-foreground">{c.periode}</TableCell>
+                              <TableCell className="max-w-md min-w-56 px-4 py-3.5 align-top whitespace-normal">
+                                {c.kode && <span className="mr-1.5 font-mono text-xs text-muted-foreground">{c.kode}</span>}
+                                <span className="whitespace-pre-line">{c.masalah}</span>
+                              </TableCell>
+                              <TableCell className="px-4 py-3.5 align-top whitespace-normal">{c.penanggungJawab}</TableCell>
+                              <TableCell className="px-4 py-3.5 align-top whitespace-normal text-muted-foreground">{c.waktu}</TableCell>
+                              <TableCell className="px-4 py-3.5 align-top">
+                                <Badge variant={LENCANA_STATUS_CQI[c.status].varian}>{LENCANA_STATUS_CQI[c.status].label}</Badge>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </KartuPanel>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }
 
 function SelCapaian({ sel }: { sel: CapaianSel | undefined }) {
   if (!sel) return <span className="text-muted-foreground">–</span>;
-  if (sel.persen === null) return <span className="text-muted-foreground">Belum diukur</span>;
+  if (sel.persen === null) return <span className="text-xs text-muted-foreground">Belum diukur</span>;
   return (
-    <span className={cn("font-medium tabular-nums", sel.tercapai ? "text-success" : "text-destructive")}>
+    <span className={cn("font-semibold tabular-nums", sel.tercapai ? "text-success" : "text-destructive")}>
       {sel.persen}%<span className="sr-only">{sel.tercapai ? ", tercapai" : ", belum tercapai"}</span>
     </span>
   );
@@ -197,41 +229,43 @@ function SelCapaian({ sel }: { sel: CapaianSel | undefined }) {
 
 function TabelCapaian({ data }: { data: CapaianKurikulum }) {
   return (
-    <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium">
+    <div className="flex flex-col gap-2.5">
+      <h3 className="font-heading text-sm font-semibold text-foreground">
         Kurikulum {data.kurikulum.kode} · {data.kurikulum.nama}
       </h3>
       {data.baris.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Belum ada mahasiswa maupun Portofolio Program Studi pada kurikulum ini.</p>
+        <p className="rounded-xl border border-dashed border-border px-5 py-6 text-center text-sm text-muted-foreground">
+          Belum ada mahasiswa maupun Portofolio Program Studi pada kurikulum ini.
+        </p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <Table aria-label={`Capaian CPL per angkatan kurikulum ${data.kurikulum.kode}`}>
-            <TableHeader className="bg-muted/50">
+            <TableHeader className="bg-muted/45">
               <TableRow>
-                <TableHead>Angkatan</TableHead>
-                <TableHead>Portofolio Program Studi</TableHead>
+                <TableHead className="px-4 py-3">Angkatan</TableHead>
+                <TableHead className="px-4 py-3">Portofolio Program Studi</TableHead>
                 {data.cpl.map((c) => (
-                  <TableHead key={c.id} className="text-right">
+                  <TableHead key={c.id} className="px-3 py-3 text-right">
                     {c.kode}
-                    {!c.aktif && <span className="block text-xs font-normal text-muted-foreground">nonaktif</span>}
+                    {!c.aktif && <span className="block text-[11px] font-normal text-muted-foreground">nonaktif</span>}
                   </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.baris.map((b) => (
-                <TableRow key={b.angkatan}>
-                  <TableCell className="align-top">
-                    <span className="font-medium tabular-nums">{b.angkatan}</span>
-                    <span className="block text-xs text-muted-foreground">{b.jumlahMahasiswa} mahasiswa</span>
+                <TableRow key={b.angkatan} className="transition-colors hover:bg-muted/35">
+                  <TableCell className="px-4 py-3.5 align-top">
+                    <span className="font-semibold tabular-nums">{b.angkatan}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{b.jumlahMahasiswa} mahasiswa</span>
                   </TableCell>
-                  <TableCell className="align-top whitespace-normal">
+                  <TableCell className="px-4 py-3.5 align-top whitespace-normal">
                     {b.portofolio ? (
                       <>
                         <Link href={`/program-portfolios/${b.portofolio.id}?bagian=rekap`} className={kelasTautan}>
                           {b.portofolio.periode}
                         </Link>
-                        <span className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
+                        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                           <Badge variant={LENCANA_STATUS_PORTOFOLIO_PRODI[b.portofolio.status].varian}>
                             {LENCANA_STATUS_PORTOFOLIO_PRODI[b.portofolio.status].label}
                           </Badge>
@@ -239,11 +273,11 @@ function TabelCapaian({ data }: { data: CapaianKurikulum }) {
                         </span>
                       </>
                     ) : (
-                      <span className="text-sm text-muted-foreground">Belum ada portofolio</span>
+                      <span className="text-xs text-muted-foreground">Belum ada portofolio</span>
                     )}
                   </TableCell>
                   {data.cpl.map((c) => (
-                    <TableCell key={c.id} className="text-right align-top">
+                    <TableCell key={c.id} className="px-3 py-3.5 text-right align-top">
                       {b.portofolio ? <SelCapaian sel={b.capaian[c.id]} /> : <span className="text-muted-foreground">–</span>}
                     </TableCell>
                   ))}

@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
+import { Loader2, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
 
 import type { JenisPeran } from "@/lib/constants/roles";
@@ -13,6 +14,20 @@ interface NavigasiProps {
   ciut?: boolean;
   /** Dipanggil setelah tautan dipilih, misalnya untuk menutup laci di layar kecil. */
   onPilih?: () => void;
+}
+
+/** Mengganti ikon menu menjadi indikator putar halus selama transisi tautan berlangsung. */
+function IkonItemMenu({ ikon: Ikon, aktif }: { ikon: LucideIcon; aktif: boolean }) {
+  const { pending } = useLinkStatus();
+  if (pending) {
+    return <Loader2 aria-hidden="true" className="size-4 shrink-0 animate-spin text-primary" />;
+  }
+  return (
+    <Ikon
+      aria-hidden="true"
+      className={cn("size-4 shrink-0", aktif ? "text-primary" : "text-sidebar-foreground group-hover:text-primary")}
+    />
+  );
 }
 
 /** Daftar menu bilah samping (pola App-SoC `SidebarNavigation`). */
@@ -48,10 +63,7 @@ export function Navigasi({ peranAktif, ciut = false, onPilih }: NavigasiProps) {
                     aktif && "border-primary/50 bg-sidebar-accent text-primary",
                   )}
                 >
-                  <item.ikon
-                    aria-hidden="true"
-                    className={cn("size-4 shrink-0", aktif ? "text-primary" : "text-sidebar-foreground group-hover:text-primary")}
-                  />
+                  <IkonItemMenu ikon={item.ikon} aktif={aktif} />
                   <span className={cn("truncate", ciut && "sr-only")}>{item.judul}</span>
                 </Link>
               </div>

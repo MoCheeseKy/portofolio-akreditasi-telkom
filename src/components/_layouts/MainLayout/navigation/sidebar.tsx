@@ -4,19 +4,27 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "cn";
 
-import type { JenisPeran } from "@/lib/constants/roles";
+import type { JenisPeran, PilihanPeran } from "@/lib/constants/roles";
 import { Merek } from "./brand";
 import { InfoPeriodeAktif } from "./period-info";
 import { Navigasi } from "./navigation";
+import { PengalihPeran } from "./role-switcher";
 import { TombolKeluar } from "./logout-button";
 
 const JEDA_BENTANG_HOVER_MS = 250;
 
+interface BilahSampingProps {
+  peranAktif: JenisPeran | null;
+  periodeAktif: string | null;
+  daftarPeran: readonly PilihanPeran[];
+  kunciPeranAktif: string | null;
+}
+
 /**
- * Bilah samping layar lebar (≥ 1024px), pola App-SoC: 256px saat terbentang, rel 48px saat
+ * Bilah samping layar lebar (≥ 1024px): 256px saat terbentang, rel 48px saat
  * diciutkan, dan terbentang sementara saat kursor diam di atasnya.
  */
-export function BilahSamping({ peranAktif, periodeAktif }: { peranAktif: JenisPeran | null; periodeAktif: string | null }) {
+export function BilahSamping({ peranAktif, periodeAktif, daftarPeran, kunciPeranAktif }: BilahSampingProps) {
   const [diciutkan, setDiciutkan] = useState(false);
   const [hover, setHover] = useState(false);
   const pewaktu = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -41,11 +49,11 @@ export function BilahSamping({ peranAktif, periodeAktif }: { peranAktif: JenisPe
         setHover(false);
       }}
       className={cn(
-        "sticky top-0 hidden h-screen shrink-0 flex-col gap-2 border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:flex",
+        "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 lg:flex",
         terbentang ? "w-64" : "w-12",
       )}
     >
-      <div className={cn("flex items-center justify-between gap-2 p-4", !terbentang && "justify-center px-2")}>
+      <div className={cn("flex items-center justify-between gap-2 px-4 pt-4 pb-3", !terbentang && "justify-center px-2")}>
         {terbentang ? (
           <Merek />
         ) : (
@@ -67,7 +75,7 @@ export function BilahSamping({ peranAktif, periodeAktif }: { peranAktif: JenisPe
             }}
             aria-label={diciutkan ? "Bentangkan bilah samping" : "Ciutkan bilah samping"}
             aria-expanded={!diciutkan}
-            className="group shrink-0 rounded-lg border border-transparent p-1 transition-colors hover:border-primary/50 hover:bg-sidebar-accent"
+            className="group shrink-0 rounded-lg border border-transparent p-1 transition-colors hover:border-primary/40 hover:bg-sidebar-accent"
           >
             <ChevronLeft
               aria-hidden="true"
@@ -79,10 +87,16 @@ export function BilahSamping({ peranAktif, periodeAktif }: { peranAktif: JenisPe
           </button>
         )}
       </div>
-      <div className="flex-1 overflow-y-auto pb-4">
+
+      {/* Blok konteks aktif: Pengalih peran & Periode akademik aktif tepat di bawah logo */}
+      <div className="flex flex-col gap-2 border-b border-sidebar-border pb-3">
+        <PengalihPeran daftarPeran={daftarPeran} kunciPeranAktif={kunciPeranAktif} ciut={!terbentang} />
+        <InfoPeriodeAktif label={periodeAktif} ciut={!terbentang} />
+      </div>
+
+      <div className="flex-1 overflow-y-auto pt-2 pb-4">
         <Navigasi peranAktif={peranAktif} ciut={!terbentang} />
       </div>
-      <InfoPeriodeAktif label={periodeAktif} ciut={!terbentang} />
       <TombolKeluar ciut={!terbentang} />
     </aside>
   );

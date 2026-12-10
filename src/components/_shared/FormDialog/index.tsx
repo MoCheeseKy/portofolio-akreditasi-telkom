@@ -55,9 +55,9 @@ export function DialogFormulir({ pemicu, judul, deskripsi, aksi, labelSimpan = "
       }}
     >
       {pemicu}
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="p-6 sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="type-subtitle-2-semibold">{judul}</DialogTitle>
+          <DialogTitle className="font-heading text-lg font-bold">{judul}</DialogTitle>
           {deskripsi && <DialogDescription>{deskripsi}</DialogDescription>}
         </DialogHeader>
         <IsiFormulir key={putaran} aksi={aksi} labelSimpan={labelSimpan} onBerhasil={() => setTerbuka(false)}>
@@ -99,16 +99,16 @@ function IsiFormulir({
   };
 
   return (
-    <form action={kirim} className="flex flex-col gap-4" noValidate>
+    <form action={kirim} className="mt-1 flex flex-col gap-5" noValidate>
       {hasil && !hasil.ok && (
         <Alert variant="destructive">
           <AlertDescription>{hasil.pesan}</AlertDescription>
         </Alert>
       )}
-      <div key={keadaan?.ke ?? 0} className="flex flex-col gap-4">
+      <div key={keadaan?.ke ?? 0} className="flex max-h-[62vh] flex-col gap-4 overflow-y-auto px-0.5 py-0.5">
         {children(bantuan)}
       </div>
-      <DialogFooter>
+      <DialogFooter className="border-t border-border pt-4">
         <DialogClose render={<Button type="button" variant="outline" />}>Batal</DialogClose>
         <Button type="submit" isLoading={sedangMenyimpan}>
           {labelSimpan}

@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 
-import { BidangIsian } from "@/components/_shared/FormFields/InputField";
+import { BidangKataSandi } from "@/components/_shared/FormFields/PasswordField";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ubahKataSandi } from "@/app/(main)/account/actions";
@@ -13,7 +13,7 @@ export function FormulirUbahKataSandi() {
   const rincian = hasil && !hasil.ok ? hasil.rincian : undefined;
 
   return (
-    <form action={aksi} className="flex max-w-md flex-col gap-4" noValidate>
+    <form action={aksi} className="flex w-full max-w-md flex-col gap-5" noValidate>
       {hasil?.ok && (
         <Alert>
           <CircleCheck aria-hidden="true" className="text-success" />
@@ -26,33 +26,36 @@ export function FormulirUbahKataSandi() {
           <AlertDescription>{hasil.pesan}</AlertDescription>
         </Alert>
       )}
-      <BidangIsian
+      <BidangKataSandi
         name="kataSandiLama"
-        label="Kata sandi saat ini"
-        type="password"
+        label="Kata Sandi Saat Ini"
+        wajib
+        placeholder="Kata sandi saat ini"
         autoComplete="current-password"
         required
         galat={rincian?.kataSandiLama}
       />
-      <BidangIsian
+      <BidangKataSandi
         name="kataSandiBaru"
-        label="Kata sandi baru"
-        type="password"
+        label="Kata Sandi Baru"
+        wajib
+        placeholder="Kata sandi baru"
         autoComplete="new-password"
         required
         keterangan="Minimal 8 karakter, berisi huruf dan angka."
         galat={rincian?.kataSandiBaru}
       />
-      <BidangIsian
+      <BidangKataSandi
         name="ulangiKataSandi"
-        label="Ulangi kata sandi baru"
-        type="password"
+        label="Ulangi Kata Sandi Baru"
+        wajib
+        placeholder="Ulangi kata sandi baru"
         autoComplete="new-password"
         required
         galat={rincian?.ulangiKataSandi}
       />
-      <Button type="submit" isLoading={sedangProses} className="self-start">
-        {sedangProses ? "Menyimpan…" : "Simpan kata sandi"}
+      <Button type="submit" isLoading={sedangProses} className="mt-1 w-full">
+        {sedangProses ? "Menyimpan…" : "Simpan Kata Sandi"}
       </Button>
     </form>
   );
