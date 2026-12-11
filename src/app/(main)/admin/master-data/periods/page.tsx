@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Periode Akademik · Data Induk" };
 export default async function HalamanPeriode() {
   const akses = await cekPeran(["ADMIN"]);
   return (
-    <HalamanDataInduk akses={akses}>
+    <HalamanDataInduk akses={akses} judul="Periode Akademik" subjudul="Pengaturan periode semester aktif dan status penutupan periode">
       {akses.ok && <Isi bolehUbah={fakultasLingkup(akses.data.lingkup) === null} />}
     </HalamanDataInduk>
   );

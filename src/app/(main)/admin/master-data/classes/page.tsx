@@ -15,7 +15,7 @@ export default async function HalamanKelas({ searchParams }: PageProps<"/admin/m
   const akses = await cekPeran(["ADMIN"]);
   const { periode } = await searchParams;
   return (
-    <HalamanDataInduk akses={akses}>
+    <HalamanDataInduk akses={akses} judul="Kelas" subjudul="Daftar kelas per periode akademik beserta pengampu dan pesertanya">
       {akses.ok && <Isi fakultasId={fakultasLingkup(akses.data.lingkup)} periodeDiminta={typeof periode === "string" ? periode : null} />}
     </HalamanDataInduk>
   );

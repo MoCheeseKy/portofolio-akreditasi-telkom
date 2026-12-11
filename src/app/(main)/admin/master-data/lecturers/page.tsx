@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Dosen · Data Induk" };
 export default async function HalamanDosen() {
   const akses = await cekPeran(["ADMIN"]);
   return (
-    <HalamanDataInduk akses={akses}>{akses.ok && <Isi fakultasId={fakultasLingkup(akses.data.lingkup)} />}</HalamanDataInduk>
+    <HalamanDataInduk akses={akses} judul="Dosen" subjudul="Data induk dosen, homebase program studi, dan akun masuk">{akses.ok && <Isi fakultasId={fakultasLingkup(akses.data.lingkup)} />}</HalamanDataInduk>
   );
 }
 

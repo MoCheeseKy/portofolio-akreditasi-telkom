@@ -14,12 +14,24 @@ import {
 
 import type { JenisPeran } from "@/lib/constants/roles";
 
+export interface SubItemMenu {
+  judul: string;
+  href: string;
+}
+
+export interface KelompokSubmenu {
+  judul: string;
+  item: readonly SubItemMenu[];
+}
+
 export interface ItemMenu {
   judul: string;
   href: string;
   ikon: LucideIcon;
   /** Peran yang boleh melihat item; kosong berarti semua pengguna yang masuk. */
   peran?: readonly JenisPeran[];
+  /** Submenu terkelompok yang dapat dibentangkan di bilah samping (mis. Data Induk). */
+  anak?: readonly KelompokSubmenu[];
 }
 
 export interface KelompokMenu {
@@ -27,6 +39,42 @@ export interface KelompokMenu {
   judul?: string;
   item: readonly ItemMenu[];
 }
+
+/** Submenu Data Induk (UI-03) yang dikelompokkan per domain agar kanvas halaman tetap lega tanpa tab 12 item. */
+export const SUBMENU_DATA_INDUK: readonly KelompokSubmenu[] = [
+  {
+    judul: "Organisasi",
+    item: [
+      { judul: "Perguruan Tinggi", href: "/admin/master-data/universities" },
+      { judul: "Fakultas", href: "/admin/master-data/faculties" },
+      { judul: "Program Studi", href: "/admin/master-data/study-programs" },
+    ],
+  },
+  {
+    judul: "Akademik",
+    item: [
+      { judul: "Periode Akademik", href: "/admin/master-data/periods" },
+      { judul: "Kurikulum", href: "/admin/master-data/curricula" },
+      { judul: "Mata Kuliah", href: "/admin/master-data/courses" },
+      { judul: "Kelas", href: "/admin/master-data/classes" },
+    ],
+  },
+  {
+    judul: "Sivitas",
+    item: [
+      { judul: "Dosen", href: "/admin/master-data/lecturers" },
+      { judul: "Mahasiswa", href: "/admin/master-data/students" },
+    ],
+  },
+  {
+    judul: "Referensi",
+    item: [
+      { judul: "Metode Pembelajaran", href: "/admin/master-data/learning-methods" },
+      { judul: "Teknik Asesmen", href: "/admin/master-data/assessment-techniques" },
+      { judul: "Jenis Dokumen", href: "/admin/master-data/document-types" },
+    ],
+  },
+];
 
 /**
  * Menu bilah samping sesuai rute SDD 3.2. Menyembunyikan menu tidak menggantikan pemeriksaan
@@ -62,7 +110,7 @@ export const MENU: readonly KelompokMenu[] = [
   {
     judul: "Administrasi",
     item: [
-      { judul: "Data Induk", href: "/admin/master-data", ikon: Database, peran: ["ADMIN"] },
+      { judul: "Data Induk", href: "/admin/master-data", ikon: Database, peran: ["ADMIN"], anak: SUBMENU_DATA_INDUK },
       { judul: "Penugasan", href: "/admin/assignments", ikon: UserCog, peran: ["ADMIN"] },
       {
         judul: "Parameter Penilaian",

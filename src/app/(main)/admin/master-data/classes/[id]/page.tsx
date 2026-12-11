@@ -22,7 +22,7 @@ export default async function HalamanDetailKelas({ params }: PageProps<"/admin/m
   const akses = await cekPeran(["ADMIN"]);
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  return <HalamanDataInduk akses={akses}>{akses.ok && <Isi id={id} />}</HalamanDataInduk>;
+  return <HalamanDataInduk akses={akses} judul="Rincian Kelas" subjudul="Kelola dosen pengampu dan daftar peserta kelas">{akses.ok && <Isi id={id} />}</HalamanDataInduk>;
 }
 
 async function Isi({ id }: { id: number }) {

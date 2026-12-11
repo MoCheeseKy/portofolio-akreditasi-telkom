@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Teknik Asesmen · Data Induk" };
 export default async function HalamanTeknikAsesmen() {
   const akses = await cekPeran(["ADMIN"]);
   return (
-    <HalamanDataInduk akses={akses}>
+    <HalamanDataInduk akses={akses} judul="Teknik Asesmen" subjudul="Referensi teknik asesmen untuk rencana penilaian mata kuliah">
       {akses.ok && <Isi bolehUbah={fakultasLingkup(akses.data.lingkup) === null} />}
     </HalamanDataInduk>
   );

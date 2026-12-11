@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MENU, menuUntukPeran, rutenAktif } from "@/components/_layouts/MainLayout/navigation/menu";
+import { MENU, SUBMENU_DATA_INDUK, menuUntukPeran, rutenAktif } from "@/components/_layouts/MainLayout/navigation/menu";
 
 const judul = (peran: Parameters<typeof menuUntukPeran>[0]) =>
   menuUntukPeran(peran).flatMap((k) => k.item.map((i) => i.judul));
@@ -43,6 +43,13 @@ describe("menuUntukPeran", () => {
     const href = MENU.flatMap((k) => k.item.map((i) => i.href));
     expect(new Set(href).size).toBe(href.length);
     expect(href.every((h) => h.startsWith("/"))).toBe(true);
+  });
+
+  it("submenu Data Induk memuat 12 entitas unik di bawah /admin/master-data/", () => {
+    const hrefSub = SUBMENU_DATA_INDUK.flatMap((g) => g.item.map((i) => i.href));
+    expect(hrefSub).toHaveLength(12);
+    expect(new Set(hrefSub).size).toBe(12);
+    expect(hrefSub.every((h) => h.startsWith("/admin/master-data/"))).toBe(true);
   });
 });
 

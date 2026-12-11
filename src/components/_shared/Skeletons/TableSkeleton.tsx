@@ -64,19 +64,3 @@ export function KerangkaTabel({ varian = "kartu", denganAksi = false, baris = 6,
     </KerangkaHalaman>
   );
 }
-
-/** Kerangka halaman Data Induk (bilah tab horizontal jenis data + tabel). */
-export function KerangkaDataInduk() {
-  return (
-    <KerangkaHalaman varian="kartu">
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-wrap items-center gap-2 border-b border-border pb-3">
-          {Array.from({ length: 7 }).map((_, i) => (
-            <Skeleton key={i} className={`h-8 rounded-lg ${i === 0 ? "w-32" : i % 2 === 0 ? "w-24" : "w-28"}`} />
-          ))}
-        </div>
-        <KerangkaTabelIsi baris={6} kolom={5} denganToolbar />
-      </div>
-    </KerangkaHalaman>
-  );
-}
