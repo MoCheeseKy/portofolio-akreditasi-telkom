@@ -18,6 +18,26 @@ export const KURIKULUM_RPL = {
   tahunPenerapan: 2024,
 } as const;
 
+/**
+ * Pemetaan semester ganjil aktif (`2026/2027 Ganjil`) ke nomor angkatan Telkom University
+ * (Semester 1 = angkatan 50 → `SE-50-01`..`SE-50-04`, dst.).
+ */
+export const ANGKATAN_GANJIL_RPL: Readonly<Record<number, number>> = {
+  1: 50,
+  3: 49,
+  5: 48,
+  7: 47,
+};
+
+/** Daftar kode kelas untuk satu MK S1-RPL pada semester ganjil aktif; kosong untuk MK semester genap. */
+export function kodeKelasGanjilRpl(semesterKe: number, sifat: SifatMk): string[] {
+  const angkatan = ANGKATAN_GANJIL_RPL[semesterKe];
+  if (angkatan === undefined) return [];
+  // MK Wajib dibuka untuk seluruh 4 kelas paralel; MK Pilihan/MBKM dibuka 1 kelas paralel awal.
+  const jumlahKelas = sifat === SifatMk.WAJIB ? 4 : 1;
+  return Array.from({ length: jumlahKelas }, (_, i) => `SE-${angkatan}-${String(i + 1).padStart(2, "0")}`);
+}
+
 export interface DataMataKuliahRpl {
   kode: string;
   nama: string;
