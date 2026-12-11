@@ -47,7 +47,7 @@ export function LoncengNotifikasi({ belumDibaca, baris }: LoncengNotifikasiProps
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="relative flex size-11 items-center justify-center rounded-lg border border-border bg-card transition-colors hover:bg-muted"
+        className="relative flex size-10 items-center justify-center rounded-lg border border-border bg-card transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
         aria-label={label}
       >
         <Bell aria-hidden="true" className="size-5 text-foreground" />

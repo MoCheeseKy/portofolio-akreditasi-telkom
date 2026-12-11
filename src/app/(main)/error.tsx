@@ -13,7 +13,7 @@ export default function MainErrorBoundary({ error, reset }: { error: Error & { d
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-16 text-center">
-      <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl border border-neutral-100 bg-card p-8 shadow-card">
+      <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 shadow-card">
         <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
           <AlertTriangle aria-hidden="true" className="size-6" />
         </div>

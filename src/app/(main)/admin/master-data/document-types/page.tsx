@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Jenis Dokumen · Data Induk" };
 export default async function HalamanJenisDokumen() {
   const akses = await cekPeran(["ADMIN"]);
   return (
-    <HalamanDataInduk akses={akses}>
+    <HalamanDataInduk akses={akses} judul="Jenis Dokumen" subjudul="Referensi jenis dokumen pendukung wajib dan opsional pada portofolio">
       {akses.ok && <Isi bolehUbah={fakultasLingkup(akses.data.lingkup) === null} />}
     </HalamanDataInduk>
   );

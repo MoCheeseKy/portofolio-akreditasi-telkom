@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Metode Pembelajaran · Data Induk" }
 export default async function HalamanMetodePembelajaran() {
   const akses = await cekPeran(["ADMIN"]);
   return (
-    <HalamanDataInduk akses={akses}>
+    <HalamanDataInduk akses={akses} judul="Metode Pembelajaran" subjudul="Referensi metode pembelajaran yang dipakai pada penyusunan CPMK">
       {akses.ok && <Isi bolehUbah={fakultasLingkup(akses.data.lingkup) === null} />}
     </HalamanDataInduk>
   );

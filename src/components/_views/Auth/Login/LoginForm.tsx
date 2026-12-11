@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, User } from "lucide-react";
 
 import { BidangIsian } from "@/components/_shared/FormFields/InputField";
+import { BidangKataSandi } from "@/components/_shared/FormFields/PasswordField";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { masuk } from "@/app/(auth)/actions";
@@ -15,7 +16,7 @@ export function FormulirMasuk({ ke }: { ke?: string }) {
   const rincian = hasil && !hasil.ok ? hasil.rincian : undefined;
 
   return (
-    <form action={aksi} className="flex flex-col gap-4" noValidate>
+    <form action={aksi} className="flex flex-col gap-5" noValidate>
       {ke && <input type="hidden" name="ke" value={ke} />}
       {hasil && !hasil.ok && hasil.kode !== "VALIDASI" && (
         <Alert variant="destructive">
@@ -25,9 +26,11 @@ export function FormulirMasuk({ ke }: { ke?: string }) {
       )}
       <BidangIsian
         name="identitas"
-        label="Kode"
+        label="Kode Dosen"
+        wajib
+        ikonAwal={<User aria-hidden="true" />}
         type="text"
-        placeholder="Misalnya JTI"
+        placeholder="Masukan kode dosen"
         autoComplete="username"
         autoCapitalize="none"
         spellCheck={false}
@@ -37,11 +40,21 @@ export function FormulirMasuk({ ke }: { ke?: string }) {
         onChange={(e) => setIdentitas(e.target.value)}
         galat={rincian?.identitas}
       />
-      <BidangIsian name="kataSandi" label="Kata sandi" type="password" autoComplete="current-password" required galat={rincian?.kataSandi} />
-      <p className="-mt-1 text-sm text-muted-foreground">Lupa kata sandi? Hubungi Admin untuk mengatur ulang kata sandi Anda.</p>
-      <Button type="submit" isLoading={sedangProses} className="w-full">
+      <BidangKataSandi
+        name="kataSandi"
+        label="Kata Sandi"
+        wajib
+        placeholder="Masukan kata sandi"
+        autoComplete="current-password"
+        required
+        galat={rincian?.kataSandi}
+      />
+      <Button type="submit" isLoading={sedangProses} className="mt-1 w-full">
         {sedangProses ? "Memproses…" : "Masuk"}
       </Button>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        Lupa kata sandi? Hubungi Admin untuk mengatur ulang kata sandi akun Anda.
+      </p>
     </form>
   );
 }

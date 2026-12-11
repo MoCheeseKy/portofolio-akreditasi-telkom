@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ClipboardList, FileArchive, FileDown, FileSpreadsheet } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { cn } from "cn";
 
 import { CatatanTinjauan } from "@/components/_shared/ReviewNotes";
 import { DokumenPendukung } from "@/components/_shared/SupportingDocuments";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
+import { MenuUnduhLaporan, NavigasiBagianPortofolio } from "@/components/_shared/PortfolioHeader";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -98,33 +99,21 @@ export default async function HalamanPortofolioMk({ params, searchParams }: Page
     >
       {akses.ok && data ? (
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3 rounded-xl bg-card px-5 pt-4 shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card px-5 pt-4 shadow-card sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Status portofolio</span>
                 <Badge variant={LENCANA_STATUS_PORTOFOLIO_MK[data.status].varian}>{LENCANA_STATUS_PORTOFOLIO_MK[data.status].label}</Badge>
                 {data.status === "DIKUNCI" && data.dikunciPada && (
-                  <span className="text-muted-foreground">
+                  <span className="text-xs text-muted-foreground sm:text-sm">
                     pada {formatWaktu.format(data.dikunciPada)}
-                    {data.pengunci && ` oleh ${data.pengunci.name}`}; seluruh isi hanya dapat dibaca.
+                    {data.pengunci && ` oleh ${data.pengunci.name}`} · hanya baca
                   </span>
                 )}
               </p>
               <div className="flex flex-wrap items-center gap-2">
-                {/* KF-LAP-01, 03: Draf dibangkitkan saat diminta dengan tanda air; Dikunci memakai berkas tersimpan. */}
-                <a href={`/api/reports/course-portfolios/${data.id}/pdf`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <FileDown aria-hidden="true" />
-                  Unduh PDF
-                </a>
-                {/* KF-LAP-04: satu buku kerja per portofolio; KF-LAP-05: PDF dan seluruh dokumen portofolio dalam satu arsip. */}
-                <a href={`/api/reports/course-portfolios/${data.id}/xlsx`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <FileSpreadsheet aria-hidden="true" />
-                  Unduh XLSX
-                </a>
-                <a href={`/api/reports/course-portfolios/${data.id}/zip`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  <FileArchive aria-hidden="true" />
-                  Unduh ZIP
-                </a>
+                {/* KF-LAP-01, 03, 04, 05: PDF, XLSX, dan paket bukti ZIP dikelompokkan dalam satu menu. */}
+                <MenuUnduhLaporan dasarJalur={`/api/reports/course-portfolios/${data.id}`} />
                 {data.status === "DIKUNCI" && !data.periodeAkademik.ditutup && akses.data.jenis === "ADMIN" && (
                   <BukaKunciPortofolio portofolioMkId={data.id} maksAlasan={MAKS_ALASAN_BUKA_KUNCI} />
                 )}
@@ -133,7 +122,7 @@ export default async function HalamanPortofolioMk({ params, searchParams }: Page
             {data.status === "DRAF" && !data.periodeAkademik.ditutup && akses.data.jenis === "KOORDINATOR" && (
               <SyaratKunci portofolioMkId={data.id} />
             )}
-            <NavigasiBagian id={data.id} aktif={aktif} />
+            <NavigasiBagianPortofolio dasarHref={`/course-portfolios/${data.id}`} bagian={BAGIAN} aktif={aktif} />
           </div>
           {aktif === "identitas" && <Identitas data={data} peran={akses.data} />}
           {aktif === "cpmk" && <DaftarCpmk data={data} />}
@@ -158,35 +147,9 @@ async function SyaratKunci({ portofolioMkId }: { portofolioMkId: number }) {
   return syarat && <KunciPortofolio portofolioMkId={portofolioMkId} syarat={syarat} />;
 }
 
-function NavigasiBagian({ id, aktif }: { id: number; aktif: KunciBagian }) {
-  return (
-    <nav aria-label="Bagian portofolio" className="-mx-1 overflow-x-auto px-1">
-      <ul className="flex min-w-max gap-1">
-        {BAGIAN.map((b) => (
-          <li key={b.kunci}>
-            <Link
-              href={`/course-portfolios/${id}?bagian=${b.kunci}`}
-              aria-current={b.kunci === aktif ? "page" : undefined}
-              className={cn(
-                "inline-flex h-10 items-center border-b-2 px-3 text-sm font-medium transition-colors",
-                "focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none",
-                b.kunci === aktif
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:border-primary/40 hover:text-foreground",
-              )}
-            >
-              {b.judul}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 function Kartu({ judul, id, children }: { judul: string; id: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
+    <section aria-labelledby={id} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
       <h2 id={id} className="type-subtitle-2-semibold">
         {judul}
       </h2>
@@ -227,11 +190,11 @@ async function Identitas({ data, peran }: { data: Data; peran: PeranPengguna }) 
   return (
     <>
       <Kartu judul="Identitas Mata Kuliah" id="judul-identitas">
-        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {info.map(([label, nilai]) => (
-            <div key={label}>
+            <div key={label} className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
               <dt className="text-xs text-muted-foreground">{label}</dt>
-              <dd className="text-sm font-medium">{nilai}</dd>
+              <dd className="mt-0.5 text-sm font-medium text-foreground">{nilai}</dd>
             </div>
           ))}
         </dl>

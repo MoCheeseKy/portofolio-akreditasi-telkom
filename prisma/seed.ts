@@ -17,7 +17,7 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { Decimal, periksaBobotCpmk, periksaBobotKomponen } from "../src/lib/calculations";
 import { OPSI_ARGON2 } from "../src/server/security/auth/credentials/argon2-options";
 import { DOSEN_CONTOH, KODE_PRODI_CONTOH, PRODI_FIF, periksaDataDosen } from "./lecturer-data";
-import { KODE_PRODI_RPL, KURIKULUM_RPL, MATA_KULIAH_RPL, periksaDataMataKuliahRpl } from "./rpl-courses-data";
+import { KODE_PRODI_RPL, KURIKULUM_RPL, MATA_KULIAH_RPL, kodeKelasGanjilRpl, periksaDataMataKuliahRpl } from "./rpl-courses-data";
 import { AspekCpl, Jenjang, LevelDokumen, PeranGlobal, PeranPengampu, Semester, StatusKeterkaitan } from "../src/generated/prisma/enums";
 
 const urlBasisData = process.env["DATABASE_URL"];
@@ -592,7 +592,7 @@ async function seedMataKuliah(args: {
   }
 }
 
-async function seedMataKuliahRpl(prodiRplId: number) {
+async function seedMataKuliahRpl(prodiRplId: number, periodeAktifId: number) {
   const kurikulum = await prisma.kurikulum.upsert({
     where: { kode: KURIKULUM_RPL.kode },
     update: { prodiId: prodiRplId, nama: KURIKULUM_RPL.nama, tahunPenerapan: KURIKULUM_RPL.tahunPenerapan },
@@ -605,12 +605,31 @@ async function seedMataKuliahRpl(prodiRplId: number) {
     create: { kurikulumId: kurikulum.id },
   });
 
+  const dataKelas: { mataKuliahId: number; periodeAkademikId: number; kodeKelas: string }[] = [];
+  const dataPortofolio: { mataKuliahId: number; periodeAkademikId: number }[] = [];
+
   for (const mk of MATA_KULIAH_RPL) {
-    await prisma.mataKuliah.upsert({
+    const barisMk = await prisma.mataKuliah.upsert({
       where: { kurikulumId_kode: { kurikulumId: kurikulum.id, kode: mk.kode } },
       update: { nama: mk.nama, sks: mk.sks, semesterKe: mk.semesterKe, sifat: mk.sifat },
       create: { kurikulumId: kurikulum.id, ...mk },
     });
+
+    // Buat kelas untuk MK semester ganjil (1, 3, 5, 7) beserta Portofolio MK Draf (tanpa Koordinator).
+    const kodeKelas = kodeKelasGanjilRpl(mk.semesterKe, mk.sifat);
+    if (kodeKelas.length > 0) {
+      for (const kode of kodeKelas) {
+        dataKelas.push({ mataKuliahId: barisMk.id, periodeAkademikId: periodeAktifId, kodeKelas: kode });
+      }
+      dataPortofolio.push({ mataKuliahId: barisMk.id, periodeAkademikId: periodeAktifId });
+    }
+  }
+
+  if (dataKelas.length > 0) {
+    await prisma.kelas.createMany({ data: dataKelas, skipDuplicates: true });
+  }
+  if (dataPortofolio.length > 0) {
+    await prisma.portofolioMk.createMany({ data: dataPortofolio, skipDuplicates: true });
   }
 }
 
@@ -633,7 +652,7 @@ async function main() {
     metode,
     teknik,
   });
-  await seedMataKuliahRpl(prodiId.get(KODE_PRODI_RPL)!);
+  await seedMataKuliahRpl(prodiId.get(KODE_PRODI_RPL)!, periode.aktif.id);
   await seedAkunKredensial();
 
   const jumlah = {

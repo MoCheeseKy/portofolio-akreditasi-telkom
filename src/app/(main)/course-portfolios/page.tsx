@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { FolderOpen } from "lucide-react";
 
 import { PilihPeriode } from "@/components/_shared/PeriodSelector";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
@@ -65,11 +66,14 @@ async function Isi({
   const daftar = dipilih ? await daftarPortofolioMk(syarat, dipilih.id) : [];
 
   return (
-    <section aria-labelledby="judul-daftar" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
+    <section aria-labelledby="judul-daftar" className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <h2 id="judul-daftar" className="type-subtitle-2-semibold">
-          {dipilih ? `Periode ${labelPeriode(dipilih)}` : "Belum ada periode akademik"}
-        </h2>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="judul-daftar" className="type-subtitle-2-semibold">
+            {dipilih ? `Periode ${labelPeriode(dipilih)}` : "Belum ada periode akademik"}
+          </h2>
+          <span className="text-xs text-muted-foreground">{daftar.length} portofolio</span>
+        </div>
         {periodeTetap === null && periode.length > 0 && (
           <PilihPeriode
             periodeId={dipilih?.id ?? null}
@@ -78,39 +82,49 @@ async function Isi({
         )}
       </div>
       {daftar.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          Belum ada Portofolio Mata Kuliah pada periode ini. Portofolio dibuat otomatis ketika mata kuliah mendapat kelas.
-        </p>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border px-6 py-14 text-center">
+          <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <FolderOpen aria-hidden="true" className="size-5" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-foreground">Belum ada Portofolio Mata Kuliah</p>
+            <p className="text-xs text-muted-foreground">Portofolio dibuat otomatis ketika mata kuliah mendapat kelas pada periode ini.</p>
+          </div>
+        </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="overflow-x-auto rounded-xl border border-border">
           <Table aria-label="Daftar Portofolio Mata Kuliah">
-            <TableHeader className="bg-muted/50">
+            <TableHeader className="bg-muted/45">
               <TableRow>
-                <TableHead>Kode</TableHead>
-                <TableHead>Mata kuliah</TableHead>
-                <TableHead>Program studi</TableHead>
-                <TableHead className="text-right">Kelas</TableHead>
-                <TableHead>Rencana penilaian</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>
+                <TableHead className="px-4 py-3">Kode</TableHead>
+                <TableHead className="px-4 py-3">Mata kuliah</TableHead>
+                <TableHead className="px-4 py-3">Program studi</TableHead>
+                <TableHead className="px-4 py-3 text-right">Kelas</TableHead>
+                <TableHead className="px-4 py-3">Rencana penilaian</TableHead>
+                <TableHead className="px-4 py-3">Status</TableHead>
+                <TableHead className="px-4 py-3">
                   <span className="sr-only">Aksi</span>
                 </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {daftar.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell className="font-mono text-xs">{p.mataKuliah.kode}</TableCell>
-                  <TableCell className="whitespace-normal">{p.mataKuliah.nama}</TableCell>
-                  <TableCell className="whitespace-normal">{p.mataKuliah.kurikulum.prodi.nama}</TableCell>
-                  <TableCell className="text-right">{p.jumlahKelas}</TableCell>
-                  <TableCell>
-                    {p._count.komponenPenilaian > 0 ? `${p._count.komponenPenilaian} komponen` : <span className="text-muted-foreground">Belum disusun</span>}
+                <TableRow key={p.id} className="transition-colors hover:bg-muted/35">
+                  <TableCell className="px-4 py-3.5 font-mono text-xs text-muted-foreground">{p.mataKuliah.kode}</TableCell>
+                  <TableCell className="px-4 py-3.5 font-medium whitespace-normal text-foreground">{p.mataKuliah.nama}</TableCell>
+                  <TableCell className="px-4 py-3.5 whitespace-normal text-muted-foreground">{p.mataKuliah.kurikulum.prodi.nama}</TableCell>
+                  <TableCell className="px-4 py-3.5 text-right tabular-nums">{p.jumlahKelas}</TableCell>
+                  <TableCell className="px-4 py-3.5">
+                    {p._count.komponenPenilaian > 0 ? (
+                      `${p._count.komponenPenilaian} komponen`
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Belum disusun</span>
+                    )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="px-4 py-3.5">
                     <Badge variant={LENCANA_STATUS_PORTOFOLIO_MK[p.status].varian}>{LENCANA_STATUS_PORTOFOLIO_MK[p.status].label}</Badge>
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="px-4 py-3.5 text-right">
                     <Link
                       href={`/course-portfolios/${p.id}`}
                       className={buttonVariants({ variant: "outline", size: "sm" })}

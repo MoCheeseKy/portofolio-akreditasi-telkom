@@ -3,6 +3,7 @@ import { LayoutDashboard } from "lucide-react";
 
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
+import { PilihPeriode } from "@/components/_shared/PeriodSelector";
 import { prisma } from "@/server/infra/db";
 import { JENIS_PERAN } from "@/lib/constants/roles";
 import { labelPeriode } from "@/lib/format/periods";
@@ -12,7 +13,7 @@ import { dasborKelengkapan, dasborKelengkapanProdi } from "@/server/modules/dash
 import { dasborKaprodi } from "@/server/modules/dashboard/queries/program-head";
 import { dasborDosen, dasborKoordinator } from "@/server/modules/dashboard/queries/lecturer-coordinator";
 import { DasborKaprodi } from "@/components/_views/Home/ProgramHeadDashboard";
-import { DasborKelengkapan, DasborKelengkapanProdi } from "@/components/_views/Home/QualityDashboard";
+import { DasborMutu } from "@/components/_views/Home/QualityDashboard";
 import { DasborDosen, DasborKoordinator } from "@/components/_views/Home/Dashboard";
 
 export const metadata: Metadata = { title: "Beranda" };
@@ -64,10 +65,14 @@ export default async function Beranda({ searchParams }: PageProps<"/home">) {
             ? `Capaian CPL, Portofolio Mata Kuliah, dan rencana CQI · ${akses.data.keterangan}`
             : `Kelengkapan portofolio per program studi · ${akses.data.keterangan}`
         }
-        pilihanPeriode={{
-          periodeId: dipilih?.id ?? null,
-          opsi: periode.map((p) => ({ nilai: String(p.id), label: `${labelPeriode(p)}${p.ditutup ? " (ditutup)" : ""}` })),
-        }}
+        aksi={
+          periode.length > 0 ? (
+            <PilihPeriode
+              periodeId={dipilih?.id ?? null}
+              opsi={periode.map((p) => ({ nilai: String(p.id), label: `${labelPeriode(p)}${p.ditutup ? " (ditutup)" : ""}` }))}
+            />
+          ) : undefined
+        }
         varian="polos"
       >
         {!dipilih ? (
@@ -75,10 +80,7 @@ export default async function Beranda({ searchParams }: PageProps<"/home">) {
         ) : kaprodi ? (
           <DasborKaprodi {...await dasborKaprodi(lingkup.prodiId, dipilih)} periode={labelPeriode(dipilih)} />
         ) : (
-          <div className="flex flex-col gap-6">
-            <DasborKelengkapan {...await dasborKelengkapan(lingkup.fakultasId, dipilih.id)} periode={labelPeriode(dipilih)} />
-            <DasborKelengkapanProdi {...await dasborKelengkapanProdi(lingkup.fakultasId, dipilih.id)} />
-          </div>
+          <IsiDasborMutu fakultasId={lingkup.fakultasId} periodeId={dipilih.id} periode={labelPeriode(dipilih)} />
         )}
       </Halaman>
     );
@@ -96,4 +98,9 @@ export default async function Beranda({ searchParams }: PageProps<"/home">) {
       </div>
     </Halaman>
   );
+}
+
+async function IsiDasborMutu({ fakultasId, periodeId, periode }: { fakultasId: number | null; periodeId: number; periode: string }) {
+  const [mk, prodi] = await Promise.all([dasborKelengkapan(fakultasId, periodeId), dasborKelengkapanProdi(fakultasId, periodeId)]);
+  return <DasborMutu periode={periode} mk={mk} prodi={prodi} />;
 }

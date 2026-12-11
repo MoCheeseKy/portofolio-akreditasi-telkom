@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, ClipboardList } from "lucide-react";
 
-import { BidangPilihan } from "@/components/_shared/FormFields/SelectField";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
+import { BilahPenyaringAudit, TombolRincianPerubahan, type ChipPenyaringAktif, type NilaiPenyaringAudit } from "@/components/_views/Audit";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { AksiAudit } from "@/generated/prisma/enums";
 import { LABEL_AKSI, labelKunciPeran, labelTabel } from "@/lib/constants/audit";
@@ -30,7 +28,7 @@ export const metadata: Metadata = { title: "Log Audit" };
 
 const FORMAT_WAKTU = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "medium", timeZone: ZONA_WAKTU });
 
-/** UI-13: daftar aktivitas dengan penyaring pelaku, tanggal, dan objek, menurut lingkup peran (KF-PDK-01, 02). */
+/** UI-13: daftar aktivitas dengan penyaring pelaku, tanggal, dan objek dalam dialog, menurut lingkup peran (KF-PDK-01, 02). */
 export default async function HalamanAudit({ searchParams }: PageProps<"/audit">) {
   const akses = await cekPeran(["ADMIN", "PENJAMIN_MUTU", "KAPRODI"]);
   const syarat = akses.ok ? syaratLingkupLog(akses.data.lingkup) : null;
@@ -54,48 +52,46 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
   const awal = jumlah === 0 ? 0 : (penyaring.halaman - 1) * UKURAN_HALAMAN + 1;
   const akhir = Math.min(jumlah, penyaring.halaman * UKURAN_HALAMAN);
 
-  return (
-    <div className="flex flex-col gap-6">
-      <form method="get" action="/audit" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm" aria-label="Penyaring log audit">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <BidangPilihan
-            name="pelaku"
-            label="Pelaku"
-            nilaiAwal={penyaring.pelaku === undefined ? "" : String(penyaring.pelaku)}
-            opsi={[{ nilai: "", label: "Semua pelaku" }, ...opsi.pelaku.map((p) => ({ nilai: String(p.id), label: p.name }))]}
-          />
-          <BidangPilihan
-            name="objek"
-            label="Objek"
-            nilaiAwal={penyaring.objek ?? ""}
-            opsi={[{ nilai: "", label: "Semua objek" }, ...opsi.objek.map((o) => ({ nilai: o, label: labelTabel(o) }))]}
-          />
-          <BidangPilihan
-            name="aksi"
-            label="Aksi"
-            nilaiAwal={penyaring.aksi ?? ""}
-            opsi={[{ nilai: "", label: "Semua aksi" }, ...Object.values(AksiAudit).map((a) => ({ nilai: a, label: LABEL_AKSI[a] }))]}
-          />
-          <Bidang id="penyaring-id" label="ID rekaman">
-            <Input id="penyaring-id" name="idRekaman" inputMode="numeric" defaultValue={penyaring.idRekaman ?? ""} placeholder="Misalnya 12" />
-          </Bidang>
-          <Bidang id="penyaring-dari" label="Tanggal dari">
-            <Input id="penyaring-dari" name="dari" type="date" defaultValue={penyaring.dari ?? ""} />
-          </Bidang>
-          <Bidang id="penyaring-sampai" label="Tanggal sampai">
-            <Input id="penyaring-sampai" name="sampai" type="date" defaultValue={penyaring.sampai ?? ""} />
-          </Bidang>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          <Link href="/audit" className={buttonVariants({ variant: "outline" })}>
-            Atur ulang
-          </Link>
-          <Button type="submit" iconStart={<Search aria-hidden="true" />}>
-            Terapkan penyaring
-          </Button>
-        </div>
-      </form>
+  const nilaiAwal: NilaiPenyaringAudit = {
+    pelaku: penyaring.pelaku === undefined ? "" : String(penyaring.pelaku),
+    objek: penyaring.objek ?? "",
+    aksi: penyaring.aksi ?? "",
+    idRekaman: penyaring.idRekaman === undefined ? "" : String(penyaring.idRekaman),
+    dari: penyaring.dari ?? "",
+    sampai: penyaring.sampai ?? "",
+  };
 
+  const opsiModal = {
+    pelaku: [{ nilai: "", label: "Semua pelaku" }, ...opsi.pelaku.map((p) => ({ nilai: String(p.id), label: p.name }))],
+    objek: [{ nilai: "", label: "Semua objek" }, ...opsi.objek.map((o) => ({ nilai: o, label: labelTabel(o) }))],
+    aksi: [{ nilai: "", label: "Semua aksi" }, ...Object.values(AksiAudit).map((a) => ({ nilai: a, label: LABEL_AKSI[a] }))],
+  };
+
+  const chipAktif: ChipPenyaringAktif[] = [];
+  if (penyaring.pelaku !== undefined) {
+    const namaPelaku = opsi.pelaku.find((p) => p.id === penyaring.pelaku)?.name ?? `ID ${penyaring.pelaku}`;
+    chipAktif.push({ kunci: "pelaku", label: "Pelaku", nilaiTampil: namaPelaku });
+  }
+  if (penyaring.objek) {
+    chipAktif.push({ kunci: "objek", label: "Objek", nilaiTampil: labelTabel(penyaring.objek) });
+  }
+  if (penyaring.aksi) {
+    chipAktif.push({ kunci: "aksi", label: "Aksi", nilaiTampil: LABEL_AKSI[penyaring.aksi] });
+  }
+  if (penyaring.idRekaman !== undefined) {
+    chipAktif.push({ kunci: "idRekaman", label: "ID rekaman", nilaiTampil: `#${penyaring.idRekaman}` });
+  }
+  if (penyaring.dari) {
+    chipAktif.push({ kunci: "dari", label: "Dari", nilaiTampil: penyaring.dari });
+  }
+  if (penyaring.sampai) {
+    chipAktif.push({ kunci: "sampai", label: "Sampai", nilaiTampil: penyaring.sampai });
+  }
+
+  const ringkasanEntri = jumlah === 0 ? "Tidak ada entri" : `Menampilkan ${awal}–${akhir} dari ${jumlah} entri`;
+
+  return (
+    <div className="flex flex-col gap-4">
       {tidakValid.length > 0 && (
         <Alert>
           <AlertDescription>
@@ -104,94 +100,102 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
         </Alert>
       )}
 
-      <section aria-labelledby="judul-log" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-          <h2 id="judul-log" className="type-subtitle-2-semibold">
-            Aktivitas
-          </h2>
-          <p className="text-sm text-muted-foreground" aria-live="polite">
-            {jumlah === 0 ? "Tidak ada entri" : `Entri ${awal}–${akhir} dari ${jumlah}`}
-          </p>
-        </div>
+      <section aria-labelledby="judul-log" className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+        <BilahPenyaringAudit
+          judulId="judul-log"
+          ringkasanEntri={ringkasanEntri}
+          nilaiAwal={nilaiAwal}
+          opsi={opsiModal}
+          chipAktif={chipAktif}
+        />
+
         {baris.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            Tidak ada aktivitas yang cocok dengan penyaring.
-          </p>
+          <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border px-6 py-14 text-center">
+            <div className="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <ClipboardList aria-hidden="true" className="size-5" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">Tidak ada aktivitas yang cocok</p>
+              <p className="text-xs text-muted-foreground">
+                {chipAktif.length > 0
+                  ? "Coba ubah atau hapus sebagian penyaring untuk melihat riwayat perubahan lainnya."
+                  : "Belum ada catatan perubahan data dalam lingkup peran aktif Anda."}
+              </p>
+            </div>
+            {chipAktif.length > 0 && (
+              <Link href="/audit" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                Atur ulang penyaring
+              </Link>
+            )}
+          </div>
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div className="overflow-x-auto rounded-xl border border-border">
             <Table aria-label="Log audit">
-              <TableHeader className="bg-muted/50">
+              <TableHeader className="bg-muted/45">
                 <TableRow>
-                  <TableHead>Waktu (WIB)</TableHead>
-                  <TableHead>Pelaku</TableHead>
-                  <TableHead>Aksi</TableHead>
-                  <TableHead>Objek</TableHead>
-                  <TableHead>Rincian</TableHead>
+                  <TableHead className="px-4 py-3">Waktu (WIB)</TableHead>
+                  <TableHead className="px-4 py-3">Pelaku</TableHead>
+                  <TableHead className="px-4 py-3">Aksi</TableHead>
+                  <TableHead className="px-4 py-3">Objek</TableHead>
+                  <TableHead className="px-4 py-3">Rincian</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {baris.map((b) => {
                   const rincian = rincianPerubahan(b.dataSebelum, b.dataSesudah);
+                  const waktu = FORMAT_WAKTU.format(b.dibuatPada);
+                  const pelaku = b.pengguna?.name ?? "Sistem";
+                  const peran = labelKunciPeran(b.peranAktif);
+                  const aksiVarian = b.aksi === "HAPUS" ? "destructive" : b.aksi === "TAMBAH" ? "success" : "secondary";
+                  const objekLabel = labelTabel(b.namaTabel);
+
                   return (
-                    <TableRow key={b.id.toString()}>
-                      <TableCell className="align-top text-xs whitespace-nowrap">{FORMAT_WAKTU.format(b.dibuatPada)}</TableCell>
-                      <TableCell className="min-w-40 align-top whitespace-normal">
-                        <span className="text-sm">{b.pengguna?.name ?? "Sistem"}</span>
-                        {b.peranAktif && (
-                          <span className="block text-xs text-muted-foreground" title={b.peranAktif}>
-                            {labelKunciPeran(b.peranAktif)}
+                    <TableRow key={b.id.toString()} className="transition-colors hover:bg-muted/35">
+                      <TableCell className="px-4 py-3.5 align-top text-xs whitespace-nowrap text-muted-foreground">{waktu}</TableCell>
+                      <TableCell className="min-w-44 px-4 py-3.5 align-top whitespace-normal">
+                        <span className="text-sm font-medium text-foreground">{pelaku}</span>
+                        {peran && (
+                          <span className="mt-0.5 block text-xs text-muted-foreground" title={b.peranAktif ?? undefined}>
+                            {peran}
                           </span>
                         )}
                       </TableCell>
-                      <TableCell className="align-top">
-                        <Badge variant={b.aksi === "HAPUS" ? "destructive" : b.aksi === "TAMBAH" ? "success" : "secondary"}>{LABEL_AKSI[b.aksi]}</Badge>
+                      <TableCell className="px-4 py-3.5 align-top">
+                        <Badge variant={aksiVarian}>{LABEL_AKSI[b.aksi]}</Badge>
                       </TableCell>
-                      <TableCell className="min-w-36 align-top whitespace-normal">
-                        <span className="text-sm">{labelTabel(b.namaTabel)}</span>
-                        <span className="block font-mono text-xs text-muted-foreground">ID {b.idRekaman}</span>
+                      <TableCell className="min-w-40 px-4 py-3.5 align-top whitespace-normal">
+                        <span className="text-sm text-foreground">{objekLabel}</span>
+                        <span className="mt-0.5 block font-mono text-xs text-muted-foreground">ID {b.idRekaman}</span>
                       </TableCell>
-                      <TableCell className="min-w-72 align-top whitespace-normal">
-                        {b.alasan && (
-                          <p className="mb-1 text-xs">
-                            <span className="font-medium">Alasan:</span> {b.alasan}
-                          </p>
-                        )}
-                        {rincian.length === 0 ? (
-                          <span className="text-xs text-muted-foreground">Tanpa rincian data</span>
-                        ) : (
-                          <details className="text-xs">
-                            <summary className="cursor-pointer text-primary">
-                              {rincian.length} bidang{b.dataSebelum && b.dataSesudah ? " berubah" : ""}
-                            </summary>
-                            <table className="mt-2 w-full border-collapse">
-                              <thead>
-                                <tr className="text-left text-muted-foreground">
-                                  <th scope="col" className="py-1 pr-2 font-medium">
-                                    Bidang
-                                  </th>
-                                  <th scope="col" className="py-1 pr-2 font-medium">
-                                    Sebelum
-                                  </th>
-                                  <th scope="col" className="py-1 font-medium">
-                                    Sesudah
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {rincian.map((r) => (
-                                  <tr key={r.bidang} className="border-t border-border align-top">
-                                    <th scope="row" className="py-1 pr-2 text-left font-mono font-normal">
-                                      {r.bidang}
-                                    </th>
-                                    <td className="py-1 pr-2 break-all">{r.sebelum}</td>
-                                    <td className="py-1 break-all">{r.sesudah}</td>
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            {b.alamatIp && <p className="mt-1 text-muted-foreground">Alamat IP: {b.alamatIp}</p>}
-                          </details>
-                        )}
+                      <TableCell className="min-w-52 px-4 py-3.5 align-top whitespace-normal">
+                        <div className="flex flex-col items-start gap-1.5">
+                          {b.alasan && (
+                            <p className="text-xs leading-relaxed text-muted-foreground">
+                              <span className="font-medium text-foreground">Alasan:</span> {b.alasan}
+                            </p>
+                          )}
+                          {rincian.length === 0 ? (
+                            <span className="text-xs text-muted-foreground">
+                              Tanpa rincian data{b.alamatIp ? ` · IP ${b.alamatIp}` : ""}
+                            </span>
+                          ) : (
+                            <TombolRincianPerubahan
+                              entri={{
+                                waktu,
+                                pelaku,
+                                peran,
+                                aksiLabel: LABEL_AKSI[b.aksi],
+                                aksiVarian,
+                                objekLabel,
+                                idRekaman: String(b.idRekaman),
+                                alasan: b.alasan,
+                                alamatIp: b.alamatIp,
+                                adaSebelumDanSesudah: Boolean(b.dataSebelum && b.dataSesudah),
+                              }}
+                              rincian={rincian}
+                            />
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   );
@@ -200,12 +204,13 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
             </Table>
           </div>
         )}
+
         {jumlahHalaman > 1 && (
-          <nav aria-label="Halaman log audit" className="flex items-center justify-between gap-2">
+          <nav aria-label="Halaman log audit" className="flex items-center justify-between gap-2 border-t border-border pt-4">
             <TautanHalaman penyaring={penyaring} halaman={penyaring.halaman - 1} aktif={penyaring.halaman > 1}>
               <ChevronLeft aria-hidden="true" /> Sebelumnya
             </TautanHalaman>
-            <span className="text-sm text-muted-foreground">
+            <span className="text-xs text-muted-foreground sm:text-sm">
               Halaman {Math.min(penyaring.halaman, jumlahHalaman)} dari {jumlahHalaman}
             </span>
             <TautanHalaman penyaring={penyaring} halaman={penyaring.halaman + 1} aktif={penyaring.halaman < jumlahHalaman}>
@@ -214,15 +219,6 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
           </nav>
         )}
       </section>
-    </div>
-  );
-}
-
-function Bidang({ id, label, children }: { id: string; label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
     </div>
   );
 }

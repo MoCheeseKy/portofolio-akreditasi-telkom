@@ -6,9 +6,11 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import type { BarisKelengkapan, BarisKelengkapanProdi, PortofolioProdiTertahan, PortofolioTertahan } from "@/server/modules/dashboard/queries/admin-quality";
 import { LABEL_TAHAPAN, TAHAPAN_DRAF, type TahapanDraf } from "@/server/modules/dashboard/metrics/completeness";
 import { LABEL_TAHAPAN_PRODI, TAHAPAN_PRODI, tahapanProdiKosong, type TahapanProdi } from "@/server/modules/dashboard/metrics/program-completeness";
+import { TabDasbor, TombolKeteranganTahapan } from "./DashboardTabs";
+import { DeretMetrik, KartuPanel } from "./StatCard";
 
 /*
- * Tampilan dasbor Admin dan Penjamin Mutu (KF-LAP-08, UI-02). Angka disusun di server (`server/dasbor`).
+ * Tampilan dasbor Admin dan Penjamin Mutu (KF-LAP-08, UI-02). Angka disusun di server (`server/modules/dashboard`).
  */
 
 export const VARIAN_TAHAPAN: Record<TahapanDraf, "warning" | "secondary" | "outline"> = {
@@ -32,9 +34,9 @@ export function BilahDikunci({
   kosong?: string;
 }) {
   const persen = persenDikunci(dikunci, jumlah);
-  if (persen === null) return <span className="text-sm text-muted-foreground">{kosong}</span>;
+  if (persen === null) return <span className="text-xs text-muted-foreground">{kosong}</span>;
   return (
-    <div className="flex min-w-40 items-center gap-2">
+    <div className="flex min-w-40 items-center gap-2.5">
       <div
         role="progressbar"
         aria-valuemin={0}
@@ -43,17 +45,20 @@ export function BilahDikunci({
         aria-label={label}
         className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
       >
-        <div className={cn("h-full rounded-full", persen === 100 ? "bg-success" : "bg-primary")} style={{ width: `${persen}%` }} />
+        <div
+          className={cn("h-full rounded-full transition-all", persen === 100 ? "bg-success" : "bg-primary")}
+          style={{ width: `${persen}%` }}
+        />
       </div>
-      <span className="w-24 text-right text-sm tabular-nums">
+      <span className="w-24 text-right text-xs font-medium text-foreground tabular-nums">
         {dikunci}/{jumlah} ({persen}%)
       </span>
     </div>
   );
 }
 
-export function DasborKelengkapan({ baris, tertahan, periode }: { baris: BarisKelengkapan[]; tertahan: PortofolioTertahan[]; periode: string }) {
-  const total = baris.reduce(
+function hitungTotalMk(baris: BarisKelengkapan[]) {
+  return baris.reduce(
     (a, b) => ({
       jumlah: a.jumlah + b.jumlah,
       dikunci: a.dikunci + b.dikunci,
@@ -65,126 +70,230 @@ export function DasborKelengkapan({ baris, tertahan, periode }: { baris: BarisKe
       tahapan: { TANPA_KOORDINATOR: 0, NILAI_DIPROSES: 0, DOKUMEN_KURANG: 0, MENUNGGU_KUNCI: 0 } as Record<TahapanDraf, number>,
     },
   );
-  const namaProdi = new Map(baris.map((b) => [b.prodiId, b.nama]));
-  const persenTotal = persenDikunci(total.dikunci, total.jumlah);
-  const urutTertahan = [...tertahan].sort((a, b) => TAHAPAN_DRAF.indexOf(a.tahapan) - TAHAPAN_DRAF.indexOf(b.tahapan));
+}
+
+function hitungTotalProdi(baris: BarisKelengkapanProdi[]) {
+  return baris.reduce(
+    (a, b) => ({
+      jumlah: a.jumlah + b.jumlah,
+      final: a.final + b.final,
+      tahapan: Object.fromEntries(TAHAPAN_PRODI.map((t) => [t, a.tahapan[t] + b.tahapan[t]])) as Record<TahapanProdi, number>,
+    }),
+    { jumlah: 0, final: 0, tahapan: tahapanProdiKosong() },
+  );
+}
+
+/**
+ * Dasbor terpadu Admin dan Penjamin Mutu: 4 kartu KPI utama di atas + tab Portofolio Mata Kuliah
+ * dan Portofolio Program Studi agar kanvas tetap tenang dan tidak menumpuk terlalu banyak tabel sekaligus.
+ */
+export function DasborMutu({
+  periode,
+  mk,
+  prodi,
+}: {
+  periode: string;
+  mk: { baris: BarisKelengkapan[]; tertahan: PortofolioTertahan[] };
+  prodi: { baris: BarisKelengkapanProdi[]; tertahan: PortofolioProdiTertahan[] };
+}) {
+  const totalMk = hitungTotalMk(mk.baris);
+  const totalProdi = hitungTotalProdi(prodi.baris);
+  const persenMk = persenDikunci(totalMk.dikunci, totalMk.jumlah);
+  const persenProdi = persenDikunci(totalProdi.final, totalProdi.jumlah);
+  const drafMk = totalMk.jumlah - totalMk.dikunci;
 
   return (
     <div className="flex flex-col gap-6">
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[
-          { label: "Portofolio Mata Kuliah", nilai: String(total.jumlah), keterangan: `Periode ${periode}` },
-          { label: "Dikunci", nilai: persenTotal === null ? "–" : `${persenTotal}%`, keterangan: `${total.dikunci} dari ${total.jumlah} portofolio` },
-          { label: "Masih Draf", nilai: String(total.jumlah - total.dikunci), keterangan: `${total.tahapan.MENUNGGU_KUNCI} menunggu penguncian` },
-          { label: "Tanpa Koordinator", nilai: String(total.tahapan.TANPA_KOORDINATOR), keterangan: "Perlu penetapan Admin" },
-        ].map((b) => (
-          <div key={b.label} className="flex flex-col gap-1 rounded-xl bg-card p-4 shadow-sm">
-            <dt className="text-sm text-muted-foreground">{b.label}</dt>
-            <dd className="type-heading-5 text-foreground tabular-nums">{b.nilai}</dd>
-            <dd className="text-xs text-muted-foreground">{b.keterangan}</dd>
-          </div>
-        ))}
-      </dl>
+      <DeretMetrik
+        butir={[
+          {
+            label: "Portofolio MK dikunci",
+            nilai: persenMk === null ? "–" : `${persenMk}%`,
+            keterangan: `${totalMk.dikunci} dari ${totalMk.jumlah} portofolio · ${periode}`,
+          },
+          {
+            label: "Portofolio MK masih draf",
+            nilai: drafMk,
+            keterangan: `${totalMk.tahapan.MENUNGGU_KUNCI} menunggu penguncian`,
+            sorot: drafMk > 0,
+          },
+          {
+            label: "Portofolio Prodi final",
+            nilai: persenProdi === null ? "–" : `${persenProdi}%`,
+            keterangan: `${totalProdi.final} dari ${totalProdi.jumlah} angkatan`,
+          },
+          {
+            label: "Tanpa Koordinator",
+            nilai: totalMk.tahapan.TANPA_KOORDINATOR,
+            keterangan: "Perlu penetapan Admin",
+            sorot: totalMk.tahapan.TANPA_KOORDINATOR > 0,
+          },
+        ]}
+      />
 
-      <section aria-labelledby="kelengkapan-prodi" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <h2 id="kelengkapan-prodi" className="type-subtitle-2-semibold">
-            Kelengkapan Portofolio Mata Kuliah per program studi
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Portofolio dianggap lengkap bila sudah dikunci. Portofolio Draf dikelompokkan menurut hambatan pertama yang masih ada.
-          </p>
-        </div>
+      <TabDasbor
+        tab={[
+          {
+            nilai: "mk",
+            label: "Portofolio Mata Kuliah",
+            lencana: mk.tertahan.length,
+            isi: <PanelKelengkapanMk baris={mk.baris} tertahan={mk.tertahan} />,
+          },
+          {
+            nilai: "prodi",
+            label: "Portofolio Program Studi",
+            lencana: prodi.tertahan.length,
+            isi: <DasborKelengkapanProdi baris={prodi.baris} tertahan={prodi.tertahan} />,
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+function PanelKelengkapanMk({ baris, tertahan }: { baris: BarisKelengkapan[]; tertahan: PortofolioTertahan[] }) {
+  const total = hitungTotalMk(baris);
+  const namaProdi = new Map(baris.map((b) => [b.prodiId, b.nama]));
+  const urutTertahan = [...tertahan].sort((a, b) => TAHAPAN_DRAF.indexOf(a.tahapan) - TAHAPAN_DRAF.indexOf(b.tahapan));
+
+  return (
+    <div className="flex flex-col gap-5">
+      <KartuPanel
+        id="kelengkapan-prodi"
+        judul="Kelengkapan Portofolio Mata Kuliah per program studi"
+        deskripsi="Portofolio dianggap lengkap bila sudah dikunci. Portofolio Draf dikelompokkan menurut hambatan pertama yang masih ada."
+        aksi={
+          <TombolKeteranganTahapan
+            judul="Tahapan Portofolio Mata Kuliah"
+            deskripsi="Setiap portofolio Draf dihitung pada satu kolom hambatan pertama yang masih belum terpenuhi."
+            daftar={TAHAPAN_DRAF.map((t) => ({ label: LABEL_TAHAPAN[t].label, keterangan: LABEL_TAHAPAN[t].keterangan }))}
+          />
+        }
+      >
         {baris.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada program studi dalam lingkup peran Anda.</p>
+          <p className="rounded-xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+            Belum ada program studi dalam lingkup peran Anda.
+          </p>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Program studi</TableHead>
-                <TableHead>Dikunci</TableHead>
-                {TAHAPAN_DRAF.map((t) => (
-                  <TableHead key={t} className="text-right">
-                    {LABEL_TAHAPAN[t].label}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {baris.map((b) => (
-                <TableRow key={b.prodiId}>
-                  <TableCell>
-                    <span className="font-medium">{b.nama}</span>
-                    <span className="block text-xs text-muted-foreground">{b.fakultas}</span>
-                  </TableCell>
-                  <TableCell>
-                    <BilahDikunci dikunci={b.dikunci} jumlah={b.jumlah} />
-                  </TableCell>
-                  {TAHAPAN_DRAF.map((t) => (
-                    <TableCell key={t} className={cn("text-right tabular-nums", b.tahapan[t] === 0 && "text-muted-foreground")}>
-                      {b.tahapan[t]}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-            {baris.length > 1 && (
-              <TableFooter>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <Table>
+              <TableHeader className="bg-muted/45">
                 <TableRow>
-                  <TableCell className="font-medium">Jumlah</TableCell>
-                  <TableCell>
-                    <BilahDikunci dikunci={total.dikunci} jumlah={total.jumlah} />
-                  </TableCell>
+                  <TableHead className="px-4 py-3">Program studi</TableHead>
+                  <TableHead className="px-4 py-3">Dikunci</TableHead>
                   {TAHAPAN_DRAF.map((t) => (
-                    <TableCell key={t} className="text-right tabular-nums">
-                      {total.tahapan[t]}
-                    </TableCell>
+                    <TableHead key={t} className="px-4 py-3 text-right">
+                      {LABEL_TAHAPAN[t].label}
+                    </TableHead>
                   ))}
                 </TableRow>
-              </TableFooter>
-            )}
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {baris.map((b) => (
+                  <TableRow key={b.prodiId} className="transition-colors hover:bg-muted/35">
+                    <TableCell className="px-4 py-3.5">
+                      <span className="font-medium text-foreground">{b.nama}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{b.fakultas}</span>
+                    </TableCell>
+                    <TableCell className="px-4 py-3.5">
+                      <BilahDikunci dikunci={b.dikunci} jumlah={b.jumlah} />
+                    </TableCell>
+                    {TAHAPAN_DRAF.map((t) => (
+                      <TableCell
+                        key={t}
+                        className={cn(
+                          "px-4 py-3.5 text-right tabular-nums",
+                          b.tahapan[t] === 0 ? "text-muted-foreground" : "font-medium text-foreground",
+                        )}
+                      >
+                        {b.tahapan[t]}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+              {baris.length > 1 && (
+                <TableFooter>
+                  <TableRow>
+                    <TableCell className="px-4 py-3 font-semibold">Jumlah</TableCell>
+                    <TableCell className="px-4 py-3">
+                      <BilahDikunci dikunci={total.dikunci} jumlah={total.jumlah} />
+                    </TableCell>
+                    {TAHAPAN_DRAF.map((t) => (
+                      <TableCell key={t} className="px-4 py-3 text-right font-semibold tabular-nums">
+                        {total.tahapan[t]}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                </TableFooter>
+              )}
+            </Table>
+          </div>
         )}
-        <ul className="grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
-          {TAHAPAN_DRAF.map((t) => (
-            <li key={t}>
-              <span className="font-medium text-foreground">{LABEL_TAHAPAN[t].label}:</span> {LABEL_TAHAPAN[t].keterangan}
-            </li>
-          ))}
-        </ul>
-      </section>
+      </KartuPanel>
 
       {urutTertahan.length > 0 && (
-        <section aria-labelledby="portofolio-draf" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-          <h2 id="portofolio-draf" className="type-subtitle-2-semibold">
-            Portofolio belum dikunci ({urutTertahan.length})
-          </h2>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Mata kuliah</TableHead>
-                <TableHead>Program studi</TableHead>
-                <TableHead>Tahapan</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {urutTertahan.map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell>
-                    <Link href={`/course-portfolios/${p.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
-                      {p.mataKuliah.kode} {p.mataKuliah.nama}
-                    </Link>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{namaProdi.get(p.prodiId) ?? "–"}</TableCell>
-                  <TableCell>
-                    <Badge variant={VARIAN_TAHAPAN[p.tahapan]}>{LABEL_TAHAPAN[p.tahapan].label}</Badge>
-                  </TableCell>
+        <KartuPanel id="portofolio-draf" judul={`Portofolio belum dikunci (${urutTertahan.length})`}>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <Table>
+              <TableHeader className="bg-muted/45">
+                <TableRow>
+                  <TableHead className="px-4 py-3">Mata kuliah</TableHead>
+                  <TableHead className="px-4 py-3">Program studi</TableHead>
+                  <TableHead className="px-4 py-3">Tahapan</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </section>
+              </TableHeader>
+              <TableBody>
+                {urutTertahan.map((p) => (
+                  <TableRow key={p.id} className="transition-colors hover:bg-muted/35">
+                    <TableCell className="px-4 py-3.5">
+                      <Link href={`/course-portfolios/${p.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                        {p.mataKuliah.kode} · {p.mataKuliah.nama}
+                      </Link>
+                    </TableCell>
+                    <TableCell className="px-4 py-3.5 text-muted-foreground">{namaProdi.get(p.prodiId) ?? "–"}</TableCell>
+                    <TableCell className="px-4 py-3.5">
+                      <Badge variant={VARIAN_TAHAPAN[p.tahapan]}>{LABEL_TAHAPAN[p.tahapan].label}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </KartuPanel>
       )}
+    </div>
+  );
+}
+
+export function DasborKelengkapan({ baris, tertahan, periode }: { baris: BarisKelengkapan[]; tertahan: PortofolioTertahan[]; periode: string }) {
+  const total = hitungTotalMk(baris);
+  const persenTotal = persenDikunci(total.dikunci, total.jumlah);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <DeretMetrik
+        butir={[
+          { label: "Portofolio Mata Kuliah", nilai: total.jumlah, keterangan: `Periode ${periode}` },
+          {
+            label: "Dikunci",
+            nilai: persenTotal === null ? "–" : `${persenTotal}%`,
+            keterangan: `${total.dikunci} dari ${total.jumlah} portofolio`,
+          },
+          {
+            label: "Masih Draf",
+            nilai: total.jumlah - total.dikunci,
+            keterangan: `${total.tahapan.MENUNGGU_KUNCI} menunggu penguncian`,
+          },
+          {
+            label: "Tanpa Koordinator",
+            nilai: total.tahapan.TANPA_KOORDINATOR,
+            keterangan: "Perlu penetapan Admin",
+            sorot: total.tahapan.TANPA_KOORDINATOR > 0,
+          },
+        ]}
+      />
+      <PanelKelengkapanMk baris={baris} tertahan={tertahan} />
     </div>
   );
 }
@@ -199,16 +308,9 @@ export const VARIAN_TAHAPAN_PRODI: Record<TahapanProdi, "warning" | "secondary" 
   SIAP_FINAL: "outline",
 };
 
-/** KF-LAP-08: kelengkapan Portofolio Program Studi per program studi (keputusan pemilik produk, 7 Desember 2026). */
+/** KF-LAP-08: kelengkapan Portofolio Program Studi per program studi. */
 export function DasborKelengkapanProdi({ baris, tertahan }: { baris: BarisKelengkapanProdi[]; tertahan: PortofolioProdiTertahan[] }) {
-  const total = baris.reduce(
-    (a, b) => ({
-      jumlah: a.jumlah + b.jumlah,
-      final: a.final + b.final,
-      tahapan: Object.fromEntries(TAHAPAN_PRODI.map((t) => [t, a.tahapan[t] + b.tahapan[t]])) as Record<TahapanProdi, number>,
-    }),
-    { jumlah: 0, final: 0, tahapan: tahapanProdiKosong() },
-  );
+  const total = hitungTotalProdi(baris);
   const namaProdi = new Map(baris.map((b) => [b.prodiId, b.nama]));
   const urutTertahan = [...tertahan].sort((a, b) => TAHAPAN_PRODI.indexOf(a.tahapan) - TAHAPAN_PRODI.indexOf(b.tahapan));
   const bilah = (final: number, jumlah: number) => (
@@ -216,29 +318,32 @@ export function DasborKelengkapanProdi({ baris, tertahan }: { baris: BarisKeleng
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <section aria-labelledby="kelengkapan-portofolio-prodi" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <h2 id="kelengkapan-portofolio-prodi" className="type-subtitle-2-semibold">
-            Kelengkapan Portofolio Program Studi per program studi
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Satu portofolio seharusnya ada untuk setiap kurikulum aktif dan angkatan yang memiliki mahasiswa Aktif atau Cuti, ditambah portofolio yang
-            sudah dibuat pada periode ini. Portofolio dianggap lengkap bila sudah Final; portofolio Draf dikelompokkan menurut hambatan pertama dari
-            syarat finalisasi.
-          </p>
-        </div>
+    <div className="flex flex-col gap-5">
+      <KartuPanel
+        id="kelengkapan-portofolio-prodi"
+        judul="Kelengkapan Portofolio Program Studi per program studi"
+        deskripsi="Portofolio dianggap lengkap bila sudah Final; portofolio Draf dikelompokkan menurut hambatan pertama dari syarat finalisasi."
+        aksi={
+          <TombolKeteranganTahapan
+            judul="Tahapan Portofolio Program Studi"
+            deskripsi="Satu portofolio seharusnya ada untuk setiap kurikulum aktif dan angkatan dengan mahasiswa Aktif atau Cuti, ditambah portofolio yang sudah dibuat pada periode ini."
+            daftar={TAHAPAN_PRODI.map((t) => ({ label: LABEL_TAHAPAN_PRODI[t].label, keterangan: LABEL_TAHAPAN_PRODI[t].keterangan }))}
+          />
+        }
+      >
         {baris.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada program studi dalam lingkup peran Anda.</p>
+          <p className="rounded-xl border border-dashed border-border px-6 py-10 text-center text-sm text-muted-foreground">
+            Belum ada program studi dalam lingkup peran Anda.
+          </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-xl border border-border">
             <Table>
-              <TableHeader>
+              <TableHeader className="bg-muted/45">
                 <TableRow>
-                  <TableHead>Program studi</TableHead>
-                  <TableHead>Final</TableHead>
+                  <TableHead className="px-4 py-3">Program studi</TableHead>
+                  <TableHead className="px-4 py-3">Final</TableHead>
                   {TAHAPAN_PRODI.map((t) => (
-                    <TableHead key={t} className="text-right">
+                    <TableHead key={t} className="px-4 py-3 text-right">
                       {LABEL_TAHAPAN_PRODI[t].label}
                     </TableHead>
                   ))}
@@ -246,14 +351,20 @@ export function DasborKelengkapanProdi({ baris, tertahan }: { baris: BarisKeleng
               </TableHeader>
               <TableBody>
                 {baris.map((b) => (
-                  <TableRow key={b.prodiId}>
-                    <TableCell>
-                      <span className="font-medium">{b.nama}</span>
-                      <span className="block text-xs text-muted-foreground">{b.fakultas}</span>
+                  <TableRow key={b.prodiId} className="transition-colors hover:bg-muted/35">
+                    <TableCell className="px-4 py-3.5">
+                      <span className="font-medium text-foreground">{b.nama}</span>
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{b.fakultas}</span>
                     </TableCell>
-                    <TableCell>{bilah(b.final, b.jumlah)}</TableCell>
+                    <TableCell className="px-4 py-3.5">{bilah(b.final, b.jumlah)}</TableCell>
                     {TAHAPAN_PRODI.map((t) => (
-                      <TableCell key={t} className={cn("text-right tabular-nums", b.tahapan[t] === 0 && "text-muted-foreground")}>
+                      <TableCell
+                        key={t}
+                        className={cn(
+                          "px-4 py-3.5 text-right tabular-nums",
+                          b.tahapan[t] === 0 ? "text-muted-foreground" : "font-medium text-foreground",
+                        )}
+                      >
                         {b.tahapan[t]}
                       </TableCell>
                     ))}
@@ -263,10 +374,10 @@ export function DasborKelengkapanProdi({ baris, tertahan }: { baris: BarisKeleng
               {baris.length > 1 && (
                 <TableFooter>
                   <TableRow>
-                    <TableCell className="font-medium">Jumlah</TableCell>
-                    <TableCell>{bilah(total.final, total.jumlah)}</TableCell>
+                    <TableCell className="px-4 py-3 font-semibold">Jumlah</TableCell>
+                    <TableCell className="px-4 py-3">{bilah(total.final, total.jumlah)}</TableCell>
                     {TAHAPAN_PRODI.map((t) => (
-                      <TableCell key={t} className="text-right tabular-nums">
+                      <TableCell key={t} className="px-4 py-3 text-right font-semibold tabular-nums">
                         {total.tahapan[t]}
                       </TableCell>
                     ))}
@@ -276,51 +387,43 @@ export function DasborKelengkapanProdi({ baris, tertahan }: { baris: BarisKeleng
             </Table>
           </div>
         )}
-        <ul className="grid gap-1 text-xs text-muted-foreground sm:grid-cols-2">
-          {TAHAPAN_PRODI.map((t) => (
-            <li key={t}>
-              <span className="font-medium text-foreground">{LABEL_TAHAPAN_PRODI[t].label}:</span> {LABEL_TAHAPAN_PRODI[t].keterangan}
-            </li>
-          ))}
-        </ul>
-      </section>
+      </KartuPanel>
 
       {urutTertahan.length > 0 && (
-        <section aria-labelledby="portofolio-prodi-belum-final" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-          <h2 id="portofolio-prodi-belum-final" className="type-subtitle-2-semibold">
-            Portofolio Program Studi belum Final ({urutTertahan.length})
-          </h2>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Kurikulum dan angkatan</TableHead>
-                <TableHead>Program studi</TableHead>
-                <TableHead>Tahapan</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {urutTertahan.map((p) => (
-                <TableRow key={p.kunci}>
-                  <TableCell>
-                    {p.id === null ? (
-                      <span className="font-medium">
-                        {p.kurikulum} · Angkatan {p.angkatan}
-                      </span>
-                    ) : (
-                      <Link href={`/program-portfolios/${p.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
-                        {p.kurikulum} · Angkatan {p.angkatan}
-                      </Link>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{namaProdi.get(p.prodiId) ?? "–"}</TableCell>
-                  <TableCell>
-                    <Badge variant={VARIAN_TAHAPAN_PRODI[p.tahapan]}>{LABEL_TAHAPAN_PRODI[p.tahapan].label}</Badge>
-                  </TableCell>
+        <KartuPanel id="portofolio-prodi-belum-final" judul={`Portofolio Program Studi belum Final (${urutTertahan.length})`}>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <Table>
+              <TableHeader className="bg-muted/45">
+                <TableRow>
+                  <TableHead className="px-4 py-3">Kurikulum dan angkatan</TableHead>
+                  <TableHead className="px-4 py-3">Program studi</TableHead>
+                  <TableHead className="px-4 py-3">Tahapan</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </section>
+              </TableHeader>
+              <TableBody>
+                {urutTertahan.map((p) => (
+                  <TableRow key={p.kunci} className="transition-colors hover:bg-muted/35">
+                    <TableCell className="px-4 py-3.5">
+                      {p.id === null ? (
+                        <span className="font-medium text-foreground">
+                          {p.kurikulum} · Angkatan {p.angkatan}
+                        </span>
+                      ) : (
+                        <Link href={`/program-portfolios/${p.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
+                          {p.kurikulum} · Angkatan {p.angkatan}
+                        </Link>
+                      )}
+                    </TableCell>
+                    <TableCell className="px-4 py-3.5 text-muted-foreground">{namaProdi.get(p.prodiId) ?? "–"}</TableCell>
+                    <TableCell className="px-4 py-3.5">
+                      <Badge variant={VARIAN_TAHAPAN_PRODI[p.tahapan]}>{LABEL_TAHAPAN_PRODI[p.tahapan].label}</Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </KartuPanel>
       )}
     </div>
   );

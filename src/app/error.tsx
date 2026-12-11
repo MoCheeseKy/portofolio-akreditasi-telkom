@@ -13,7 +13,7 @@ export default function GlobalErrorBoundary({ error, reset }: { error: Error & {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-center">
-      <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl border border-neutral-100 bg-card p-8 shadow-card">
+      <div className="flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 shadow-card">
         <div className="flex size-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
           <AlertTriangle aria-hidden="true" className="size-6" />
         </div>

@@ -17,7 +17,7 @@ import {
   useTable,
   type TableOptions,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
@@ -90,20 +90,30 @@ export function TabelData<TData extends object>({
         <div className="relative w-full sm:max-w-xs">
           <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            type="search"
+            type="text"
             value={cari}
             onChange={(e) => setCari(e.target.value)}
             placeholder={placeholderCari}
             aria-label={placeholderCari}
-            className="pl-9"
+            className="pr-8 pl-9"
           />
+          {cari && (
+            <button
+              type="button"
+              onClick={() => setCari("")}
+              aria-label="Bersihkan pencarian"
+              className="absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              <X aria-hidden="true" className="size-3.5" />
+            </button>
+          )}
         </div>
-        {aksi}
+        {aksi && <div className="flex flex-wrap items-center gap-2">{aksi}</div>}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <Table aria-label={label}>
-          <TableHeader className="bg-muted/50">
+          <TableHeader className="bg-muted/45">
             {table.getHeaderGroups().map((grup) => (
               <TableRow key={grup.id}>
                 {grup.headers.map((header) => {
@@ -113,7 +123,7 @@ export function TabelData<TData extends object>({
                     <TableHead
                       key={header.id}
                       aria-sort={arah === "asc" ? "ascending" : arah === "desc" ? "descending" : undefined}
-                      className="h-10 px-3 text-xs font-semibold text-muted-foreground"
+                      className="h-11 px-4 text-xs font-semibold text-muted-foreground"
                     >
                       {header.isPlaceholder ? null : bisaUrut ? (
                         <button
@@ -123,11 +133,11 @@ export function TabelData<TData extends object>({
                         >
                           <table.FlexRender header={header} />
                           {arah === "asc" ? (
-                            <ArrowUp aria-hidden="true" className="size-3.5" />
+                            <ArrowUp aria-hidden="true" className="size-3.5 text-primary" />
                           ) : arah === "desc" ? (
-                            <ArrowDown aria-hidden="true" className="size-3.5" />
+                            <ArrowDown aria-hidden="true" className="size-3.5 text-primary" />
                           ) : (
-                            <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-50" />
+                            <ArrowUpDown aria-hidden="true" className="size-3.5 opacity-45" />
                           )}
                         </button>
                       ) : (
@@ -142,15 +152,15 @@ export function TabelData<TData extends object>({
           <TableBody>
             {baris.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={table.getAllLeafColumns().length} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={table.getAllLeafColumns().length} className="h-28 text-center text-sm text-muted-foreground">
                   {cari ? `Tidak ada data yang cocok dengan "${cari}".` : pesanKosong}
                 </TableCell>
               </TableRow>
             ) : (
               baris.map((row) => (
-                <TableRow key={row.id}>
+                <TableRow key={row.id} className="transition-colors hover:bg-muted/35">
                   {row.getAllCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-3 py-2.5">
+                    <TableCell key={cell.id} className="px-4 py-3">
                       <table.FlexRender cell={cell} />
                     </TableCell>
                   ))}
@@ -161,7 +171,7 @@ export function TabelData<TData extends object>({
         </Table>
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-2 text-xs text-muted-foreground sm:flex-row">
+      <div className="flex flex-col items-center justify-between gap-2 pt-1 text-xs text-muted-foreground sm:flex-row">
         <p aria-live="polite">
           {jumlah === 0
             ? "0 data"
@@ -177,7 +187,7 @@ export function TabelData<TData extends object>({
           >
             <ChevronLeft />
           </Button>
-          <span>
+          <span className="tabular-nums">
             Halaman {pageIndex + 1} dari {table.getPageCount()}
           </span>
           <Button

@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Program Studi · Data Induk" };
 export default async function HalamanProdi() {
   const akses = await cekPeran(["ADMIN"]);
   return (
-    <HalamanDataInduk akses={akses}>{akses.ok && <Isi fakultasId={fakultasLingkup(akses.data.lingkup)} />}</HalamanDataInduk>
+    <HalamanDataInduk akses={akses} judul="Program Studi" subjudul="Data induk program studi per jenjang dan fakultas">{akses.ok && <Isi fakultasId={fakultasLingkup(akses.data.lingkup)} />}</HalamanDataInduk>
   );
 }
 
