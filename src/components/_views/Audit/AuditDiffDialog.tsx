@@ -45,9 +45,9 @@ export function TombolRincianPerubahan({ entri, rincian }: DialogRincianPerubaha
               </DialogTitle>
             </div>
             <DialogDescription className="text-xs">
-              {entri.waktu} WIB · {entri.pelaku}
+              {entri.waktu} WIB, {entri.pelaku}
               {entri.peran ? ` (${entri.peran})` : ""}
-              {entri.alamatIp ? ` · IP ${entri.alamatIp}` : ""}
+              {entri.alamatIp ? `, IP ${entri.alamatIp}` : ""}
             </DialogDescription>
           </DialogHeader>
 

@@ -9,6 +9,7 @@ import { DokumenPendukung } from "@/components/_shared/SupportingDocuments";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
 import { MenuUnduhLaporan, NavigasiBagianPortofolio } from "@/components/_shared/PortfolioHeader";
+import { KartuBagian } from "@/components/_shared/SectionCard";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -94,12 +95,12 @@ export default async function HalamanPortofolioMk({ params, searchParams }: Page
   return (
     <Halaman
       judul="Portofolio Mata Kuliah"
-      subjudul={data ? `${data.mataKuliah.kode} ${data.mataKuliah.nama} · ${labelPeriode(data.periodeAkademik)}` : undefined}
+      subjudul={data ? `${data.mataKuliah.kode} ${data.mataKuliah.nama} (${labelPeriode(data.periodeAkademik)})` : undefined}
       varian="polos"
     >
       {akses.ok && data ? (
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card px-5 pt-4 shadow-card sm:px-6">
+          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card px-5 pt-5 shadow-card sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Status portofolio</span>
@@ -107,7 +108,7 @@ export default async function HalamanPortofolioMk({ params, searchParams }: Page
                 {data.status === "DIKUNCI" && data.dikunciPada && (
                   <span className="text-xs text-muted-foreground sm:text-sm">
                     pada {formatWaktu.format(data.dikunciPada)}
-                    {data.pengunci && ` oleh ${data.pengunci.name}`} · hanya baca
+                    {data.pengunci && ` oleh ${data.pengunci.name}`}, hanya baca
                   </span>
                 )}
               </p>
@@ -147,14 +148,11 @@ async function SyaratKunci({ portofolioMkId }: { portofolioMkId: number }) {
   return syarat && <KunciPortofolio portofolioMkId={portofolioMkId} syarat={syarat} />;
 }
 
-function Kartu({ judul, id, children }: { judul: string; id: string; children: ReactNode }) {
+function Kartu({ judul, id, keterangan, children }: { judul: string; id: string; keterangan?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
-      <h2 id={id} className="type-subtitle-2-semibold">
-        {judul}
-      </h2>
+    <KartuBagian judul={judul} id={id} keterangan={keterangan}>
       {children}
-    </section>
+    </KartuBagian>
   );
 }
 
@@ -178,7 +176,7 @@ async function Identitas({ data, peran }: { data: Data; peran: PeranPengguna }) 
     ["Kode", mk.kode],
     ["Program studi", mk.kurikulum.prodi.nama],
     ["Fakultas", mk.kurikulum.prodi.fakultas.nama],
-    ["Kurikulum", `${mk.kurikulum.kode} · ${mk.kurikulum.nama}`],
+    ["Kurikulum", `${mk.kurikulum.kode} - ${mk.kurikulum.nama}`],
     ["Semester", `${mk.semesterKe} (${mk.sifat === "WAJIB" ? "wajib" : "pilihan"})`],
     ["SKS", String(mk.sks)],
     ["Periode akademik", labelPeriode(data.periodeAkademik) + (data.periodeAkademik.ditutup ? " (ditutup)" : "")],
@@ -212,11 +210,11 @@ async function Identitas({ data, peran }: { data: Data; peran: PeranPengguna }) 
               <Table aria-label="Kelas dan dosen pengampu">
                 <TableHeader className="bg-muted/50">
                   <TableRow>
-                    <TableHead>Kelas</TableHead>
-                    <TableHead>Dosen pengampu</TableHead>
-                    <TableHead className="text-right">Peserta aktif</TableHead>
-                    <TableHead>Status nilai</TableHead>
-                    <TableHead>
+                    <TableHead className="px-4 py-3">Kelas</TableHead>
+                    <TableHead className="px-4 py-3">Dosen pengampu</TableHead>
+                    <TableHead className="px-4 py-3 text-right">Peserta aktif</TableHead>
+                    <TableHead className="px-4 py-3">Status nilai</TableHead>
+                    <TableHead className="px-4 py-3">
                       <span className="sr-only">Aksi</span>
                     </TableHead>
                   </TableRow>
@@ -224,30 +222,32 @@ async function Identitas({ data, peran }: { data: Data; peran: PeranPengguna }) 
                 <TableBody>
                   {data.kelas.map((k) => (
                     <TableRow key={k.id}>
-                      <TableCell className="align-top font-mono text-xs">{k.kodeKelas}</TableCell>
-                      <TableCell className="align-top whitespace-normal">
+                      <TableCell className="px-4 py-3.5 align-top font-mono text-xs">{k.kodeKelas}</TableCell>
+                      <TableCell className="px-4 py-3.5 align-top whitespace-normal">
                         {k.kelasDosen.length === 0 ? (
                           <span className="text-muted-foreground">Belum ada</span>
                         ) : (
-                          <ul>
+                          <ul className="flex flex-col gap-1">
                             {k.kelasDosen.map((p) => (
                               <li key={p.dosen.kode ?? p.dosen.nama}>
                                 {p.dosen.nama}
                                 {p.dosen.kode && <span className="text-muted-foreground"> ({p.dosen.kode})</span>}
-                                {p.peran === "ANGGOTA" && <span className="text-xs text-muted-foreground"> · anggota</span>}
+                                {p.peran === "ANGGOTA" && <span className="text-xs text-muted-foreground"> (anggota)</span>}
                               </li>
                             ))}
                           </ul>
                         )}
                       </TableCell>
-                      <TableCell className="text-right align-top">{k._count.kelasMahasiswa}</TableCell>
-                      <TableCell className="align-top">
+                      <TableCell className="px-4 py-3.5 text-right align-top tabular-nums">{k._count.kelasMahasiswa}</TableCell>
+                      <TableCell className="px-4 py-3.5 align-top">
                         <Badge variant={LENCANA_STATUS_NILAI_KELAS[k.statusNilai].varian}>{LENCANA_STATUS_NILAI_KELAS[k.statusNilai].label}</Badge>
                         {k.statusNilai === "DIKEMBALIKAN" && k.catatanPengembalian && (
-                          <p className="mt-1 max-w-xs text-xs whitespace-normal text-muted-foreground">Catatan: {k.catatanPengembalian}</p>
+                          <p className="mt-1.5 max-w-xs text-xs leading-relaxed whitespace-normal text-muted-foreground">
+                            Catatan: {k.catatanPengembalian}
+                          </p>
                         )}
                       </TableCell>
-                      <TableCell className="align-top">
+                      <TableCell className="px-4 py-3.5 align-top">
                         <div className="flex flex-col items-end gap-2">
                           {bolehBuka(k) && (
                             <Link
@@ -283,10 +283,11 @@ function DaftarCpmk({ data }: { data: Data }) {
   // Metode asesmen diambil dari teknik penilaian komponen yang mengukur CPMK itu (KF-PMK-03).
   const asesmen = (cpmkId: number) => [...new Set(data.komponenPenilaian.filter((k) => k.cpmkId === cpmkId).map((k) => k.teknikAsesmen.nama))];
   return (
-    <Kartu judul="Capaian Pembelajaran Mata Kuliah" id="judul-cpmk">
-      <p className="-mt-2 text-sm text-muted-foreground">
-        Keterkaitan CPL yang belum disetujui Kaprodi diberi keterangan dan tidak dihitung ke capaian CPL.
-      </p>
+    <Kartu
+      judul="Capaian Pembelajaran Mata Kuliah"
+      id="judul-cpmk"
+      keterangan="Keterkaitan CPL yang belum disetujui Kaprodi diberi keterangan dan tidak dihitung ke capaian CPL."
+    >
       {data.mataKuliah.cpmk.length === 0 ? (
         <p className="text-sm text-muted-foreground">Mata kuliah ini belum memiliki CPMK aktif.</p>
       ) : (
@@ -294,12 +295,12 @@ function DaftarCpmk({ data }: { data: Data }) {
           <Table aria-label="Daftar CPMK">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead>Kode</TableHead>
-                <TableHead>Rumusan</TableHead>
-                <TableHead className="text-right">Bobot</TableHead>
-                <TableHead>Keterkaitan CPL</TableHead>
-                <TableHead>Metode pembelajaran</TableHead>
-                <TableHead>Metode asesmen</TableHead>
+                <TableHead className="px-4 py-3">Kode</TableHead>
+                <TableHead className="px-4 py-3">Rumusan</TableHead>
+                <TableHead className="px-4 py-3 text-right">Bobot</TableHead>
+                <TableHead className="px-4 py-3">Keterkaitan CPL</TableHead>
+                <TableHead className="px-4 py-3">Metode pembelajaran</TableHead>
+                <TableHead className="px-4 py-3">Metode asesmen</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -307,14 +308,14 @@ function DaftarCpmk({ data }: { data: Data }) {
                 const metodeAsesmen = asesmen(c.id);
                 return (
                   <TableRow key={c.id}>
-                    <TableCell className="align-top font-mono text-xs">{c.kode}</TableCell>
-                    <TableCell className="max-w-md min-w-56 align-top whitespace-normal">{c.rumusan}</TableCell>
-                    <TableCell className="text-right align-top">{angka(c.bobot.toString())}%</TableCell>
-                    <TableCell className="align-top">
+                    <TableCell className="px-4 py-3.5 align-top font-mono text-xs">{c.kode}</TableCell>
+                    <TableCell className="max-w-md min-w-56 px-4 py-3.5 align-top whitespace-normal leading-relaxed">{c.rumusan}</TableCell>
+                    <TableCell className="px-4 py-3.5 text-right align-top tabular-nums">{angka(c.bobot.toString())}%</TableCell>
+                    <TableCell className="px-4 py-3.5 align-top">
                       {c.cpl.length === 0 ? (
                         <span className="text-muted-foreground">–</span>
                       ) : (
-                        <ul className="text-xs">
+                        <ul className="flex flex-col gap-1 text-xs">
                           {c.cpl.map((k) => (
                             <li key={k.cpl.kode} className="whitespace-nowrap">
                               <span className="font-mono">{k.cpl.kode}</span> {angka(k.porsi.toString())}%
@@ -324,10 +325,10 @@ function DaftarCpmk({ data }: { data: Data }) {
                         </ul>
                       )}
                     </TableCell>
-                    <TableCell className="align-top whitespace-normal">
+                    <TableCell className="px-4 py-3.5 align-top whitespace-normal leading-relaxed">
                       {c.metodePembelajaran.length ? c.metodePembelajaran.map((m) => m.metodePembelajaran.nama).join(", ") : "–"}
                     </TableCell>
-                    <TableCell className="align-top whitespace-normal">
+                    <TableCell className="px-4 py-3.5 align-top whitespace-normal leading-relaxed">
                       {metodeAsesmen.length ? metodeAsesmen.join(", ") : <span className="text-muted-foreground">Belum ada komponen</span>}
                     </TableCell>
                   </TableRow>
@@ -418,9 +419,9 @@ function SelPersen({ rekap, keterangan }: { rekap: RekapCpmk; keterangan: boolea
 function SelRekap({ rekap, keterangan = true }: { rekap: RekapCpmk; keterangan?: boolean }) {
   return (
     <>
-      <TableCell className="text-right align-top">{rekap.jumlahMahasiswa}</TableCell>
-      <TableCell className="text-right align-top">{rekap.rataRata === null ? "–" : tampil(rekap.rataRata)}</TableCell>
-      <TableCell className="text-right align-top">
+      <TableCell className="border-l border-border/60 px-3 py-3 text-right align-top tabular-nums">{rekap.jumlahMahasiswa}</TableCell>
+      <TableCell className="px-3 py-3 text-right align-top tabular-nums">{rekap.rataRata === null ? "–" : tampil(rekap.rataRata)}</TableCell>
+      <TableCell className="px-3 py-3 text-right align-top tabular-nums">
         <SelPersen rekap={rekap} keterangan={keterangan} />
       </TableCell>
     </>
@@ -429,14 +430,14 @@ function SelRekap({ rekap, keterangan = true }: { rekap: RekapCpmk; keterangan?:
 
 function ParameterCapaian({ batasNilai, standar }: { batasNilai: Decimal; standar: Decimal }) {
   return (
-    <dl className="grid gap-4 sm:grid-cols-2">
-      <div>
+    <dl className="grid gap-3.5 sm:grid-cols-2">
+      <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
         <dt className="text-xs text-muted-foreground">Batas nilai CPMK (T)</dt>
-        <dd className="text-sm font-medium">{tampil(batasNilai)}</dd>
+        <dd className="mt-0.5 text-sm font-medium">{tampil(batasNilai)}</dd>
       </div>
-      <div>
+      <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
         <dt className="text-xs text-muted-foreground">Standar minimal capaian (S)</dt>
-        <dd className="text-sm font-medium">{tampil(standar)}%</dd>
+        <dd className="mt-0.5 text-sm font-medium">{tampil(standar)}%</dd>
       </div>
     </dl>
   );
@@ -447,10 +448,11 @@ async function Realisasi({ portofolioMkId }: { portofolioMkId: number }) {
   const capaian = await ambilCapaianPortofolio(portofolioMkId);
   if (!capaian) return null;
   return (
-    <Kartu judul="Realisasi penilaian" id="judul-realisasi">
-      <p className="-mt-2 text-sm text-muted-foreground">
-        Dihitung dari nilai tersimpan seluruh kelas. {KETERANGAN_CAPAIAN} T = {tampil(capaian.batasNilai)}, S = {tampil(capaian.standar)}%.
-      </p>
+    <Kartu
+      judul="Realisasi penilaian"
+      id="judul-realisasi"
+      keterangan={`Dihitung dari nilai tersimpan seluruh kelas. ${KETERANGAN_CAPAIAN} T = ${tampil(capaian.batasNilai)}, S = ${tampil(capaian.standar)}%.`}
+    >
       {capaian.baris.length === 0 ? (
         <p className="text-sm text-muted-foreground">Mata kuliah ini belum memiliki CPMK aktif.</p>
       ) : (
@@ -458,15 +460,15 @@ async function Realisasi({ portofolioMkId }: { portofolioMkId: number }) {
           <Table aria-label="Realisasi penilaian per kelas dan gabungan">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead rowSpan={2} className="align-bottom">
+                <TableHead rowSpan={2} className="sticky left-0 z-20 min-w-28 bg-muted px-4 py-3 align-bottom">
                   CPMK
                 </TableHead>
                 {capaian.kelas.map((k) => (
-                  <TableHead key={k.id} colSpan={3} scope="colgroup" className="border-l border-border text-center font-mono text-xs">
+                  <TableHead key={k.id} colSpan={3} scope="colgroup" className="border-l border-border px-3 py-2.5 text-center font-mono text-xs">
                     {k.kodeKelas}
                   </TableHead>
                 ))}
-                <TableHead colSpan={3} scope="colgroup" className="border-l border-border text-center">
+                <TableHead colSpan={3} scope="colgroup" className="border-l border-border px-3 py-2.5 text-center">
                   Gabungan
                 </TableHead>
               </TableRow>
@@ -479,7 +481,7 @@ async function Realisasi({ portofolioMkId }: { portofolioMkId: number }) {
             <TableBody>
               {capaian.baris.map((b) => (
                 <TableRow key={b.cpmkId}>
-                  <TableCell className="align-top font-mono text-xs">{b.kode}</TableCell>
+                  <TableCell className="sticky left-0 z-10 bg-card px-4 py-3 align-top font-mono text-xs">{b.kode}</TableCell>
                   {b.perKelas.map((r, i) => (
                     <SelRekap key={capaian.kelas[i]!.id} rekap={r} />
                   ))}
@@ -497,9 +499,9 @@ async function Realisasi({ portofolioMkId }: { portofolioMkId: number }) {
 function JudulRekap() {
   return (
     <>
-      <TableHead className="border-l border-border text-right">M</TableHead>
-      <TableHead className="text-right">R̄</TableHead>
-      <TableHead className="text-right">P</TableHead>
+      <TableHead className="border-l border-border px-3 py-2 text-right">M</TableHead>
+      <TableHead className="px-3 py-2 text-right">R̄</TableHead>
+      <TableHead className="px-3 py-2 text-right">P</TableHead>
     </>
   );
 }
@@ -518,11 +520,16 @@ async function Analisis({ data, peran }: { data: Data; peran: PeranPengguna }) {
   const indeksKelas = new Map(capaian.kelas.map((k, i) => [k.id, i]));
   return (
     <>
-      <Kartu judul="Capaian CPMK" id="judul-analisis">
-        <p className="-mt-2 text-sm text-muted-foreground">
-          CPMK tercapai bila persentase capaian gabungan (P) paling sedikit sama dengan standar minimal capaian (S).
-          {!semuaTerverifikasi && " Angka masih dapat berubah sampai nilai semua kelas diverifikasi."}
-        </p>
+      <Kartu
+        judul="Capaian CPMK"
+        id="judul-analisis"
+        keterangan={
+          <>
+            CPMK tercapai bila persentase capaian gabungan (P) paling sedikit sama dengan standar minimal capaian (S).
+            {!semuaTerverifikasi && " Angka masih dapat berubah sampai nilai semua kelas diverifikasi."}
+          </>
+        }
+      >
         <ParameterCapaian batasNilai={capaian.batasNilai} standar={capaian.standar} />
         {capaian.baris.length === 0 ? (
           <p className="text-sm text-muted-foreground">Mata kuliah ini belum memiliki CPMK aktif.</p>
@@ -532,21 +539,21 @@ async function Analisis({ data, peran }: { data: Data; peran: PeranPengguna }) {
               <Table aria-label="Capaian CPMK gabungan seluruh kelas">
                 <TableHeader className="bg-muted/50">
                   <TableRow>
-                    <TableHead>CPMK</TableHead>
-                    <TableHead className="text-right">Bobot</TableHead>
-                    <TableHead className="text-right">M</TableHead>
-                    <TableHead className="text-right">R̄</TableHead>
-                    <TableHead className="text-right">P</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead className="px-4 py-3">CPMK</TableHead>
+                    <TableHead className="px-3 py-3 text-right">Bobot</TableHead>
+                    <TableHead className="border-l border-border/60 px-3 py-3 text-right">M</TableHead>
+                    <TableHead className="px-3 py-3 text-right">R̄</TableHead>
+                    <TableHead className="px-3 py-3 text-right">P</TableHead>
+                    <TableHead className="px-4 py-3">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {capaian.baris.map((b) => (
                     <TableRow key={b.cpmkId}>
-                      <TableCell className="align-top font-mono text-xs">{b.kode}</TableCell>
-                      <TableCell className="text-right align-top">{tampil(b.bobot)}%</TableCell>
+                      <TableCell className="px-4 py-3 align-top font-mono text-xs">{b.kode}</TableCell>
+                      <TableCell className="px-3 py-3 text-right align-top tabular-nums">{tampil(b.bobot)}%</TableCell>
                       <SelRekap rekap={b.gabungan} keterangan={false} />
-                      <TableCell className="align-top">
+                      <TableCell className="px-4 py-3 align-top">
                         {b.gabungan.tercapai === null ? (
                           <Badge variant="outline">Belum ada nilai</Badge>
                         ) : b.gabungan.tercapai ? (
@@ -560,19 +567,22 @@ async function Analisis({ data, peran }: { data: Data; peran: PeranPengguna }) {
                 </TableBody>
               </Table>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
               {tidakTercapai > 0 && `${tidakTercapai} CPMK tidak tercapai. `}
               {KETERANGAN_CAPAIAN}
             </p>
           </>
         )}
       </Kartu>
-      <Kartu judul="Analisis singkat mata kuliah" id="judul-analisis-mk">
-        {tidakTercapai > 0 && data.status === "DRAF" && (
-          <p className="-mt-2 text-sm text-muted-foreground">
-            Ada CPMK yang tidak tercapai, sehingga analisis singkat wajib diisi sebelum portofolio dikunci (SRS 8).
-          </p>
-        )}
+      <Kartu
+        judul="Analisis singkat mata kuliah"
+        id="judul-analisis-mk"
+        keterangan={
+          tidakTercapai > 0 && data.status === "DRAF"
+            ? "Ada CPMK yang tidak tercapai, sehingga analisis singkat wajib diisi sebelum portofolio dikunci (SRS 8)."
+            : undefined
+        }
+      >
         {koordinator && terkunci && <p className="text-sm text-muted-foreground">{terkunci.message}</p>}
         {koordinator && !terkunci ? (
           <SuntingAnalisis
@@ -587,10 +597,11 @@ async function Analisis({ data, peran }: { data: Data; peran: PeranPengguna }) {
           <TeksAnalisis teks={data.analisisSingkat} />
         )}
       </Kartu>
-      <Kartu judul="Catatan analisis kelas" id="judul-catatan-kelas">
-        <p className="-mt-2 text-sm text-muted-foreground">
-          Ditulis dosen pengampu tiap kelas. {terkunci && peran.jenis === "DOSEN" ? terkunci.message : ""}
-        </p>
+      <Kartu
+        judul="Catatan analisis kelas"
+        id="judul-catatan-kelas"
+        keterangan={`Ditulis dosen pengampu tiap kelas.${terkunci && peran.jenis === "DOSEN" ? ` ${terkunci.message}` : ""}`}
+      >
         {data.kelas.length === 0 ? (
           <p className="text-sm text-muted-foreground">Belum ada kelas pada periode ini.</p>
         ) : (
@@ -598,7 +609,7 @@ async function Analisis({ data, peran }: { data: Data; peran: PeranPengguna }) {
             {data.kelas.map((k) => {
               const i = indeksKelas.get(k.id);
               return (
-                <li key={k.id} className="flex flex-col gap-2 py-4 first:pt-0 last:pb-0">
+                <li key={k.id} className="flex flex-col gap-2.5 py-5 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <h3 className="font-mono text-sm font-medium">{k.kodeKelas}</h3>
                     <span className="text-sm text-muted-foreground">
@@ -606,13 +617,12 @@ async function Analisis({ data, peran }: { data: Data; peran: PeranPengguna }) {
                     </span>
                   </div>
                   {i !== undefined && capaian.baris.length > 0 && (
-                    <p className="text-xs text-muted-foreground">
-                      P kelas ini:{" "}
-                      {capaian.baris.map((b, j) => {
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <span>P kelas ini:</span>
+                      {capaian.baris.map((b) => {
                         const r = b.perKelas[i]!;
                         return (
                           <span key={b.cpmkId}>
-                            {j > 0 && " · "}
                             <span className="font-mono">{b.kode}</span>{" "}
                             {r.persenCapaian === null ? (
                               "belum ada nilai"
@@ -675,15 +685,20 @@ async function Cqi({ data, peran }: { data: Data; peran: PeranPengguna }) {
   return (
     <>
       {sebelumnya && (
-        <Kartu judul={`Tindak Lanjut CQI Periode Sebelumnya (${labelPeriode(sebelumnya.sumber.periodeAkademik)})`} id="judul-cqi-sebelumnya">
-          <p className="-mt-2 text-sm text-muted-foreground">
-            Rencana CQI dari{" "}
-            <Link href={`/course-portfolios/${sebelumnya.sumber.id}?bagian=cqi`} className="text-primary underline-offset-4 hover:underline">
-              Portofolio Mata Kuliah Dikunci {labelPeriode(sebelumnya.sumber.periodeAkademik)}
-            </Link>
-            . Koordinator mencatat status dan hasil tindak lanjutnya di sini; rencana yang belum tuntas dapat dilanjutkan ke Rencana CQI periode ini.
-            Pembaruan ini tidak menjadi syarat penguncian.
-          </p>
+        <Kartu
+          judul={`Tindak Lanjut CQI Periode Sebelumnya (${labelPeriode(sebelumnya.sumber.periodeAkademik)})`}
+          id="judul-cqi-sebelumnya"
+          keterangan={
+            <>
+              Rencana CQI dari{" "}
+              <Link href={`/course-portfolios/${sebelumnya.sumber.id}?bagian=cqi`} className="text-primary underline-offset-4 hover:underline">
+                Portofolio Mata Kuliah Dikunci {labelPeriode(sebelumnya.sumber.periodeAkademik)}
+              </Link>
+              . Koordinator mencatat status dan hasil tindak lanjutnya di sini; rencana yang belum tuntas dapat dilanjutkan ke Rencana CQI periode ini.
+              Pembaruan ini tidak menjadi syarat penguncian.
+            </>
+          }
+        >
           <CqiSebelumnya
             portofolioMkId={data.id}
             periode={labelPeriode(sebelumnya.sumber.periodeAkademik)}
@@ -704,12 +719,17 @@ async function Cqi({ data, peran }: { data: Data; peran: PeranPengguna }) {
           />
         </Kartu>
       )}
-      <Kartu judul="Rencana CQI" id="judul-cqi">
-        <p className="-mt-2 text-sm text-muted-foreground">
-          Rencana perbaikan berkelanjutan berisi masalah, rencana perbaikan, penanggung jawab, dan jadwal implementasi.
-          {capaian.kelas.some((k) => k.statusNilai !== "DIVERIFIKASI") &&
-            " Status tercapai CPMK masih dapat berubah sampai nilai semua kelas diverifikasi."}
-        </p>
+      <Kartu
+        judul="Rencana CQI"
+        id="judul-cqi"
+        keterangan={
+          <>
+            Rencana perbaikan berkelanjutan berisi masalah, rencana perbaikan, penanggung jawab, dan jadwal implementasi.
+            {capaian.kelas.some((k) => k.statusNilai !== "DIVERIFIKASI") &&
+              " Status tercapai CPMK masih dapat berubah sampai nilai semua kelas diverifikasi."}
+          </>
+        }
+      >
         {koordinator && terkunci && <p className="text-sm text-muted-foreground">{terkunci.message}</p>}
         <RencanaCqi
           portofolioMkId={data.id}
@@ -749,13 +769,13 @@ async function Dokumen({ data }: { data: Data }) {
       : kelasSaya.map((k) => ({ nilai: String(k.id), label: k.kodeKelas }));
   const belumAda = jenisWajibBelumAda(jenis, dokumen);
   return (
-    <Kartu judul="Dokumen Pendukung" id="judul-dokumen">
-      <p className="-mt-2 text-sm text-muted-foreground">
-        Daftar periksa dokumen tingkat mata kuliah. Jenis wajib terpenuhi bila paling sedikit satu berkas terunggah, baik untuk tingkat mata kuliah
-        maupun salah satu kelas.
-      </p>
+    <Kartu
+      judul="Dokumen Pendukung"
+      id="judul-dokumen"
+      keterangan="Daftar periksa dokumen tingkat mata kuliah. Jenis wajib terpenuhi bila paling sedikit satu berkas terunggah, baik untuk tingkat mata kuliah maupun salah satu kelas."
+    >
       {belumAda.length > 0 && (
-        <p className="rounded-md border border-dashed border-destructive/50 px-3 py-2 text-sm">
+        <p className="rounded-xl border border-dashed border-destructive/50 px-4 py-3 text-sm leading-relaxed">
           Dokumen wajib yang belum diunggah: {belumAda.map((j) => j.nama).join(", ")}. Portofolio baru dapat dikunci setelah semua dokumen wajib
           terunggah (SRS 8).
         </p>

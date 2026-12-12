@@ -7,7 +7,7 @@ import { kirimSurelNotifikasi } from "@/server/modules/notifications/service";
 import { catatPengingatTerjadwal } from "@/server/modules/notifications/scheduled";
 
 /*
- * GET /api/cron/notifications — pengingat terjadwal KF-PDK-04 (tenggat input nilai H-7 dan H-1, CQI jatuh tempo),
+ * GET /api/cron/notifications: pengingat terjadwal KF-PDK-04 (tenggat input nilai H-7 dan H-1, CQI jatuh tempo),
  * dipanggil sekali sehari oleh Vercel Cron (`vercel.json`) atau cron server dengan
  * `Authorization: Bearer <CRON_SECRET>` (keputusan pemilik produk, 7 Desember 2026). Bukan rute pengguna:
  * tidak memakai sesi; tanpa `CRON_SECRET` di lingkungan, rute ini nonaktif.

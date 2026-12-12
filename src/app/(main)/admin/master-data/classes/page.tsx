@@ -9,7 +9,7 @@ import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDat
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelKelas } from "@/components/_views/Admin/MasterData/Classes/ClassesTable";
 
-export const metadata: Metadata = { title: "Kelas · Data Induk" };
+export const metadata: Metadata = { title: "Kelas - Data Induk" };
 
 export default async function HalamanKelas({ searchParams }: PageProps<"/admin/master-data/classes">) {
   const akses = await cekPeran(["ADMIN"]);

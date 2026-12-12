@@ -109,7 +109,7 @@ export function DasborMutu({
           {
             label: "Portofolio MK dikunci",
             nilai: persenMk === null ? "–" : `${persenMk}%`,
-            keterangan: `${totalMk.dikunci} dari ${totalMk.jumlah} portofolio · ${periode}`,
+            keterangan: `${totalMk.dikunci} dari ${totalMk.jumlah} portofolio (${periode})`,
           },
           {
             label: "Portofolio MK masih draf",
@@ -248,7 +248,7 @@ function PanelKelengkapanMk({ baris, tertahan }: { baris: BarisKelengkapan[]; te
                   <TableRow key={p.id} className="transition-colors hover:bg-muted/35">
                     <TableCell className="px-4 py-3.5">
                       <Link href={`/course-portfolios/${p.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
-                        {p.mataKuliah.kode} · {p.mataKuliah.nama}
+                        {p.mataKuliah.kode} - {p.mataKuliah.nama}
                       </Link>
                     </TableCell>
                     <TableCell className="px-4 py-3.5 text-muted-foreground">{namaProdi.get(p.prodiId) ?? "–"}</TableCell>
@@ -406,11 +406,11 @@ export function DasborKelengkapanProdi({ baris, tertahan }: { baris: BarisKeleng
                     <TableCell className="px-4 py-3.5">
                       {p.id === null ? (
                         <span className="font-medium text-foreground">
-                          {p.kurikulum} · Angkatan {p.angkatan}
+                          {p.kurikulum}, Angkatan {p.angkatan}
                         </span>
                       ) : (
                         <Link href={`/program-portfolios/${p.id}`} className="font-medium text-primary underline-offset-4 hover:underline">
-                          {p.kurikulum} · Angkatan {p.angkatan}
+                          {p.kurikulum}, Angkatan {p.angkatan}
                         </Link>
                       )}
                     </TableCell>

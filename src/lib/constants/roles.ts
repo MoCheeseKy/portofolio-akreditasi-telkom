@@ -36,7 +36,7 @@ export interface PilihanPeran {
   jenis: JenisPeran;
   /** Nama peran, misalnya "Koordinator Mata Kuliah". */
   label: string;
-  /** Lingkup yang dapat dibaca, misalnya "Struktur Data — 2026/2027 Ganjil". */
+  /** Lingkup yang dapat dibaca, misalnya "Struktur Data (2026/2027 Ganjil)". */
   keterangan: string;
 }
 

@@ -6,7 +6,7 @@ import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDat
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelProdi } from "@/components/_views/Admin/MasterData/StudyPrograms/StudyProgramsTable";
 
-export const metadata: Metadata = { title: "Program Studi · Data Induk" };
+export const metadata: Metadata = { title: "Program Studi - Data Induk" };
 
 export default async function HalamanProdi() {
   const akses = await cekPeran(["ADMIN"]);
@@ -19,7 +19,7 @@ async function Isi({ fakultasId }: { fakultasId: number | null }) {
   const [daftar, fakultas] = await Promise.all([daftarProdi(fakultasId), daftarFakultas(fakultasId)]);
   return (
     <TabelProdi
-      opsiFakultas={fakultas.filter((f) => f.aktif).map((f) => ({ nilai: String(f.id), label: `${f.kode} — ${f.nama}` }))}
+      opsiFakultas={fakultas.filter((f) => f.aktif).map((f) => ({ nilai: String(f.id), label: `${f.kode} - ${f.nama}` }))}
       data={daftar.map((p) => ({
         id: p.id,
         kode: p.kode,

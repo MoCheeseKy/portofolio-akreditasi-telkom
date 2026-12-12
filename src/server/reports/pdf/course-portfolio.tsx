@@ -19,10 +19,10 @@ function Identitas({ data }: { data: DataPdfPortofolioMk }) {
   const baris: [string, string][] = [
     ["Nama Mata Kuliah", i.nama],
     ["Kode Mata Kuliah", i.kode],
-    ["Program Studi", `${i.prodi} · ${i.fakultas}`],
+    ["Program Studi", `${i.prodi}, ${i.fakultas}`],
     ["Kurikulum", i.kurikulum],
-    ["Semester", `${i.semesterKe === null ? "–" : `Semester ${i.semesterKe}`} · ${i.periode}`],
-    ["Jumlah SKS", `${i.sks} SKS · ${i.sifat}`],
+    ["Semester", `${i.semesterKe === null ? "–" : `Semester ${i.semesterKe}`}, ${i.periode}`],
+    ["Jumlah SKS", `${i.sks} SKS (${i.sifat})`],
     ["Koordinator Mata Kuliah", i.koordinator ?? "Belum ditetapkan"],
     ["Dosen Pengampu", pengampu.length ? pengampu.join(", ") : "–"],
     ["Kelas", i.kelas.length ? i.kelas.map((k) => k.kodeKelas).join(", ") : "–"],
@@ -156,7 +156,7 @@ function Analisis({ data }: { data: DataPdfPortofolioMk }) {
     <Bagian nomor={4} judul="Analisis Pencapaian CPMK">
       <T style={s.paragraf}>
         <T style={s.tebal}>Standar Minimal Capaian (S): </T>
-        {angka(data.standar)}% · <T style={s.tebal}>Batas nilai CPMK (T): </T>
+        {angka(data.standar)}%; <T style={s.tebal}>Batas nilai CPMK (T): </T>
         {angka(data.batasNilai)}
       </T>
       <T style={s.paragraf}>
@@ -243,7 +243,7 @@ function Dokumen({ data }: { data: DataPdfPortofolioMk }) {
         <View key={j.nama} style={[s.barisIdentitas, { flexDirection: "column" }]} wrap={false}>
           <T>
             <T style={s.tebal}>{teksAman(j.nama)}</T>
-            <T style={s.redup}> · {j.dibangkitkanSistem ? "Dibangkitkan Sistem" : j.wajib ? "Wajib" : "Opsional"}</T>
+            <T style={s.redup}> ({j.dibangkitkanSistem ? "Dibangkitkan Sistem" : j.wajib ? "Wajib" : "Opsional"})</T>
           </T>
           {j.berkas.length === 0 ? (
             <T style={[s.miring, { marginLeft: 10 }]}>Belum ada berkas.</T>
@@ -279,7 +279,7 @@ export function keteranganStatus(data: Pick<DataPdfPortofolioMk, "status" | "dik
 
 export function PortofolioMkPdf({ data, dicetakPada }: { data: DataPdfPortofolioMk; dicetakPada: Date }) {
   const i = data.identitas;
-  const identitas = teksAman(`${i.kode} ${i.nama} · ${i.periode}`);
+  const identitas = teksAman(`${i.kode} ${i.nama} (${i.periode})`);
   return (
     <Document title={`Portofolio Mata Kuliah ${i.kode} ${i.periode}`} author="Portofolio Capaian Pembelajaran" language="id">
       <Page size="A4" style={s.halaman}>
@@ -289,7 +289,7 @@ export function PortofolioMkPdf({ data, dicetakPada }: { data: DataPdfPortofolio
           </T>
         )}
         <View style={s.kepala} fixed>
-          <T style={{ flex: 1 }}>Portofolio Mata Kuliah · {teksAman(`${i.kode} · ${i.periode}`)}</T>
+          <T style={{ flex: 1 }}>Portofolio Mata Kuliah - {teksAman(`${i.kode} (${i.periode})`)}</T>
           <T style={{ flex: 1, textAlign: "right" }}>Status: {statusSingkat(data)}</T>
         </View>
         <View style={s.kaki} fixed>

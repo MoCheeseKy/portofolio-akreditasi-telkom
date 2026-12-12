@@ -29,7 +29,7 @@ export function KunciPortofolio({ portofolioMkId, syarat }: KunciPortofolioProps
     return hasil;
   };
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-dashed border-border px-3 py-2 text-sm">
+    <div className="flex flex-col gap-1.5 rounded-xl border border-dashed border-border bg-muted/20 px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={siap ? undefined : "font-medium"}>
           {siap ? "Semua syarat penguncian terpenuhi." : `${syarat.length} syarat penguncian belum terpenuhi.`}

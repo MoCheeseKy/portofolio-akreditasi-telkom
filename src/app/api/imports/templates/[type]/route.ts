@@ -4,7 +4,7 @@ import { responsGalatAkses } from "@/server/shared/errors";
 import { wajibPeran } from "@/server/security/access/roles";
 import { buatTemplat } from "@/server/modules/imports/files";
 
-/** GET /api/imports/templates/[type] — unduh templat impor XLSX data induk (SDD 10.3, KF-DI-03). */
+/** GET /api/imports/templates/[type]: unduh templat impor XLSX data induk (SDD 10.3, KF-DI-03). */
 export async function GET(_permintaan: Request, { params }: RouteContext<"/api/imports/templates/[type]">) {
   const { type: jenis } = await params;
   try {

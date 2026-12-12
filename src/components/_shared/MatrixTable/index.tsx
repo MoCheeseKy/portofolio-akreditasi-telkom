@@ -54,11 +54,11 @@ export function TabelMatriks({ kolom, baris, onCabut }: { kolom: KolomCpl[]; bar
           <Table aria-label="Matriks CPMK terhadap CPL">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead>CPMK</TableHead>
-                <TableHead className="text-right">Bobot</TableHead>
+                <TableHead className="sticky left-0 z-20 min-w-44 bg-muted px-4 py-3">CPMK</TableHead>
+                <TableHead className="px-3 py-3 text-right">Bobot</TableHead>
                 {kolom.map((c) => (
-                  <TableHead key={c.id} className="text-center align-bottom" title={c.rumusan}>
-                    <span className="flex flex-col items-center gap-1 py-1">
+                  <TableHead key={c.id} className="min-w-20 px-3 py-3 text-center align-bottom" title={c.rumusan}>
+                    <span className="flex flex-col items-center gap-1 py-0.5">
                       <span className="font-mono text-xs">{c.kode}</span>
                       {!c.aktif && <span className="text-[0.7rem] font-normal text-muted-foreground">nonaktif</span>}
                       {c.aktif && c.tanpaKontributor && (
@@ -76,19 +76,27 @@ export function TabelMatriks({ kolom, baris, onCabut }: { kolom: KolomCpl[]; bar
               {baris.map((mk) => (
                 <Fragment key={mk.id}>
                   <TableRow className="bg-muted/30 hover:bg-muted/30">
-                    <TableCell colSpan={2 + kolom.length} className="text-sm font-medium">
-                      <span className="font-mono text-xs">{mk.kode}</span> {mk.nama}
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
-                        {mk.sks} SKS · Semester {mk.semesterKe}
-                        {!mk.aktif && " · nonaktif"}
-                      </span>
+                    <TableCell colSpan={2 + kolom.length} className="px-4 py-3 text-sm font-medium">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <span>
+                          <span className="font-mono text-xs">{mk.kode}</span> {mk.nama}
+                        </span>
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {mk.sks} SKS, Semester {mk.semesterKe}
+                        </span>
+                        {!mk.aktif && (
+                          <Badge variant="secondary" className="font-normal">
+                            Nonaktif
+                          </Badge>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                   {mk.cpmk.map((c) => {
                     const tanpaKeterkaitan = Object.keys(c.sel).length === 0;
                     return (
                       <TableRow key={c.id}>
-                        <TableCell className="align-top" title={c.rumusan}>
+                        <TableCell className="sticky left-0 z-10 bg-card px-4 py-3 align-top" title={c.rumusan}>
                           <span className="flex flex-wrap items-center gap-2">
                             <span className="font-mono text-xs">{c.kode}</span>
                             {tanpaKeterkaitan && (
@@ -99,11 +107,11 @@ export function TabelMatriks({ kolom, baris, onCabut }: { kolom: KolomCpl[]; bar
                             )}
                           </span>
                         </TableCell>
-                        <TableCell className="text-right align-top">{angka(c.bobot)}%</TableCell>
+                        <TableCell className="px-3 py-3 text-right align-top tabular-nums">{angka(c.bobot)}%</TableCell>
                         {kolom.map((k) => {
                           const porsi = c.sel[k.id];
                           return (
-                            <TableCell key={k.id} className="text-center align-top">
+                            <TableCell key={k.id} className="px-3 py-3 text-center align-top tabular-nums">
                               {porsi === undefined ? (
                                 <span className="text-muted-foreground" aria-label="Tidak terkait">
                                   –

@@ -165,7 +165,7 @@ export function DasborDosen({ data, periode }: { data: PortofolioDasbor[]; perio
           judul={
             <>
               <span>
-                {p.mataKuliah.kode} · {p.mataKuliah.nama}
+                {p.mataKuliah.kode} - {p.mataKuliah.nama}
               </span>
               <Badge variant={LENCANA_STATUS_PORTOFOLIO_MK[p.status].varian}>{LENCANA_STATUS_PORTOFOLIO_MK[p.status].label}</Badge>
             </>
@@ -274,7 +274,7 @@ export function DasborKoordinator({ data }: { data: { portofolio: PortofolioDasb
         judul={
           <>
             <span>
-              Kemajuan input nilai · {p.mataKuliah.kode} {p.mataKuliah.nama}
+              Kemajuan input nilai: {p.mataKuliah.kode} {p.mataKuliah.nama}
             </span>
             <Badge variant={lencana.varian}>{lencana.label}</Badge>
           </>

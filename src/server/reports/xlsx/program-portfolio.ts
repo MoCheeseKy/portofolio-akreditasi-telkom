@@ -21,7 +21,7 @@ export type { DataMatriksProdi, DataRekapCplProdi, DataRekapNilaiProdi, KepalaLa
 
 function tulisKepala(lembar: ExcelJS.Worksheet, judul: string, k: KepalaLampiranProdi, tambahan: string[]): number {
   lembar.addRow([judul]).font = { bold: true, size: 14 };
-  lembar.addRow([`${k.prodi} · Kurikulum ${k.kurikulum} · Angkatan ${k.angkatan} · Periode pelaporan ${k.periode}`]);
+  lembar.addRow([`${k.prodi}, Kurikulum ${k.kurikulum}, Angkatan ${k.angkatan}, Periode pelaporan ${k.periode}`]);
   for (const t of tambahan) lembar.addRow([t]);
   lembar.addRow([k.keadaan]).font = { italic: true };
   lembar.addRow([]);

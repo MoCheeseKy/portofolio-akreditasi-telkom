@@ -8,7 +8,7 @@ import { Decimal, NOL, SERATUS, jumlahkan } from "./decimal";
 export type MetodeBobotCpl = "BOBOT" | "BOBOT_SKS";
 
 // ---------------------------------------------------------------------------------------------
-// AB-09 — Rata-rata CPMK angkatan
+// AB-09: Rata-rata CPMK angkatan
 // ---------------------------------------------------------------------------------------------
 
 /**
@@ -28,7 +28,7 @@ export function gabungRataRata(
 }
 
 // ---------------------------------------------------------------------------------------------
-// AB-10 — Bobot efektif, skor terbobot, dan skor maksimum
+// AB-10: Bobot efektif, skor terbobot, dan skor maksimum
 // ---------------------------------------------------------------------------------------------
 
 /**
@@ -51,7 +51,7 @@ export function hitungSkorKontributor(rataRata: Decimal, bobotEfektif: Decimal):
 }
 
 // ---------------------------------------------------------------------------------------------
-// AB-11 dan AB-12 — Capaian dan status CPL
+// AB-11 dan AB-12: Capaian dan status CPL
 // ---------------------------------------------------------------------------------------------
 
 export interface KontributorCpl {

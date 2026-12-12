@@ -49,13 +49,12 @@ export function CqiSebelumnya({ portofolioMkId, periode, baris, bolehUbah, maksT
       <Table aria-label={`Rencana CQI periode ${periode}`}>
         <TableHeader className="bg-muted/50">
           <TableRow>
-            <TableHead>CPMK</TableHead>
-            <TableHead>Masalah dan rencana perbaikan</TableHead>
-            <TableHead>Penanggung jawab</TableHead>
-            <TableHead>Jadwal</TableHead>
-            <TableHead>Tindak lanjut</TableHead>
+            <TableHead className="px-4 py-3">CPMK</TableHead>
+            <TableHead className="px-4 py-3">Masalah dan rencana perbaikan</TableHead>
+            <TableHead className="px-4 py-3">Pelaksanaan</TableHead>
+            <TableHead className="px-4 py-3">Tindak lanjut</TableHead>
             {bolehUbah && (
-              <TableHead>
+              <TableHead className="px-4 py-3">
                 <span className="sr-only">Aksi</span>
               </TableHead>
             )}
@@ -66,7 +65,7 @@ export function CqiSebelumnya({ portofolioMkId, periode, baris, bolehUbah, maksT
             const label = b.kodeCpmk ?? "Masalah umum";
             return (
               <TableRow key={b.id}>
-                <TableCell className="align-top">
+                <TableCell className="px-4 py-3.5 align-top">
                   {b.kodeCpmk ? (
                     <Badge variant="outline" className="font-mono">
                       {b.kodeCpmk}
@@ -75,20 +74,22 @@ export function CqiSebelumnya({ portofolioMkId, periode, baris, bolehUbah, maksT
                     <span className="text-sm text-muted-foreground">Umum</span>
                   )}
                 </TableCell>
-                <TableCell className="max-w-md min-w-64 align-top whitespace-normal">
+                <TableCell className="max-w-md min-w-64 px-4 py-3.5 align-top whitespace-normal leading-relaxed">
                   <span className="block font-medium whitespace-pre-line">{b.masalah}</span>
-                  <span className="mt-1 block text-sm whitespace-pre-line text-muted-foreground">{b.rencanaPerbaikan}</span>
+                  <span className="mt-1.5 block text-sm whitespace-pre-line text-muted-foreground">{b.rencanaPerbaikan}</span>
                 </TableCell>
-                <TableCell className="align-top whitespace-normal">{b.penanggungJawab}</TableCell>
-                <TableCell className="align-top whitespace-normal">{b.jadwalImplementasi}</TableCell>
-                <TableCell className="max-w-xs min-w-48 align-top whitespace-normal">
+                <TableCell className="min-w-40 px-4 py-3.5 align-top whitespace-normal">
+                  <span className="block font-medium text-foreground">{b.penanggungJawab}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{b.jadwalImplementasi}</span>
+                </TableCell>
+                <TableCell className="max-w-xs min-w-48 px-4 py-3.5 align-top whitespace-normal">
                   <Badge variant={LENCANA_STATUS_CQI[b.status].varian}>{LENCANA_STATUS_CQI[b.status].label}</Badge>
-                  {b.catatan && <span className="mt-1 block text-sm whitespace-pre-line">{b.catatan}</span>}
-                  {b.dilanjutkan && <span className="mt-1 block text-xs text-muted-foreground">Dilanjutkan di Rencana CQI periode ini.</span>}
+                  {b.catatan && <span className="mt-1.5 block text-sm leading-relaxed whitespace-pre-line">{b.catatan}</span>}
+                  {b.dilanjutkan && <span className="mt-1.5 block text-xs text-muted-foreground">Dilanjutkan di Rencana CQI periode ini.</span>}
                 </TableCell>
                 {bolehUbah && (
-                  <TableCell className="align-top">
-                    <div className="flex flex-col items-end gap-1">
+                  <TableCell className="px-4 py-3.5 align-top">
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
                       <FormulirTindakLanjut
                         portofolioMkId={portofolioMkId}
                         baris={b}

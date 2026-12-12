@@ -89,12 +89,12 @@ export function RencanaCqi({ portofolioMkId, baris, draf, opsiCpmk, bolehUbah, m
           <Table aria-label="Rencana CQI">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead>Masalah</TableHead>
-                <TableHead>Rencana perbaikan</TableHead>
-                <TableHead>Penanggung jawab</TableHead>
-                <TableHead>Jadwal implementasi</TableHead>
+                <TableHead className="px-4 py-3">Masalah</TableHead>
+                <TableHead className="px-4 py-3">Rencana perbaikan</TableHead>
+                <TableHead className="px-4 py-3">Penanggung jawab</TableHead>
+                <TableHead className="px-4 py-3">Jadwal implementasi</TableHead>
                 {bolehUbah && (
-                  <TableHead>
+                  <TableHead className="px-4 py-3">
                     <span className="sr-only">Aksi</span>
                   </TableHead>
                 )}
@@ -103,8 +103,8 @@ export function RencanaCqi({ portofolioMkId, baris, draf, opsiCpmk, bolehUbah, m
             <TableBody>
               {baris.map((b) => (
                 <TableRow key={b.id}>
-                  <TableCell className="max-w-xs min-w-48 align-top whitespace-normal">
-                    <span className="mb-1 flex flex-wrap items-center gap-1">
+                  <TableCell className="max-w-xs min-w-48 px-4 py-3.5 align-top whitespace-normal leading-relaxed">
+                    <span className="mb-1.5 flex flex-wrap items-center gap-1">
                       {b.kodeCpmk ? (
                         <Badge variant="outline" className="font-mono">
                           {b.kodeCpmk}
@@ -114,14 +114,14 @@ export function RencanaCqi({ portofolioMkId, baris, draf, opsiCpmk, bolehUbah, m
                       )}
                     </span>
                     <span className="whitespace-pre-line">{b.masalah}</span>
-                    {b.keterangan && <span className="mt-1 block text-xs text-muted-foreground">{b.keterangan}</span>}
+                    {b.keterangan && <span className="mt-1.5 block text-xs text-muted-foreground">{b.keterangan}</span>}
                   </TableCell>
-                  <TableCell className="max-w-md min-w-56 align-top whitespace-pre-line">{b.rencanaPerbaikan}</TableCell>
-                  <TableCell className="align-top whitespace-normal">{b.penanggungJawab}</TableCell>
-                  <TableCell className="align-top whitespace-normal">{b.jadwalImplementasi}</TableCell>
+                  <TableCell className="max-w-md min-w-56 px-4 py-3.5 align-top whitespace-pre-line leading-relaxed">{b.rencanaPerbaikan}</TableCell>
+                  <TableCell className="px-4 py-3.5 align-top whitespace-normal">{b.penanggungJawab}</TableCell>
+                  <TableCell className="px-4 py-3.5 align-top whitespace-normal">{b.jadwalImplementasi}</TableCell>
                   {bolehUbah && (
-                    <TableCell className="align-top">
-                      <div className="flex items-center justify-end gap-1">
+                    <TableCell className="px-4 py-3.5 align-top">
+                      <div className="flex flex-nowrap items-center justify-end gap-1">
                         <FormulirCqi
                           {...formulir}
                           awal={b}

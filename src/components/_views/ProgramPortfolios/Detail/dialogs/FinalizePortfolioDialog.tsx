@@ -25,7 +25,7 @@ export function FinalkanPortofolio({ portofolioProdiId, syarat, belumDikunci, ma
   const siap = syarat.length === 0;
   const pengecualian = belumDikunci.length > 0;
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-dashed border-border px-3 py-2 text-sm">
+    <div className="flex flex-col gap-1.5 rounded-xl border border-dashed border-border bg-muted/20 px-4 py-3 text-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={siap ? undefined : "font-medium"}>
           {!siap

@@ -21,7 +21,7 @@ export default async function HalamanCpmk({ params }: PageProps<"/courses/[id]/c
   return (
     <Halaman
       judul="CPMK Mata Kuliah"
-      subjudul={mataKuliah ? `${mataKuliah.kode} ${mataKuliah.nama} · Kurikulum ${mataKuliah.kurikulum.kode}` : undefined}
+      subjudul={mataKuliah ? `${mataKuliah.kode} ${mataKuliah.nama} - Kurikulum ${mataKuliah.kurikulum.kode}` : undefined}
       varian="polos"
     >
       {mataKuliah ? (
@@ -57,7 +57,7 @@ async function Isi({ mataKuliah }: { mataKuliah: DataMataKuliah }) {
   return (
     <SusunanCpmk
       mataKuliahId={mataKuliah.id}
-      identitas={{ sks: mataKuliah.sks, kurikulum: `${mataKuliah.kurikulum.kode} · ${mataKuliah.kurikulum.nama}`, aktif: mataKuliah.aktif }}
+      identitas={{ sks: mataKuliah.sks, kurikulum: `${mataKuliah.kurikulum.kode} - ${mataKuliah.kurikulum.nama}`, aktif: mataKuliah.aktif }}
       aktif={aktif.map(baris)}
       nonaktif={mataKuliah.cpmk.filter((c) => !c.aktif).map(baris)}
       jumlahBobot={jumlahBobot.toString()}

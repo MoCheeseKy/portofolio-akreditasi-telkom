@@ -108,7 +108,7 @@ function IsiFormulir({
       <div key={keadaan?.ke ?? 0} className="flex max-h-[62vh] flex-col gap-4 overflow-y-auto px-0.5 py-0.5">
         {children(bantuan)}
       </div>
-      <DialogFooter className="border-t border-border pt-4">
+      <DialogFooter className="-mx-6 -mb-6 px-6 py-4">
         <DialogClose render={<Button type="button" variant="outline" />}>Batal</DialogClose>
         <Button type="submit" isLoading={sedangMenyimpan}>
           {labelSimpan}

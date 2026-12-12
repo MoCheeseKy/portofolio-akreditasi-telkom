@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
+import { KartuBagian, KELAS_KARTU_BAGIAN } from "@/components/_shared/SectionCard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export default async function HalamanNilaiKelas({ params }: PageProps<"/course-p
     <Halaman
       judul="Nilai Kelas"
       subjudul={
-        cocok ? `${data.mataKuliah.kode} ${data.mataKuliah.nama} · Kelas ${data.kelas.kodeKelas} · ${labelPeriode(data.keadaan.periode)}` : undefined
+        cocok ? `${data.mataKuliah.kode} ${data.mataKuliah.nama} - Kelas ${data.kelas.kodeKelas} (${labelPeriode(data.keadaan.periode)})` : undefined
       }
       varian="polos"
     >
@@ -101,7 +102,7 @@ async function Isi({ data, peran, portofolioId }: { data: Data; peran: PeranPeng
             <ArrowLeft aria-hidden="true" /> Kembali ke portofolio
           </Link>
         </div>
-        <section className="grid gap-4 rounded-xl bg-card p-5 shadow-sm sm:grid-cols-4" aria-label="Ringkasan kelas">
+        <section className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${KELAS_KARTU_BAGIAN}`} aria-label="Ringkasan kelas">
           <Info label="Status nilai">
             <Badge variant={status.varian}>{status.label}</Badge>
           </Info>
@@ -126,23 +127,16 @@ async function Isi({ data, peran, portofolioId }: { data: Data; peran: PeranPeng
           </Alert>
         )}
         {putuskan && (
-          <section aria-labelledby="judul-keputusan" className="flex flex-col gap-3 rounded-xl bg-card p-5 shadow-sm">
-            <div>
-              <h2 id="judul-keputusan" className="type-subtitle-2-semibold">
-                Verifikasi nilai kelas
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Periksa nilai di bawah, lalu verifikasi, atau kembalikan ke dosen pengampu beserta catatan perbaikan.
-              </p>
-            </div>
+          <KartuBagian
+            id="judul-keputusan"
+            judul="Verifikasi nilai kelas"
+            keterangan="Periksa nilai di bawah, lalu verifikasi, atau kembalikan ke dosen pengampu beserta catatan perbaikan."
+          >
             <KeputusanKelas kelasId={data.kelas.id} kodeKelas={data.kelas.kodeKelas} belumLengkap={belumLengkap} ukuran="default" />
-          </section>
+          </KartuBagian>
         )}
 
-        <section aria-labelledby="judul-nilai" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-          <h2 id="judul-nilai" className="type-subtitle-2-semibold">
-            Nilai per komponen
-          </h2>
+        <KartuBagian id="judul-nilai" judul="Nilai per komponen">
           {data.komponen.length === 0 ? (
             <p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
               Rencana penilaian belum disusun Koordinator Mata Kuliah, sehingga belum ada kolom nilai.
@@ -162,7 +156,7 @@ async function Isi({ data, peran, portofolioId }: { data: Data; peran: PeranPeng
               tersimpan={tersimpan}
             />
           )}
-        </section>
+        </KartuBagian>
 
         {syarat && (
           <AjukanKelas kelasId={data.kelas.id} kodeKelas={data.kelas.kodeKelas} syarat={syarat} ulang={data.kelas.statusNilai === "DIKEMBALIKAN"} />

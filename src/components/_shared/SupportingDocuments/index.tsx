@@ -77,7 +77,7 @@ export function DokumenPendukung({ pemilik, jenis, opsiKelas, bolehUnggah, keter
       )}
       <ul className="flex flex-col divide-y divide-border rounded-lg border border-border" aria-label="Daftar periksa dokumen">
         {jenis.map((j) => (
-          <li key={j.id} className="flex flex-col gap-2 p-4">
+          <li key={j.id} className="flex flex-col gap-2.5 p-4 sm:px-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium">{j.nama}</span>
@@ -121,9 +121,13 @@ export function DokumenPendukung({ pemilik, jenis, opsiKelas, bolehUnggah, keter
                         >
                           {d.namaBerkas}
                         </a>
-                        <p className="text-xs text-muted-foreground">
-                          {[d.lokasi, d.ukuran, d.pengunggah, d.diunggahPada].filter(Boolean).join(" · ")}
-                        </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                          {[d.lokasi, d.ukuran, d.pengunggah, d.diunggahPada]
+                            .filter((item): item is string => Boolean(item))
+                            .map((item, idx) => (
+                              <span key={`${idx}-${item}`}>{item}</span>
+                            ))}
+                        </div>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">

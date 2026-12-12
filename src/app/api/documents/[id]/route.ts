@@ -15,8 +15,8 @@ import { ambilPeranDokumen } from "@/server/modules/portfolios/documents/roles";
 import { GalatLayanan } from "@/server/shared/errors";
 
 /*
- * GET /api/documents/[id] — mengalihkan ke presigned URL berumur 5 menit (SDD 10.3, 11.2), untuk semua peran
- * dalam lingkup portofolio pemilik dokumen (SDD 9.3). DELETE — menghapus dokumen selama portofolio Draf
+ * GET /api/documents/[id]: mengalihkan ke presigned URL berumur 5 menit (SDD 10.3, 11.2), untuk semua peran
+ * dalam lingkup portofolio pemilik dokumen (SDD 9.3). DELETE: menghapus dokumen selama portofolio Draf
  * (KF-PDK-07): Koordinator semua dokumen, dosen hanya unggahannya sendiri. Dokumen Portofolio Program Studi
  * diunduh dalam lingkup portofolionya dan dihapus Kaprodi selama Draf (KF-PPS-16).
  */

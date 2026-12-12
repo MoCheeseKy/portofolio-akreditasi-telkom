@@ -71,7 +71,7 @@ export function RencanaPerbaikan({ portofolioProdiId, baris, draf, opsiCpl, bole
             {draf.map((d) => (
               <li key={d.cplId} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/50 px-3 py-2">
                 <span className="text-sm">
-                  <span className="font-mono text-xs">{d.kode}</span> · {d.masalahUtama}
+                  <span className="font-mono text-xs font-medium">{d.kode}</span>: {d.masalahUtama}
                 </span>
                 {bolehUbah && (
                   <FormulirPerbaikan
@@ -99,14 +99,13 @@ export function RencanaPerbaikan({ portofolioProdiId, baris, draf, opsiCpl, bole
           <Table aria-label="Rencana perbaikan">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead>CPL</TableHead>
-                <TableHead>Masalah utama</TableHead>
-                <TableHead>Rencana tindakan</TableHead>
-                <TableHead>Penanggung jawab</TableHead>
-                <TableHead>Waktu pelaksanaan</TableHead>
-                <TableHead>Tindak lanjut</TableHead>
+                <TableHead className="px-4 py-3">CPL</TableHead>
+                <TableHead className="px-4 py-3">Masalah utama</TableHead>
+                <TableHead className="px-4 py-3">Rencana tindakan</TableHead>
+                <TableHead className="px-4 py-3">Pelaksanaan</TableHead>
+                <TableHead className="px-4 py-3">Tindak lanjut</TableHead>
                 {adaAksi && (
-                  <TableHead>
+                  <TableHead className="px-4 py-3">
                     <span className="sr-only">Aksi</span>
                   </TableHead>
                 )}
@@ -115,25 +114,27 @@ export function RencanaPerbaikan({ portofolioProdiId, baris, draf, opsiCpl, bole
             <TableBody>
               {baris.map((b) => (
                 <TableRow key={b.id}>
-                  <TableCell className="align-top">
+                  <TableCell className="px-4 py-3.5 align-top">
                     <Badge variant="outline" className="font-mono">
                       {b.kodeCpl}
                     </Badge>
                   </TableCell>
-                  <TableCell className="max-w-xs min-w-48 align-top whitespace-normal">
+                  <TableCell className="max-w-xs min-w-48 px-4 py-3.5 align-top whitespace-normal leading-relaxed">
                     <span className="whitespace-pre-line">{b.masalahUtama}</span>
-                    {b.keterangan && <span className="mt-1 block text-xs text-muted-foreground">{b.keterangan}</span>}
+                    {b.keterangan && <span className="mt-1.5 block text-xs text-muted-foreground">{b.keterangan}</span>}
                   </TableCell>
-                  <TableCell className="max-w-md min-w-56 align-top whitespace-pre-line">{b.rencanaTindakan}</TableCell>
-                  <TableCell className="align-top whitespace-normal">{b.penanggungJawab}</TableCell>
-                  <TableCell className="align-top whitespace-normal">{b.waktuPelaksanaan}</TableCell>
-                  <TableCell className="max-w-xs min-w-40 align-top whitespace-normal">
+                  <TableCell className="max-w-md min-w-56 px-4 py-3.5 align-top whitespace-pre-line leading-relaxed">{b.rencanaTindakan}</TableCell>
+                  <TableCell className="min-w-44 px-4 py-3.5 align-top whitespace-normal">
+                    <span className="block font-medium text-foreground">{b.penanggungJawab}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{b.waktuPelaksanaan}</span>
+                  </TableCell>
+                  <TableCell className="max-w-xs min-w-40 px-4 py-3.5 align-top whitespace-normal">
                     <Badge variant={LENCANA_STATUS_CQI[b.status].varian}>{LENCANA_STATUS_CQI[b.status].label}</Badge>
-                    {b.catatanTindakLanjut && <span className="mt-1 block text-sm whitespace-pre-line">{b.catatanTindakLanjut}</span>}
+                    {b.catatanTindakLanjut && <span className="mt-1.5 block text-sm leading-relaxed whitespace-pre-line">{b.catatanTindakLanjut}</span>}
                   </TableCell>
                   {adaAksi && (
-                    <TableCell className="align-top">
-                      <div className="flex items-center justify-end gap-1">
+                    <TableCell className="px-4 py-3.5 align-top">
+                      <div className="flex flex-nowrap items-center justify-end gap-1">
                         {bolehTindakLanjut && (
                           <FormulirTindakLanjut
                             portofolioProdiId={portofolioProdiId}

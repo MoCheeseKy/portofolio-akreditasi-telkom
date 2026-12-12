@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 
 import { CatatanTinjauan } from "@/components/_shared/ReviewNotes";
 import { TabelMatriks } from "@/components/_shared/MatrixTable";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
 import { MenuUnduhLaporan, NavigasiBagianPortofolio } from "@/components/_shared/PortfolioHeader";
+import { KartuBagian } from "@/components/_shared/SectionCard";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LABEL_ASPEK } from "@/lib/constants/cpl";
@@ -75,12 +75,12 @@ export default async function HalamanPortofolioProdi({ params, searchParams }: P
   return (
     <Halaman
       judul="Portofolio Program Studi"
-      subjudul={data ? `${data.kurikulum.kode} · Angkatan ${data.angkatan} · ${labelPeriode(data.periodeAkademik)}` : undefined}
+      subjudul={data ? `${data.kurikulum.kode} - Angkatan ${data.angkatan} (${labelPeriode(data.periodeAkademik)})` : undefined}
       varian="polos"
     >
       {akses.ok && data ? (
         <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card px-5 pt-4 shadow-card sm:px-6">
+          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card px-5 pt-5 shadow-card sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted-foreground">Status portofolio</span>
@@ -88,7 +88,7 @@ export default async function HalamanPortofolioProdi({ params, searchParams }: P
                 {data.status === "FINAL" && data.difinalkanPada ? (
                   <span className="text-xs text-muted-foreground sm:text-sm">
                     pada {formatWaktu.format(data.difinalkanPada)}
-                    {data.pemfinal && ` oleh ${data.pemfinal.name}`} · hanya baca
+                    {data.pemfinal && ` oleh ${data.pemfinal.name}`}, hanya baca
                   </span>
                 ) : (
                   <span className="text-xs text-muted-foreground sm:text-sm">
@@ -150,20 +150,6 @@ async function SyaratFinal({ portofolioProdiId }: { portofolioProdiId: number })
   );
 }
 
-function Kartu({ judul, id, keterangan, children }: { judul: string; id: string; keterangan?: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h2 id={id} className="type-subtitle-2-semibold">
-          {judul}
-        </h2>
-        {keterangan && <p className="text-sm text-muted-foreground">{keterangan}</p>}
-      </div>
-      {children}
-    </section>
-  );
-}
-
 /** KF-PPS-02: identitas dari data induk. */
 function Identitas({ data }: { data: Data }) {
   const info: [string, string][] = [
@@ -171,14 +157,14 @@ function Identitas({ data }: { data: Data }) {
     ["Fakultas", data.prodi.fakultas.nama],
     ["Perguruan tinggi", data.prodi.fakultas.perguruanTinggi.nama],
     ["Ketua Program Studi", data.kaprodi ?? "Belum ditetapkan"],
-    ["Kurikulum", `${data.kurikulum.kode} · ${data.kurikulum.nama}${data.kurikulum.aktif ? "" : " (nonaktif)"}`],
+    ["Kurikulum", `${data.kurikulum.kode} - ${data.kurikulum.nama}${data.kurikulum.aktif ? "" : " (nonaktif)"}`],
     ["Tahun penerapan kurikulum", String(data.kurikulum.tahunPenerapan)],
     ["Angkatan", String(data.angkatan)],
     ["Jumlah mahasiswa angkatan", String(data.jumlahMahasiswa)],
     ["Periode pelaporan", labelPeriode(data.periodeAkademik) + (data.periodeAkademik.ditutup ? " (ditutup)" : "")],
   ];
   return (
-    <Kartu
+    <KartuBagian
       judul="Identitas Program Studi"
       id="judul-identitas"
       keterangan="Diambil dari data induk dan diperbarui otomatis selama portofolio berstatus Draf."
@@ -191,14 +177,14 @@ function Identitas({ data }: { data: Data }) {
           </div>
         ))}
       </dl>
-    </Kartu>
+    </KartuBagian>
   );
 }
 
 /** KF-PPS-03: CPL aktif beserta rumusan dan sumber turunan Profil Lulusan. */
 function DaftarCpl({ data }: { data: Data }) {
   return (
-    <Kartu judul="Daftar CPL" id="judul-cpl" keterangan={`CPL aktif kurikulum ${data.kurikulum.kode} beserta Profil Lulusan yang menurunkannya.`}>
+    <KartuBagian judul="Daftar CPL" id="judul-cpl" keterangan={`CPL aktif kurikulum ${data.kurikulum.kode} beserta Profil Lulusan yang menurunkannya.`}>
       {data.cpl.length === 0 ? (
         <p className="text-sm text-muted-foreground">Kurikulum ini belum memiliki CPL aktif.</p>
       ) : (
@@ -206,23 +192,23 @@ function DaftarCpl({ data }: { data: Data }) {
           <Table aria-label="Daftar CPL">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead>Kode</TableHead>
-                <TableHead>Rumusan</TableHead>
-                <TableHead>Aspek</TableHead>
-                <TableHead>Profil Lulusan</TableHead>
+                <TableHead className="px-4 py-3">Kode</TableHead>
+                <TableHead className="px-4 py-3">Rumusan</TableHead>
+                <TableHead className="px-4 py-3">Aspek</TableHead>
+                <TableHead className="px-4 py-3">Profil Lulusan</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {data.cpl.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell className="align-top font-mono text-xs">{c.kode}</TableCell>
-                  <TableCell className="min-w-72 align-top whitespace-normal">{c.rumusan}</TableCell>
-                  <TableCell className="align-top">{LABEL_ASPEK[c.aspek]}</TableCell>
-                  <TableCell className="align-top whitespace-normal">
+                  <TableCell className="px-4 py-3.5 align-top font-mono text-xs">{c.kode}</TableCell>
+                  <TableCell className="min-w-72 px-4 py-3.5 align-top whitespace-normal leading-relaxed">{c.rumusan}</TableCell>
+                  <TableCell className="px-4 py-3.5 align-top">{LABEL_ASPEK[c.aspek]}</TableCell>
+                  <TableCell className="px-4 py-3.5 align-top whitespace-normal">
                     {c.profilLulusan.length === 0 ? (
                       <span className="text-muted-foreground">Belum ditautkan</span>
                     ) : (
-                      <ul className="flex flex-col gap-0.5">
+                      <ul className="flex flex-col gap-1">
                         {c.profilLulusan.map(({ profilLulusan: pl }) => (
                           <li key={pl.kode}>
                             <span className="font-mono text-xs">{pl.kode}</span> {pl.nama}
@@ -237,14 +223,14 @@ function DaftarCpl({ data }: { data: Data }) {
           </Table>
         </div>
       )}
-    </Kartu>
+    </KartuBagian>
   );
 }
 
 /** KF-PPS-04: matriks CPMK–CPL kurikulum sesuai KF-OBE-08, hanya baca. */
 function Matriks({ data }: { data: Data }) {
   return (
-    <Kartu
+    <KartuBagian
       judul="Matriks CPMK terhadap CPL"
       id="judul-matriks"
       keterangan="Sel berisi porsi keterkaitan CPMK terhadap CPL yang sudah disetujui Kaprodi. Matriks dikelola pada menu Matriks CPMK–CPL."
@@ -254,7 +240,7 @@ function Matriks({ data }: { data: Data }) {
       ) : (
         <TabelMatriks kolom={data.matriks.kolom} baris={data.matriks.baris} />
       )}
-    </Kartu>
+    </KartuBagian>
   );
 }
 
@@ -262,7 +248,7 @@ function Matriks({ data }: { data: Data }) {
 async function Tinjauan({ portofolioProdiId, bolehTulis }: { portofolioProdiId: number; bolehTulis: boolean }) {
   const catatan = await daftarCatatanTinjauan({ portofolioProdiId });
   return (
-    <Kartu judul="Catatan Tinjauan" id="judul-tinjauan">
+    <KartuBagian judul="Catatan Tinjauan" id="judul-tinjauan">
       <CatatanTinjauan
         catatan={catatan.map((c) => ({ ...c, waktu: formatWaktu.format(c.dibuatPada), waktuIso: c.dibuatPada.toISOString() }))}
         bolehTulis={bolehTulis}
@@ -271,6 +257,6 @@ async function Tinjauan({ portofolioProdiId, bolehTulis }: { portofolioProdiId: 
         idPemilik={portofolioProdiId}
         maksIsi={MAKS_CATATAN_TINJAUAN}
       />
-    </Kartu>
+    </KartuBagian>
   );
 }

@@ -7,7 +7,7 @@ import { JENIS_PDF_PORTOFOLIO_PRODI, muatDataPdfPortofolioProdi } from "@/server
 import { buatPdfPortofolioProdi, namaBerkasPdfProdi } from "@/server/reports/pdf/program-portfolio";
 
 /*
- * GET /api/reports/program-portfolios/[id]/pdf — PDF Portofolio Program Studi (KF-LAP-02, 03; SDD 10.3) untuk Admin,
+ * GET /api/reports/program-portfolios/[id]/pdf: PDF Portofolio Program Studi (KF-LAP-02, 03; SDD 10.3) untuk Admin,
  * Penjamin Mutu, dan Kaprodi dalam lingkup portofolio (SDD 9.3). Portofolio Final dilayani dari berkas yang disimpan
  * saat finalisasi (KNF-10); portofolio Draf, atau Final sebelum fitur ini ada, dibangkitkan saat diminta.
  */

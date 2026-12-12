@@ -16,7 +16,7 @@ import { STATUS_NILAI } from "@/components/_views/Admin/MasterData/Classes/class
 import { BagianPengampu } from "@/components/_views/Admin/MasterData/ClassDetail/ClassLecturers";
 import { BagianPeserta } from "@/components/_views/Admin/MasterData/ClassDetail/ClassStudents";
 
-export const metadata: Metadata = { title: "Kelas · Data Induk" };
+export const metadata: Metadata = { title: "Kelas - Data Induk" };
 
 export default async function HalamanDetailKelas({ params }: PageProps<"/admin/master-data/classes/[id]">) {
   const akses = await cekPeran(["ADMIN"]);
@@ -55,12 +55,12 @@ async function Isi({ id }: { id: number }) {
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="type-subtitle-1-semibold text-foreground">
-            {kelas.mataKuliah.kode} {kelas.mataKuliah.nama} · Kelas {kelas.kodeKelas}
+            {kelas.mataKuliah.kode} {kelas.mataKuliah.nama} - Kelas {kelas.kodeKelas}
           </h2>
           <Badge variant={status.varian}>Nilai {status.label.toLowerCase()}</Badge>
         </div>
         <p className="text-sm text-muted-foreground">
-          {kelas.mataKuliah.kurikulum.prodi.nama} · Periode {labelPeriode(kelas.periodeAkademik)}
+          {kelas.mataKuliah.kurikulum.prodi.nama}, Periode {labelPeriode(kelas.periodeAkademik)}
         </p>
       </div>
 
@@ -71,27 +71,31 @@ async function Isi({ id }: { id: number }) {
         </Alert>
       )}
 
-      <BagianPengampu
-        kelasId={kelas.id}
-        hanyaBaca={hanyaBaca !== null}
-        data={kelas.kelasDosen.map((p) => ({ dosenId: p.dosen.id, nama: p.dosen.nama, kode: p.dosen.kode, nip: p.dosen.nip, peran: p.peran }))}
-        opsiDosen={dosen
-          .filter((d) => d.aktif && !pengampuIds.has(d.id))
-          .map((d) => ({ nilai: String(d.id), label: d.kode ? `${d.kode} — ${d.nama}` : d.nama }))}
-      />
+      <div className="border-t border-border pt-6">
+        <BagianPengampu
+          kelasId={kelas.id}
+          hanyaBaca={hanyaBaca !== null}
+          data={kelas.kelasDosen.map((p) => ({ dosenId: p.dosen.id, nama: p.dosen.nama, kode: p.dosen.kode, nip: p.dosen.nip, peran: p.peran }))}
+          opsiDosen={dosen
+            .filter((d) => d.aktif && !pengampuIds.has(d.id))
+            .map((d) => ({ nilai: String(d.id), label: d.kode ? `${d.kode} - ${d.nama}` : d.nama }))}
+        />
+      </div>
 
-      <BagianPeserta
-        kelasId={kelas.id}
-        hanyaBaca={hanyaBaca !== null}
-        data={kelas.kelasMahasiswa.map((p) => ({
-          id: p.id,
-          nim: p.mahasiswa.nim,
-          nama: p.mahasiswa.nama,
-          angkatan: p.mahasiswa.angkatan,
-          prodi: p.mahasiswa.prodi.nama,
-          status: p.status,
-        }))}
-      />
+      <div className="border-t border-border pt-6">
+        <BagianPeserta
+          kelasId={kelas.id}
+          hanyaBaca={hanyaBaca !== null}
+          data={kelas.kelasMahasiswa.map((p) => ({
+            id: p.id,
+            nim: p.mahasiswa.nim,
+            nama: p.mahasiswa.nama,
+            angkatan: p.mahasiswa.angkatan,
+            prodi: p.mahasiswa.prodi.nama,
+            status: p.status,
+          }))}
+        />
+      </div>
     </div>
   );
 }

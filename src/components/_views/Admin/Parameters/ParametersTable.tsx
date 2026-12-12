@@ -118,7 +118,7 @@ function FormulirParameter({ baris }: { baris: BarisParameter }) {
     <DialogFormulir
       pemicu={<TombolUbah label={`Ubah parameter ${baris.kurikulum} (${baris.prodi})`} />}
       judul="Ubah parameter penilaian"
-      deskripsi={`${baris.kurikulum} · ${baris.prodi}. Portofolio yang sudah dikunci tidak terpengaruh.`}
+      deskripsi={`${baris.kurikulum} (${baris.prodi}). Portofolio yang sudah dikunci tidak terpengaruh.`}
       aksi={simpanParameterPenilaian}
     >
       {({ galat, nilai }) => (

@@ -1,4 +1,4 @@
-/** AB-13 — Kalimat kesimpulan umum Portofolio Program Studi. */
+/** AB-13: Kalimat kesimpulan umum Portofolio Program Studi. */
 import { Decimal } from "./decimal";
 
 /** Menulis angka dengan koma desimal dan tanpa nol berlebih, misalnya 75 → "75", 72.5 → "72,5". */

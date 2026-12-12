@@ -6,7 +6,7 @@ import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
 import { eksporXlsxMk, MIME_XLSX } from "@/server/reports/xlsx/export";
 
 /*
- * GET /api/reports/course-portfolios/[id]/xlsx — ekspor XLSX Portofolio Mata Kuliah (KF-LAP-04; SDD 10.3) untuk semua
+ * GET /api/reports/course-portfolios/[id]/xlsx: ekspor XLSX Portofolio Mata Kuliah (KF-LAP-04; SDD 10.3) untuk semua
  * peran dalam lingkup portofolio (SDD 9.3). Selalu disusun saat diminta: dari salinan beku bila Dikunci, dari
  * data terkini bila Draf.
  */

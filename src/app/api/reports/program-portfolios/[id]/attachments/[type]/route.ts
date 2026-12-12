@@ -13,7 +13,7 @@ import {
 } from "@/server/modules/portfolios/program/attachments";
 
 /*
- * GET /api/reports/program-portfolios/[id]/attachments/[type] — lampiran XLSX bangkitan Portofolio Program Studi
+ * GET /api/reports/program-portfolios/[id]/attachments/[type]: lampiran XLSX bangkitan Portofolio Program Studi
  * (KF-PPS-14; SDD 10.3): `rekap-nilai-cpmk` atau `matriks`. Portofolio Final yang sudah menyimpan lampirannya
  * dilayani dari berkas beku; selain itu dibangkitkan dari data terkini dengan nama berkas bertanda "(Draf)".
  */

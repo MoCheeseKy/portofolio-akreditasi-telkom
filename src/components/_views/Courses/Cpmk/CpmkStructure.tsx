@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 
 import { PesanGalatBidang } from "@/components/_shared/FormError";
+import { KELAS_KARTU_BAGIAN } from "@/components/_shared/SectionCard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -58,7 +59,7 @@ export function SusunanCpmk({ mataKuliahId, identitas, aktif, nonaktif, jumlahBo
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="grid gap-4 rounded-xl bg-card p-5 shadow-sm sm:grid-cols-3" aria-label="Identitas mata kuliah">
+      <section className={`grid gap-4 sm:grid-cols-3 ${KELAS_KARTU_BAGIAN}`} aria-label="Identitas mata kuliah">
         <Info label="Kurikulum" nilai={identitas.kurikulum} />
         <Info label="SKS" nilai={String(identitas.sks)} />
         <Info label="Jumlah bobot CPMK" nilai={`${angka(jumlahBobot)}%`} />
@@ -92,9 +93,9 @@ export function SusunanCpmk({ mataKuliahId, identitas, aktif, nonaktif, jumlahBo
 
 function Info({ label, nilai }: { label: string; nilai: string }) {
   return (
-    <div>
+    <div className="rounded-xl border border-border/60 bg-muted/20 px-4 py-3">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-sm font-medium">{nilai}</p>
+      <p className="mt-0.5 text-sm font-medium text-foreground">{nilai}</p>
     </div>
   );
 }
@@ -118,18 +119,18 @@ function Tampilan({
 }) {
   const ditolak = aktif.filter((c) => c.keterkaitan.some((k) => k.status === "DITOLAK")).map((c) => c.kode);
   return (
-    <section aria-labelledby="judul-cpmk" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
+    <section aria-labelledby="judul-cpmk" className={`flex flex-col gap-5 ${KELAS_KARTU_BAGIAN}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+        <div className="space-y-1">
           <h2 id="judul-cpmk" className="type-subtitle-2-semibold">
             Capaian Pembelajaran Mata Kuliah (CPMK)
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
             Jumlah bobot seluruh CPMK harus 100%. Keterkaitan CPL dihitung setelah disetujui Kaprodi. Perubahan hanya berlaku bagi
             portofolio yang belum dikunci.
           </p>
         </div>
-        <Button onClick={onUbah} iconStart={<Pencil aria-hidden="true" />}>
+        <Button onClick={onUbah} iconStart={<Pencil aria-hidden="true" />} className="shrink-0">
           {aktif.length === 0 ? "Susun CPMK" : "Ubah susunan CPMK"}
         </Button>
       </div>
@@ -150,25 +151,25 @@ function Tampilan({
           <Table aria-label="Daftar CPMK">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead className="w-12">No.</TableHead>
-                <TableHead>Kode</TableHead>
-                <TableHead>Rumusan</TableHead>
-                <TableHead className="text-right">Bobot</TableHead>
-                <TableHead>Metode Pembelajaran</TableHead>
-                <TableHead>Keterkaitan CPL</TableHead>
+                <TableHead className="w-14 px-4 py-3">No.</TableHead>
+                <TableHead className="px-4 py-3">Kode</TableHead>
+                <TableHead className="px-4 py-3">Rumusan</TableHead>
+                <TableHead className="px-4 py-3 text-right">Bobot</TableHead>
+                <TableHead className="px-4 py-3">Metode Pembelajaran</TableHead>
+                <TableHead className="px-4 py-3">Keterkaitan CPL</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {aktif.map((c, i) => (
                 <TableRow key={c.id}>
-                  <TableCell className="align-top">{i + 1}</TableCell>
-                  <TableCell className="align-top font-mono text-xs">{c.kode}</TableCell>
-                  <TableCell className="max-w-md align-top whitespace-normal">{c.rumusan}</TableCell>
-                  <TableCell className="text-right align-top">{angka(c.bobot)}%</TableCell>
-                  <TableCell className="align-top whitespace-normal">
+                  <TableCell className="px-4 py-3.5 align-top tabular-nums">{i + 1}</TableCell>
+                  <TableCell className="px-4 py-3.5 align-top font-mono text-xs">{c.kode}</TableCell>
+                  <TableCell className="max-w-md min-w-56 px-4 py-3.5 align-top whitespace-normal leading-relaxed">{c.rumusan}</TableCell>
+                  <TableCell className="px-4 py-3.5 text-right align-top tabular-nums">{angka(c.bobot)}%</TableCell>
+                  <TableCell className="px-4 py-3.5 align-top whitespace-normal leading-relaxed">
                     {c.metode.length ? c.metode.map((m) => m.nama).join(", ") : <span className="text-muted-foreground">–</span>}
                   </TableCell>
-                  <TableCell className="align-top">
+                  <TableCell className="px-4 py-3.5 align-top">
                     <div className="flex flex-col items-start gap-2">
                       <Keterkaitan daftar={c.keterkaitan} />
                       <DialogKeterkaitan mataKuliahId={mataKuliahId} cpmk={c} opsiCpl={opsiCpl} />
@@ -179,11 +180,11 @@ function Tampilan({
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={3} className="font-medium">
+                <TableCell colSpan={3} className="px-4 py-3 font-medium">
                   Jumlah
                 </TableCell>
-                <TableCell className="text-right font-medium">{angka(jumlahBobot)}%</TableCell>
-                <TableCell colSpan={2} />
+                <TableCell className="px-4 py-3 text-right font-medium tabular-nums">{angka(jumlahBobot)}%</TableCell>
+                <TableCell colSpan={2} className="px-4 py-3" />
               </TableRow>
             </TableFooter>
           </Table>
@@ -278,12 +279,12 @@ function Penyunting({ mataKuliahId, aktif, nonaktif, opsiMetode, onSelesai }: Pe
   const galatBidang = (indeks: number, bidang: string) => galat?.rincian[`cpmk.${indeks}.${bidang}`];
 
   return (
-    <section aria-labelledby="judul-sunting" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-      <div>
+    <section aria-labelledby="judul-sunting" className={`flex flex-col gap-5 ${KELAS_KARTU_BAGIAN}`}>
+      <div className="space-y-1">
         <h2 id="judul-sunting" className="type-subtitle-2-semibold">
           Ubah susunan CPMK
         </h2>
-        <p className="text-sm text-muted-foreground">
+        <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
           Jumlah bobot seluruh CPMK harus 100% dan diperiksa saat menyimpan. CPMK yang dikeluarkan dari susunan dihapus, atau dinonaktifkan
           bila sudah dipakai keterkaitan CPL atau portofolio.
         </p>
@@ -296,12 +297,12 @@ function Penyunting({ mataKuliahId, aktif, nonaktif, opsiMetode, onSelesai }: Pe
       )}
       {galat?.rincian._ && <PesanGalatBidang id="galat-susunan" galat={galat.rincian._} />}
 
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-4">
         {baris.map((b, i) => {
           const idDasar = `cpmk-${b.kunci}`;
           const pilihanMetode = opsiMetode.filter((m) => m.aktif || (b.id !== null && metodeAwal.get(b.id)?.has(m.id)));
           return (
-            <li key={b.kunci} className="flex flex-col gap-3 rounded-lg border border-border p-4">
+            <li key={b.kunci} className="flex flex-col gap-3.5 rounded-xl border border-border bg-muted/15 p-4 sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-medium">
                   CPMK ke-{i + 1}

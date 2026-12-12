@@ -240,9 +240,9 @@ export async function simpanNilaiKelas(aktor: Aktor, data: MasukanNilaiKelas) {
         await tx.nilaiKomponen.deleteMany({ where: { OR: rencana.hapus } });
       }
 
-      // Satu entri log per penyimpanan; bidangnya "NIM · komponen" agar rincian log terbaca.
+      // Satu entri log per penyimpanan; bidangnya "NIM (komponen)" agar rincian log terbaca.
       const bidang = (b: RencanaNilai["berubah"][number]) =>
-        `${pesertaPerId.get(b.kelasMahasiswaId)!.mahasiswa.nim} · ${komponenPerId.get(b.komponenPenilaianId)!.nama}`;
+        `${pesertaPerId.get(b.kelasMahasiswaId)!.mahasiswa.nim} (${komponenPerId.get(b.komponenPenilaianId)!.nama})`;
       await catatAudit(tx, {
         ...aktor,
         aksi: "UBAH",

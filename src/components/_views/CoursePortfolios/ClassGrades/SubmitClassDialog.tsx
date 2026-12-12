@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 
+import { KELAS_KARTU_BAGIAN } from "@/components/_shared/SectionCard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -45,13 +46,13 @@ export function AjukanKelas({ kelasId, kodeKelas, syarat, ulang }: AjukanKelasPr
   }
 
   return (
-    <section aria-labelledby="judul-ajukan" className="flex flex-col gap-3 rounded-xl bg-card p-5 shadow-sm">
+    <section aria-labelledby="judul-ajukan" className={`flex flex-col gap-4 ${KELAS_KARTU_BAGIAN}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
+        <div className="space-y-1">
           <h2 id="judul-ajukan" className="type-subtitle-2-semibold">
             {ulang ? "Ajukan ulang nilai kelas" : "Ajukan nilai kelas"}
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
             Setelah diajukan, nilai diperiksa Koordinator Mata Kuliah dan tidak dapat diubah kecuali dikembalikan.
           </p>
         </div>
@@ -71,7 +72,7 @@ export function AjukanKelas({ kelasId, kodeKelas, syarat, ulang }: AjukanKelasPr
         </Button>
       </div>
       {belum.length > 0 && (
-        <div id="syarat-ajukan" className="rounded-lg border border-dashed border-border p-3 text-sm">
+        <div id="syarat-ajukan" className="rounded-xl border border-dashed border-border p-4 text-sm">
           <p className="font-medium">Syarat yang belum terpenuhi:</p>
           <ul className="mt-1 list-disc pl-5 text-muted-foreground">
             {belum.map((s) => (

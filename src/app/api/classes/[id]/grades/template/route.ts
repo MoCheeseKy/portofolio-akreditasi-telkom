@@ -4,7 +4,7 @@ import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
 import { buatTemplatNilai, namaBerkasTemplatNilai } from "@/server/modules/imports/grades";
 import { ambilTabelNilai } from "@/server/modules/portfolios/grades/class-grades";
 
-/** GET /api/classes/[id]/grades/template — templat impor nilai kelas berisi peserta aktif dan nilai tersimpan (SDD 10.3, KF-PMK-08). */
+/** GET /api/classes/[id]/grades/template: templat impor nilai kelas berisi peserta aktif dan nilai tersimpan (SDD 10.3, KF-PMK-08). */
 export async function GET(_permintaan: Request, { params }: RouteContext<"/api/classes/[id]/grades/template">) {
   const { id } = await params;
   try {

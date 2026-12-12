@@ -7,7 +7,7 @@ import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDat
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelDosen } from "@/components/_views/Admin/MasterData/Lecturers/LecturersTable";
 
-export const metadata: Metadata = { title: "Dosen · Data Induk" };
+export const metadata: Metadata = { title: "Dosen - Data Induk" };
 
 export default async function HalamanDosen() {
   const akses = await cekPeran(["ADMIN"]);

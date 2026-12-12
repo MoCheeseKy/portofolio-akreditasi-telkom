@@ -36,7 +36,7 @@ export async function kirimSurel(surel: Surel): Promise<void> {
     if (process.env.NODE_ENV === "production") {
       throw new Error("SMTP belum dikonfigurasi. Isi SMTP_HOST dan variabel SMTP lain di lingkungan produksi.");
     }
-    console.info(`\n[surel pengembangan — SMTP belum dikonfigurasi]\nKe: ${surel.ke}\nSubjek: ${surel.subjek}\n\n${surel.teks}\n`);
+    console.info(`\n[surel pengembangan - SMTP belum dikonfigurasi]\nKe: ${surel.ke}\nSubjek: ${surel.subjek}\n\n${surel.teks}\n`);
     return;
   }
 

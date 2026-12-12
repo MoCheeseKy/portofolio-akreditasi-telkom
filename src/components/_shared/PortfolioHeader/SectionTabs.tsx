@@ -36,7 +36,7 @@ export function NavigasiBagianPortofolio({
   }, [aktif]);
 
   return (
-    <nav aria-label="Bagian portofolio" className="-mx-1 overflow-x-auto border-t border-border/70 px-1 pt-1">
+    <nav aria-label="Bagian portofolio" className="-mx-1 overflow-x-auto overflow-y-hidden border-t border-border/70 px-1 pt-1">
       <ul className="flex min-w-max gap-1">
         {bagian.map((b) => {
           const dipilih = b.kunci === aktif;

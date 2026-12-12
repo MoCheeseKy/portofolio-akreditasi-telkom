@@ -16,7 +16,7 @@ import { prisma } from "@/server/infra/db";
 import { GalatLayanan } from "@/server/shared/errors";
 
 /*
- * POST /api/documents — unggah dokumen pendukung Portofolio Mata Kuliah (SDD 10.3, 11.2; KF-PMK-15, KF-PDK-06)
+ * POST /api/documents: unggah dokumen pendukung Portofolio Mata Kuliah (SDD 10.3, 11.2; KF-PMK-15, KF-PDK-06)
  * atau, bila formulir membawa `portofolioProdiId`, Portofolio Program Studi oleh Kaprodi (KF-PPS-16).
  * Berkas paling besar 20 MB, format PDF, DOCX, XLSX, JPG, atau PNG yang dikenali dari isinya, bukan hanya dari
  * ekstensi. Berkas disimpan dulu ke bucket `document`, lalu dicatat; bila pencatatan gagal, objeknya dihapus.

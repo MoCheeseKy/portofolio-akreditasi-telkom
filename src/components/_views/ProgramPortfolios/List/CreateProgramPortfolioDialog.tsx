@@ -44,7 +44,7 @@ function Isian({ opsi, bantuan }: { opsi: OpsiBuat; bantuan: BantuanFormulir }) 
       <BidangPilihan
         name="kurikulumId"
         label="Kurikulum"
-        opsi={opsi.kurikulum.map((k) => ({ nilai: String(k.id), label: `${k.kode} · ${k.nama}${k.aktif ? "" : " (nonaktif)"}` }))}
+        opsi={opsi.kurikulum.map((k) => ({ nilai: String(k.id), label: `${k.kode} - ${k.nama}${k.aktif ? "" : " (nonaktif)"}` }))}
         nilaiAwal={awal}
         galat={bantuan.galat.kurikulumId}
         pesanKosong="Program studi Anda belum memiliki kurikulum."
