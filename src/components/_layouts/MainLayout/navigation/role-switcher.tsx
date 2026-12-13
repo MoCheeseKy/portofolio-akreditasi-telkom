@@ -85,7 +85,7 @@ export function PengalihPeran({ daftarPeran, kunciPeranAktif, ciut = false, onGa
     });
   };
 
-  const teksTooltip = peranAktif ? `${peranAktif.label} — ${peranAktif.keterangan}` : "Belum ada peran aktif";
+  const teksTooltip = peranAktif ? `${peranAktif.label} (${peranAktif.keterangan})` : "Belum ada peran aktif";
 
   if (ciut) {
     return (

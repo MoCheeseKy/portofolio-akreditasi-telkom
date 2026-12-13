@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
+import { KartuBagian } from "@/components/_shared/SectionCard";
+import { TabBagian } from "@/components/_shared/SectionTabs";
 import { labelPeriode } from "@/lib/format/periods";
 import { keTeksTanggal, tanggalHariIni } from "@/lib/format/date";
 import { daftarKoordinator, daftarPenugasanKaprodi } from "@/server/modules/master-data/config/assignments";
@@ -48,70 +50,79 @@ async function Isi({ fakultasId, periodeDiminta }: { fakultasId: number | null; 
   const prodiBerkaprodi = new Set(kaprodi.filter((k) => k.tanggalSelesai === null).map((k) => k.prodi.id));
   const opsiDosen = dosen
     .filter((d) => d.aktif)
-    .map((d) => ({ nilai: String(d.id), label: d.kode ? `${d.kode} · ${d.nama}` : d.nama }));
+    .map((d) => ({ nilai: String(d.id), label: d.kode ? `${d.kode} - ${d.nama}` : d.nama }));
 
   return (
-    <div className="flex flex-col gap-6">
-      <section aria-labelledby="judul-kaprodi" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div>
-          <h2 id="judul-kaprodi" className="type-subtitle-2-semibold">
-            Kaprodi
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Satu program studi hanya memiliki satu Kaprodi yang menjabat. Akhiri penugasan lama sebelum menetapkan Kaprodi baru.
-          </p>
-        </div>
-        <TabelKaprodi
-          data={kaprodi.map((k) => ({
-            id: k.id,
-            prodi: `${k.prodi.kode} · ${k.prodi.nama}`,
-            dosen: k.dosen.kode ? `${k.dosen.kode} · ${k.dosen.nama}` : k.dosen.nama,
-            dosenNonaktif: !k.dosen.aktif,
-            tanggalMulai: keTeksTanggal(k.tanggalMulai),
-            tanggalSelesai: k.tanggalSelesai ? keTeksTanggal(k.tanggalSelesai) : null,
-            status: statusKaprodi(k.tanggalMulai, k.tanggalSelesai),
-          }))}
-          prodiTanpaKaprodi={prodi.filter((p) => p.aktif && !prodiBerkaprodi.has(p.id)).map((p) => ({ nilai: String(p.id), label: `${p.kode} · ${p.nama}` }))}
-          opsiDosen={opsiDosen}
-          hariIni={keTeksTanggal(hariIni)}
-        />
-      </section>
-
-      <section aria-labelledby="judul-koordinator" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div>
-          <h2 id="judul-koordinator" className="type-subtitle-2-semibold">
-            Koordinator Mata Kuliah
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Satu Koordinator untuk setiap mata kuliah pada satu periode, mencakup seluruh kelas paralelnya. Daftar memuat mata kuliah yang
-            memiliki kelas pada periode terpilih.
-          </p>
-        </div>
-        <TabelKoordinator
-          periodeId={dipilih?.id ?? null}
-          periodeDitutup={dipilih?.ditutup ?? false}
-          labelPeriodeDipilih={dipilih ? labelPeriode(dipilih) : null}
-          opsiPeriode={periode.map((p) => ({ nilai: String(p.id), label: `${labelPeriode(p)}${p.ditutup ? " (ditutup)" : ""}` }))}
-          opsiDosen={opsiDosen}
-          data={koordinator.map((mk) => {
-            const pengampu = new Map(mk.kelas.flatMap((k) => k.kelasDosen.map((kd) => [kd.dosen.id, kd.dosen.kode ?? kd.dosen.nama] as const)));
-            // PRD 5: mata kuliah dengan satu kelas mengusulkan dosen pengampu utamanya sebagai Koordinator.
-            const utama = mk.kelas.length === 1 ? mk.kelas[0]!.kelasDosen.filter((kd) => kd.peran === "UTAMA") : [];
-            const k = mk.penugasanKoordinator[0]?.dosen ?? null;
-            return {
-              mataKuliahId: mk.id,
-              kode: mk.kode,
-              nama: mk.nama,
-              kurikulum: mk.kurikulum.kode,
-              kelas: mk.kelas.map((kl) => kl.kodeKelas),
-              pengampu: [...pengampu.values()],
-              koordinatorId: k?.id ?? null,
-              koordinator: k ? (k.kode ? `${k.kode} · ${k.nama}` : k.nama) : null,
-              usulanId: utama.length === 1 ? utama[0]!.dosen.id : null,
-            };
-          })}
-        />
-      </section>
-    </div>
+    <TabBagian
+      awal={periodeDiminta !== null ? "koordinator" : "kaprodi"}
+      tab={[
+        {
+          nilai: "kaprodi",
+          label: "Kaprodi",
+          lencana: kaprodi.length,
+          isi: (
+            <KartuBagian
+              id="judul-kaprodi"
+              judul="Kaprodi"
+              keterangan="Satu program studi hanya memiliki satu Kaprodi yang menjabat. Akhiri penugasan lama sebelum menetapkan Kaprodi baru."
+            >
+              <TabelKaprodi
+                data={kaprodi.map((k) => ({
+                  id: k.id,
+                  prodi: k.prodi.nama,
+                  dosen: k.dosen.kode ? `${k.dosen.kode} - ${k.dosen.nama}` : k.dosen.nama,
+                  dosenNonaktif: !k.dosen.aktif,
+                  tanggalMulai: keTeksTanggal(k.tanggalMulai),
+                  tanggalSelesai: k.tanggalSelesai ? keTeksTanggal(k.tanggalSelesai) : null,
+                  status: statusKaprodi(k.tanggalMulai, k.tanggalSelesai),
+                }))}
+                prodiTanpaKaprodi={prodi
+                  .filter((p) => p.aktif && !prodiBerkaprodi.has(p.id))
+                  .map((p) => ({ nilai: String(p.id), label: p.nama }))}
+                opsiDosen={opsiDosen}
+                hariIni={keTeksTanggal(hariIni)}
+              />
+            </KartuBagian>
+          ),
+        },
+        {
+          nilai: "koordinator",
+          label: "Koordinator Mata Kuliah",
+          lencana: koordinator.length,
+          isi: (
+            <KartuBagian
+              id="judul-koordinator"
+              judul="Koordinator Mata Kuliah"
+              keterangan="Satu Koordinator untuk setiap mata kuliah pada satu periode, mencakup seluruh kelas paralelnya. Daftar memuat mata kuliah yang memiliki kelas pada periode terpilih."
+            >
+              <TabelKoordinator
+                periodeId={dipilih?.id ?? null}
+                periodeDitutup={dipilih?.ditutup ?? false}
+                labelPeriodeDipilih={dipilih ? labelPeriode(dipilih) : null}
+                opsiPeriode={periode.map((p) => ({ nilai: String(p.id), label: `${labelPeriode(p)}${p.ditutup ? " (ditutup)" : ""}` }))}
+                opsiDosen={opsiDosen}
+                data={koordinator.map((mk) => {
+                  const pengampu = new Map(mk.kelas.flatMap((k) => k.kelasDosen.map((kd) => [kd.dosen.id, kd.dosen.kode ?? kd.dosen.nama] as const)));
+                  // PRD 5: mata kuliah dengan satu kelas mengusulkan dosen pengampu utamanya sebagai Koordinator.
+                  const utama = mk.kelas.length === 1 ? mk.kelas[0]!.kelasDosen.filter((kd) => kd.peran === "UTAMA") : [];
+                  const k = mk.penugasanKoordinator[0]?.dosen ?? null;
+                  return {
+                    mataKuliahId: mk.id,
+                    kode: mk.kode,
+                    nama: mk.nama,
+                    kurikulum: mk.kurikulum.kode,
+                    kelas: mk.kelas.map((kl) => kl.kodeKelas),
+                    pengampu: [...pengampu.values()],
+                    koordinatorId: k?.id ?? null,
+                    koordinator: k ? (k.kode ? `${k.kode} - ${k.nama}` : k.nama) : null,
+                    usulanId: utama.length === 1 ? utama[0]!.dosen.id : null,
+                  };
+                })}
+              />
+            </KartuBagian>
+          ),
+        },
+      ]}
+    />
   );
 }

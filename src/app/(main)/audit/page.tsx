@@ -176,7 +176,7 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
                           )}
                           {rincian.length === 0 ? (
                             <span className="text-xs text-muted-foreground">
-                              Tanpa rincian data{b.alamatIp ? ` · IP ${b.alamatIp}` : ""}
+                              Tanpa rincian data{b.alamatIp ? `, IP ${b.alamatIp}` : ""}
                             </span>
                           ) : (
                             <TombolRincianPerubahan

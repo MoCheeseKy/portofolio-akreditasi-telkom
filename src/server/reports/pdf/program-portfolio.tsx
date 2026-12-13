@@ -26,7 +26,7 @@ function Identitas({ data }: { data: DataPdfPortofolioProdi }) {
     ["Ketua Program Studi", i.kaprodi ?? "Belum ditetapkan"],
     ["Kurikulum", i.kurikulum],
     ["Tahun Penerapan Kurikulum", String(i.tahunPenerapan)],
-    ["Angkatan", `${i.angkatan} · ${i.jumlahMahasiswa} mahasiswa`],
+    ["Angkatan", `${i.angkatan} (${i.jumlahMahasiswa} mahasiswa)`],
     ["Periode Pelaporan", i.periode],
   ];
   return (
@@ -136,7 +136,7 @@ function RekapCpl({ data }: { data: DataPdfPortofolioProdi }) {
           {data.rekap.map((r) => (
             <View key={r.cpl.id} style={{ marginTop: 10 }}>
               <T style={[s.label, { color: BIRU }]} minPresenceAhead={40}>
-                {r.cpl.kode} · Capaian {persen(r)} · {statusCpl(r.tercapai)}
+                {r.cpl.kode}: Capaian {persen(r)} ({statusCpl(r.tercapai)})
               </T>
               {r.baris.length === 0 ? (
                 <T style={s.miring}>Belum ada CPMK kontributor yang disetujui.</T>
@@ -266,7 +266,7 @@ function Lampiran({ data }: { data: DataPdfPortofolioProdi }) {
         <View key={j.nama} style={[s.barisIdentitas, { flexDirection: "column" }]} wrap={false}>
           <T>
             <T style={s.tebal}>{teksAman(j.nama)}</T>
-            <T style={s.redup}> · {j.dibangkitkanSistem ? "Dibangkitkan Sistem" : j.wajib ? "Wajib" : "Opsional"}</T>
+            <T style={s.redup}> ({j.dibangkitkanSistem ? "Dibangkitkan Sistem" : j.wajib ? "Wajib" : "Opsional"})</T>
           </T>
           {j.berkas.length === 0 ? (
             <T style={[s.miring, { marginLeft: 10 }]}>
@@ -303,7 +303,7 @@ export function keteranganStatusProdi(data: Pick<DataPdfPortofolioProdi, "status
 
 export function PortofolioProdiPdf({ data, dicetakPada }: { data: DataPdfPortofolioProdi; dicetakPada: Date }) {
   const i = data.identitas;
-  const ringkas = teksAman(`${i.prodi} · Angkatan ${i.angkatan} · ${i.periode}`);
+  const ringkas = teksAman(`${i.prodi} - Angkatan ${i.angkatan} (${i.periode})`);
   return (
     <Document
       title={`Portofolio Program Studi ${i.prodi} Angkatan ${i.angkatan} ${i.periode}`}
@@ -317,7 +317,7 @@ export function PortofolioProdiPdf({ data, dicetakPada }: { data: DataPdfPortofo
           </T>
         )}
         <View style={s.kepala} fixed>
-          <T style={{ flex: 1 }}>Portofolio Program Studi · {ringkas}</T>
+          <T style={{ flex: 1 }}>Portofolio Program Studi - {ringkas}</T>
           <T style={{ flex: 1, textAlign: "right" }}>Status: {statusSingkat(data)}</T>
         </View>
         <View style={s.kaki} fixed>
@@ -325,8 +325,8 @@ export function PortofolioProdiPdf({ data, dicetakPada }: { data: DataPdfPortofo
           <Text render={({ pageNumber, totalPages }) => `Halaman ${pageNumber} dari ${totalPages}`} />
         </View>
         <T style={s.judul}>PORTOFOLIO PROGRAM STUDI</T>
-        <T style={s.subjudul}>{teksAman(`${i.prodi} · Kurikulum ${i.kurikulum}`)}</T>
-        <T style={s.subjudul}>{teksAman(`Angkatan ${i.angkatan} · Periode pelaporan ${i.periode}`)}</T>
+        <T style={s.subjudul}>{teksAman(`${i.prodi} - Kurikulum ${i.kurikulum}`)}</T>
+        <T style={s.subjudul}>{teksAman(`Angkatan ${i.angkatan}, Periode pelaporan ${i.periode}`)}</T>
         <T style={s.status}>{keteranganStatusProdi(data)}</T>
         <Identitas data={data} />
         <DaftarCpl data={data} />

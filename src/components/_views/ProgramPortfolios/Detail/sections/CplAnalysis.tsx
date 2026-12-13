@@ -15,40 +15,74 @@ import { SuntingAnalisisProdi } from "./EditProgramAnalysis";
 
 type Data = NonNullable<Awaited<ReturnType<typeof ambilPortofolioProdi>>>;
 
-function TabelKelompok({ judul, id, daftar, kosong }: { judul: string; id: string; daftar: RekapSatuCpl[]; kosong: string }) {
+function TabelKelompok({
+  judul,
+  id,
+  daftar,
+  kosong,
+  dapatDiciutkan = false,
+  bukaBawaan = true,
+}: {
+  judul: string;
+  id: string;
+  daftar: RekapSatuCpl[];
+  kosong: string;
+  dapatDiciutkan?: boolean;
+  bukaBawaan?: boolean;
+}) {
+  const tabel =
+    daftar.length === 0 ? (
+      <p className="text-sm text-muted-foreground">{kosong}</p>
+    ) : (
+      <div className="overflow-x-auto rounded-lg border border-border">
+        <Table aria-labelledby={id}>
+          <TableHeader className="bg-muted/50">
+            <TableRow>
+              <TableHead className="px-4 py-3">CPL</TableHead>
+              <TableHead className="px-4 py-3">Rumusan</TableHead>
+              <TableHead className="px-4 py-3 text-right">Capaian</TableHead>
+              <TableHead className="px-4 py-3">Status</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {daftar.map((r) => (
+              <TableRow key={r.cpl.id}>
+                <TableCell className="px-4 py-3.5 align-top font-mono text-xs">{r.cpl.kode}</TableCell>
+                <TableCell className="min-w-72 px-4 py-3.5 align-top whitespace-normal leading-relaxed">{r.cpl.rumusan}</TableCell>
+                <TableCell className="px-4 py-3.5 text-right align-top tabular-nums">{r.persen ? `${tampil(r.persen)}%` : "–"}</TableCell>
+                <TableCell className="px-4 py-3.5 align-top">
+                  <StatusCpl tercapai={r.tercapai} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
+
+  if (dapatDiciutkan && daftar.length > 0) {
+    return (
+      <details className="group flex flex-col gap-3 rounded-xl border border-border/80 bg-muted/20 p-4" open={bukaBawaan}>
+        <summary id={id} className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold">
+          <span>
+            {judul} ({daftar.length})
+          </span>
+          <span className="text-xs font-medium text-primary">
+            <span className="group-open:hidden">Tampilkan daftar</span>
+            <span className="hidden group-open:inline">Sembunyikan</span>
+          </span>
+        </summary>
+        <div className="pt-3">{tabel}</div>
+      </details>
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       <h3 id={id} className="text-sm font-semibold">
         {judul} ({daftar.length})
       </h3>
-      {daftar.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{kosong}</p>
-      ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
-          <Table aria-labelledby={id}>
-            <TableHeader className="bg-muted/50">
-              <TableRow>
-                <TableHead>CPL</TableHead>
-                <TableHead>Rumusan</TableHead>
-                <TableHead className="text-right">Capaian</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {daftar.map((r) => (
-                <TableRow key={r.cpl.id}>
-                  <TableCell className="align-top font-mono text-xs">{r.cpl.kode}</TableCell>
-                  <TableCell className="min-w-72 align-top whitespace-normal">{r.cpl.rumusan}</TableCell>
-                  <TableCell className="text-right align-top tabular-nums">{r.persen ? `${tampil(r.persen)}%` : "–"}</TableCell>
-                  <TableCell className="align-top">
-                    <StatusCpl tercapai={r.tercapai} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      {tabel}
     </div>
   );
 }
@@ -57,7 +91,7 @@ function TeksTersimpan({ label, teks }: { label: string; teks: string | null }) 
   return (
     <div className="flex flex-col gap-1">
       <p className="text-sm font-medium">{label}</p>
-      {teks ? <p className="text-sm whitespace-pre-line">{teks}</p> : <p className="text-sm text-muted-foreground">Belum diisi.</p>}
+      {teks ? <p className="max-w-prose text-sm leading-relaxed whitespace-pre-line">{teks}</p> : <p className="text-sm text-muted-foreground">Belum diisi.</p>}
     </div>
   );
 }
@@ -87,7 +121,14 @@ export async function AnalisisCpl({ data, bolehUbah }: { data: Data; bolehUbah: 
         }
       >
         <TabelKelompok judul="CPL belum tercapai" id="judul-cpl-belum" daftar={belum} kosong="Tidak ada CPL yang belum tercapai." />
-        <TabelKelompok judul="CPL tercapai" id="judul-cpl-tercapai" daftar={tercapai} kosong="Belum ada CPL yang tercapai." />
+        <TabelKelompok
+          judul="CPL tercapai"
+          id="judul-cpl-tercapai"
+          daftar={tercapai}
+          kosong="Belum ada CPL yang tercapai."
+          dapatDiciutkan
+          bukaBawaan={belum.length === 0 || tercapai.length <= 4}
+        />
         {belumDiukur.length > 0 && <TabelKelompok judul="CPL belum diukur" id="judul-cpl-belum-diukur" daftar={belumDiukur} kosong="" />}
       </Kartu>
 

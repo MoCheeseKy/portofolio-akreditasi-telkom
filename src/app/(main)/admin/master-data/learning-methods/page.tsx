@@ -7,7 +7,7 @@ import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDat
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelReferensi } from "@/components/_views/Admin/MasterData/ReferenceTable";
 
-export const metadata: Metadata = { title: "Metode Pembelajaran · Data Induk" };
+export const metadata: Metadata = { title: "Metode Pembelajaran - Data Induk" };
 
 export default async function HalamanMetodePembelajaran() {
   const akses = await cekPeran(["ADMIN"]);

@@ -65,7 +65,7 @@ export function DialogKeterkaitan({ mataKuliahId, cpmk, opsiCpl }: DialogKeterka
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="type-subtitle-2-semibold">Keterkaitan CPL · {cpmk.kode}</DialogTitle>
+          <DialogTitle className="type-subtitle-2-semibold">Keterkaitan CPL - {cpmk.kode}</DialogTitle>
           <DialogDescription>
             Pilih CPL yang didukung CPMK ini beserta porsinya (1–100%, bawaan 100%). Usulan baru dan porsi yang diubah perlu divalidasi
             Kaprodi; hanya keterkaitan yang disetujui yang dihitung ke capaian CPL.

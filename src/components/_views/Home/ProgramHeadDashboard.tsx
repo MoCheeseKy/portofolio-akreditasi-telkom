@@ -128,7 +128,7 @@ export function DasborKaprodi({ periode, capaian, kelengkapan, tertahan, cqi }: 
                               <TableRow key={p.id} className="transition-colors hover:bg-muted/35">
                                 <TableCell className="px-4 py-3.5">
                                   <Link href={`/course-portfolios/${p.id}`} className={kelasTautan}>
-                                    {p.mataKuliah.kode} · {p.mataKuliah.nama}
+                                    {p.mataKuliah.kode} - {p.mataKuliah.nama}
                                   </Link>
                                 </TableCell>
                                 <TableCell className="px-4 py-3.5">
@@ -187,7 +187,7 @@ export function DasborKaprodi({ periode, capaian, kelengkapan, tertahan, cqi }: 
                                   {c.pemilik}
                                 </Link>
                                 <span className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-                                  {c.sumber === "MK" ? "CQI mata kuliah" : "Rencana perbaikan"} ·{" "}
+                                  <span>{c.sumber === "MK" ? "CQI mata kuliah" : "Rencana perbaikan"}</span>
                                   <Badge variant={lencana.varian}>{lencana.label}</Badge>
                                 </span>
                               </TableCell>
@@ -231,7 +231,7 @@ function TabelCapaian({ data }: { data: CapaianKurikulum }) {
   return (
     <div className="flex flex-col gap-2.5">
       <h3 className="font-heading text-sm font-semibold text-foreground">
-        Kurikulum {data.kurikulum.kode} · {data.kurikulum.nama}
+        Kurikulum {data.kurikulum.kode} - {data.kurikulum.nama}
       </h3>
       {data.baris.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-5 py-6 text-center text-sm text-muted-foreground">

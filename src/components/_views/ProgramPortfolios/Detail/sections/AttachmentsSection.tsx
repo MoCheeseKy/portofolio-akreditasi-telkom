@@ -76,18 +76,18 @@ export async function Lampiran({ data, bolehUbah }: { data: Data; bolehUbah: boo
             <Table aria-labelledby="judul-rps">
               <TableHeader className="bg-muted/50">
                 <TableRow>
-                  <TableHead>Mata kuliah</TableHead>
-                  <TableHead>Portofolio</TableHead>
-                  <TableHead>Berkas RPS</TableHead>
+                  <TableHead className="px-4 py-3">Mata kuliah</TableHead>
+                  <TableHead className="px-4 py-3">Portofolio</TableHead>
+                  <TableHead className="px-4 py-3">Berkas RPS</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rps.map((mk) => (
                   <TableRow key={mk.id}>
-                    <TableCell className="align-top whitespace-normal">
+                    <TableCell className="px-4 py-3.5 align-top whitespace-normal">
                       <span className="font-mono text-xs">{mk.kode}</span> {mk.nama}
                     </TableCell>
-                    <TableCell className="align-top">
+                    <TableCell className="px-4 py-3.5 align-top">
                       {mk.portofolio ? (
                         <Link href={`/course-portfolios/${mk.portofolio.id}`} className="text-primary underline-offset-4 hover:underline">
                           {labelPeriode(mk.portofolio.periodeAkademik)}
@@ -96,7 +96,7 @@ export async function Lampiran({ data, bolehUbah }: { data: Data; bolehUbah: boo
                         <span className="text-muted-foreground">Belum ada yang dikunci</span>
                       )}
                     </TableCell>
-                    <TableCell className="align-top whitespace-normal">
+                    <TableCell className="px-4 py-3.5 align-top whitespace-normal">
                       {!mk.portofolio ? (
                         <span className="text-muted-foreground">Tidak tersedia</span>
                       ) : mk.portofolio.dokumen.length === 0 ? (

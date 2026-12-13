@@ -5,7 +5,7 @@ import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
 import { eksporXlsxProdi, MIME_XLSX } from "@/server/reports/xlsx/export";
 
 /*
- * GET /api/reports/program-portfolios/[id]/xlsx — ekspor XLSX Portofolio Program Studi (KF-LAP-04; SDD 10.3) untuk
+ * GET /api/reports/program-portfolios/[id]/xlsx: ekspor XLSX Portofolio Program Studi (KF-LAP-04; SDD 10.3) untuk
  * Admin, Penjamin Mutu, dan Kaprodi dalam lingkup portofolio (SDD 9.3).
  */
 

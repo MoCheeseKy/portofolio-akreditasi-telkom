@@ -214,7 +214,7 @@ export async function wajibLingkup(objek: ObjekLingkup): Promise<void> {
   const jejak = await jejakObjek(objek);
   if (!jejak || !dalamLingkup(aktif.lingkup, dosenId, jejak)) {
     throw new AksesDitolak(
-      `Data ini berada di luar lingkup peran aktif Anda (${aktif.label} — ${aktif.keterangan}). ` +
+      `Data ini berada di luar lingkup peran aktif Anda (${aktif.label}: ${aktif.keterangan}). ` +
         "Bila Anda memegang peran lain yang sesuai, pilih peran itu melalui pengalih peran.",
     );
   }

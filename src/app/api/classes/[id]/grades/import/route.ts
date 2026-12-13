@@ -11,7 +11,7 @@ import { bacaBerkas } from "@/server/modules/imports/files";
 import { alasanNilaiTerkunci, ambilTabelNilai } from "@/server/modules/portfolios/grades/class-grades";
 
 /*
- * POST /api/classes/[id]/grades/import — membaca berkas nilai kelas (SDD 10.3, KF-PMK-08). Berkas asli disimpan
+ * POST /api/classes/[id]/grades/import: membaca berkas nilai kelas (SDD 10.3, KF-PMK-08). Berkas asli disimpan
  * di bucket `temporary` (SDD 11.2), lalu isinya divalidasi dan dikembalikan sebagai sel nilai untuk tabel
  * UI-10. Tidak ada nilai yang disimpan di sini: dosen memeriksa perubahan di tabel lalu menyimpannya lewat
  * `simpanNilaiKelas` (keputusan pemilik produk, 6 Desember 2026), sehingga pemeriksaan konflik, log audit,

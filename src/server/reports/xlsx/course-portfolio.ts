@@ -60,7 +60,7 @@ export function keteranganKeadaan(data: Pick<DataDokumenMk, "dikunciPada" | "dic
 /** Kepala lembar: judul dan identitas; mengembalikan nomor baris judul tabel. */
 function tulisKepala(lembar: ExcelJS.Worksheet, judul: string, data: DataDokumenMk, tambahan: string[]): number {
   lembar.addRow([judul]).font = { bold: true, size: 14 };
-  lembar.addRow([`${data.mataKuliah.kode} ${data.mataKuliah.nama} · ${labelPeriode(data.periode)}`]);
+  lembar.addRow([`${data.mataKuliah.kode} ${data.mataKuliah.nama} (${labelPeriode(data.periode)})`]);
   for (const t of tambahan) lembar.addRow([t]);
   lembar.addRow([keteranganKeadaan(data)]).font = { italic: true };
   lembar.addRow([]);

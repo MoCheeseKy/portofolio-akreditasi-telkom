@@ -24,24 +24,22 @@ export function TabDasbor({ tab, awal }: { tab: readonly ItemTabDasbor[]; awal?:
   const nilaiAwal = awal ?? tab[0]?.nilai ?? "";
   return (
     <Tabs defaultValue={nilaiAwal} className="gap-4">
-      <div className="overflow-x-auto pb-0.5">
-        <TabsList className="h-10 gap-1 rounded-xl bg-muted/80 p-1">
-          {tab.map((t) => (
-            <TabsTrigger
-              key={t.nilai}
-              value={t.nilai}
-              className="h-8 gap-2 rounded-lg px-3.5 text-sm font-medium data-active:bg-card data-active:text-foreground data-active:shadow-xs"
-            >
-              <span>{t.label}</span>
-              {t.lencana !== undefined && t.lencana > 0 && (
-                <Badge variant="secondary" className="h-5 min-w-5 rounded-full px-1.5 text-[11px] font-semibold tabular-nums">
-                  {t.lencana}
-                </Badge>
-              )}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
+      <TabsList className="w-fit max-w-full flex-wrap gap-1 rounded-xl bg-muted/80 p-1 group-data-horizontal/tabs:h-auto">
+        {tab.map((t) => (
+          <TabsTrigger
+            key={t.nilai}
+            value={t.nilai}
+            className="h-8 flex-none gap-2 rounded-lg px-3.5 text-sm font-medium after:hidden data-active:bg-card data-active:text-foreground data-active:shadow-xs"
+          >
+            <span>{t.label}</span>
+            {t.lencana !== undefined && t.lencana > 0 && (
+              <Badge variant="secondary" className="h-5 min-w-5 rounded-full px-1.5 text-[11px] font-semibold tabular-nums">
+                {t.lencana}
+              </Badge>
+            )}
+          </TabsTrigger>
+        ))}
+      </TabsList>
       {tab.map((t) => (
         <TabsContent key={t.nilai} value={t.nilai} className="mt-0 flex flex-col gap-5">
           {t.isi}

@@ -41,7 +41,7 @@ async function Isi({ penyaring }: { penyaring: PenyaringKurikulum }) {
           kurikulumId: k.id,
           kode: k.kode,
           kurikulum: k.nama,
-          prodi: `${k.prodi.kode} · ${k.prodi.nama}`,
+          prodi: k.prodi.nama,
           aktif: k.aktif,
           parameter: k.parameterPenilaian && {
             standarCapaian: k.parameterPenilaian.standarCapaian.toString(),

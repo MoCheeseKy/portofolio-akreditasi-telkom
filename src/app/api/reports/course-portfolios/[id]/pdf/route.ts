@@ -9,7 +9,7 @@ import { JENIS_PDF_PORTOFOLIO_MK, muatDataPdfPortofolioMk } from "@/server/repor
 import { buatPdfPortofolioMk, JUDUL_PDF_PORTOFOLIO_MK } from "@/server/reports/pdf/course-portfolio";
 
 /*
- * GET /api/reports/course-portfolios/[id]/pdf — PDF Portofolio Mata Kuliah (KF-LAP-01, 03; SDD 10.3) untuk semua
+ * GET /api/reports/course-portfolios/[id]/pdf: PDF Portofolio Mata Kuliah (KF-LAP-01, 03; SDD 10.3) untuk semua
  * peran dalam lingkup portofolio (SDD 9.3). Portofolio Dikunci dilayani dari berkas yang disimpan saat
  * penguncian (KNF-10); portofolio Draf, atau Dikunci sebelum fitur ini ada, dibangkitkan saat diminta.
  */

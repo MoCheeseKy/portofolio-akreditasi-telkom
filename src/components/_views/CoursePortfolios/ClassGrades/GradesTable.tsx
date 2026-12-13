@@ -232,12 +232,12 @@ function IsiTabel({ kelasId, bolehUbah, komponen, peserta, tersimpan, onPesan }:
         const [pesertaId, komponenId] = k.split(":").map(Number);
         const p = peserta.find((x) => x.id === pesertaId);
         const c = komponen.find((x) => x.id === komponenId);
-        return `${p?.nim ?? "?"} · ${c?.nama ?? "?"}: ${pesan.join(" ")}`;
+        return `${p?.nim ?? "?"} (${c?.nama ?? "?"}): ${pesan.join(" ")}`;
       })
     : [];
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {galat && (
         <Alert variant="destructive">
           <AlertDescription>
@@ -274,8 +274,8 @@ function IsiTabel({ kelasId, bolehUbah, komponen, peserta, tersimpan, onPesan }:
       )}
 
       {bolehUbah && (
-        <div className="flex flex-col gap-3">
-          <p className="text-xs text-muted-foreground">
+        <div className="flex flex-col gap-4">
+          <p className="max-w-prose text-xs leading-relaxed text-muted-foreground">
             Nilai 0–100, paling banyak dua angka di belakang koma; kosongkan sel untuk menghapus nilai. Blok nilai dari lembar kerja dapat ditempel
             mulai dari sel yang dipilih. Enter berpindah ke baris berikutnya. Nilai juga dapat diisi dari templat XLSX kelas ini; sel kosong pada
             berkas tidak mengubah nilai tersimpan.
@@ -341,14 +341,14 @@ function IsiTabel({ kelasId, bolehUbah, komponen, peserta, tersimpan, onPesan }:
         <table className="w-full border-collapse text-sm" aria-label="Nilai mahasiswa per komponen">
           <thead className="sticky top-0 z-10 bg-muted">
             <tr>
-              <th scope="col" className="sticky left-0 z-20 min-w-56 bg-muted px-3 py-2 text-left font-medium">
+              <th scope="col" className="sticky left-0 z-20 min-w-56 bg-muted px-3.5 py-2.5 text-left font-medium">
                 Mahasiswa
               </th>
               {komponen.map((k) => (
-                <th key={k.id} scope="col" className="min-w-28 px-2 py-2 text-right align-bottom font-medium">
+                <th key={k.id} scope="col" className="min-w-28 px-3 py-2.5 text-right align-bottom font-medium">
                   <span className="block whitespace-normal">{k.nama}</span>
                   <span className="block text-xs font-normal text-muted-foreground">
-                    {k.cpmk} · {angka(k.bobot)}%
+                    {k.cpmk} ({angka(k.bobot)}%)
                   </span>
                 </th>
               ))}
@@ -357,7 +357,7 @@ function IsiTabel({ kelasId, bolehUbah, komponen, peserta, tersimpan, onPesan }:
           <tbody>
             {peserta.map((p, baris) => (
               <tr key={p.id} className={cn("border-t border-border", p.mundur && "text-muted-foreground")}>
-                <th scope="row" className="sticky left-0 z-[1] bg-card px-3 py-1.5 text-left font-normal">
+                <th scope="row" className="sticky left-0 z-[1] bg-card px-3.5 py-2 text-left font-normal">
                   <span className="font-mono text-xs">{p.nim}</span>
                   <span className="block">{p.nama}</span>
                   {p.mundur && (

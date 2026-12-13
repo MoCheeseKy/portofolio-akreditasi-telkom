@@ -68,7 +68,7 @@ export async function buatTemplatNilai(data: TabelNilai): Promise<Uint8Array<Arr
   }
   petunjuk.addRow({});
   const keterangan = [
-    `${data.mataKuliah.kode} ${data.mataKuliah.nama} · Kelas ${data.kelas.kodeKelas} · ${labelPeriode(data.keadaan.periode)}.`,
+    `${data.mataKuliah.kode} ${data.mataKuliah.nama} - Kelas ${data.kelas.kodeKelas} (${labelPeriode(data.keadaan.periode)}).`,
     "Isi nilai 0–100 dengan paling banyak dua angka di belakang koma pada lembar Nilai, tanpa mengubah judul kolom dan NIM.",
     "Sel kosong tidak mengubah nilai yang sudah tersimpan. Untuk menghapus nilai, kosongkan selnya pada tabel nilai di Sistem.",
     "Kolom komponen yang tidak diperlukan boleh dihapus; komponen itu tidak berubah.",

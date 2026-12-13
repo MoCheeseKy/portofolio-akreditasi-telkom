@@ -40,7 +40,7 @@ export default async function HalamanDaftarPortofolioProdi() {
   return (
     <Halaman
       judul="Portofolio Program Studi"
-      subjudul={`Capaian CPL satu angkatan pada satu kurikulum dan satu periode pelaporan · ${akses.data.keterangan}`}
+      subjudul={`Capaian CPL satu angkatan pada satu kurikulum dan satu periode pelaporan (${akses.data.keterangan})`}
       aksi={opsi && <BuatPortofolioProdi opsi={opsi} />}
       varian="polos"
     >

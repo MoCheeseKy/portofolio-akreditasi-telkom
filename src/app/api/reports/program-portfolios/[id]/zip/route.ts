@@ -5,7 +5,7 @@ import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
 import { alirkanPaket, isiPaketProdi, MIME_ZIP } from "@/server/reports/zip/zip-package";
 
 /*
- * GET /api/reports/program-portfolios/[id]/zip — paket bukti ZIP Portofolio Program Studi (KF-LAP-05; SDD 10.3) untuk
+ * GET /api/reports/program-portfolios/[id]/zip: paket bukti ZIP Portofolio Program Studi (KF-LAP-05; SDD 10.3) untuk
  * Admin, Penjamin Mutu, dan Kaprodi dalam lingkup portofolio (SDD 9.3). Berkas milik Portofolio Mata Kuliah tidak
  * dimuat.
  */

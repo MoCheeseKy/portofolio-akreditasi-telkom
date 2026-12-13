@@ -6,7 +6,7 @@ import { HalamanDataInduk } from "@/components/_views/Admin/MasterData/MasterDat
 import { fakultasLingkup } from "@/components/_views/Admin/admin-scope";
 import { TabelMataKuliah } from "@/components/_views/Admin/MasterData/Courses/CoursesTable";
 
-export const metadata: Metadata = { title: "Mata Kuliah · Data Induk" };
+export const metadata: Metadata = { title: "Mata Kuliah - Data Induk" };
 
 export default async function HalamanMataKuliah() {
   const akses = await cekPeran(["ADMIN"]);
@@ -21,7 +21,7 @@ async function Isi({ fakultasId }: { fakultasId: number | null }) {
     <TabelMataKuliah
       opsiKurikulum={kurikulum
         .filter((k) => k.aktif)
-        .map((k) => ({ nilai: String(k.id), label: `${k.prodi.nama} — ${k.nama}` }))}
+        .map((k) => ({ nilai: String(k.id), label: `${k.prodi.nama} - ${k.nama}` }))}
       data={daftar.map((mk) => ({
         id: mk.id,
         kode: mk.kode,
@@ -31,7 +31,7 @@ async function Isi({ fakultasId }: { fakultasId: number | null }) {
         sifat: mk.sifat,
         aktif: mk.aktif,
         kurikulumId: mk.kurikulum.id,
-        kurikulum: `${mk.kurikulum.prodi.nama} — ${mk.kurikulum.nama}`,
+        kurikulum: `${mk.kurikulum.prodi.nama} - ${mk.kurikulum.nama}`,
       }))}
     />
   );

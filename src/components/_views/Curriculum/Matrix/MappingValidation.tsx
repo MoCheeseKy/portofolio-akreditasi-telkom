@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, TriangleAlert, X } from "lucide-react";
 
 import { PesanGalatBidang } from "@/components/_shared/FormError";
+import { KartuBagian, KELAS_KARTU_BAGIAN } from "@/components/_shared/SectionCard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -58,28 +59,23 @@ export function ValidasiKeterkaitan({ usulan, kolom, baris }: { usulan: Usulan[]
 
   return (
     <>
-      <section className="grid gap-4 rounded-xl bg-card p-5 shadow-sm sm:grid-cols-3" aria-label="Ringkasan keterkaitan">
+      <section className={`grid gap-5 sm:grid-cols-3 ${KELAS_KARTU_BAGIAN}`} aria-label="Ringkasan keterkaitan">
         <Ringkasan label="Usulan menunggu validasi" nilai={usulan.length} />
         <Ringkasan label="CPL tanpa CPMK kontributor" nilai={cplTanpaKontributor.length} penanda />
         <Ringkasan label="CPMK tanpa keterkaitan disetujui" nilai={cpmkTanpaKeterkaitan.length} penanda />
       </section>
       <DaftarUsulan usulan={usulan} onTolak={bukaTolak} />
-      <section aria-labelledby="judul-matriks" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-        <div>
-          <h2 id="judul-matriks" className="type-subtitle-2-semibold">
-            Matriks CPMK terhadap CPL
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Hanya keterkaitan yang disetujui. Angka pada sel adalah porsi bobot CPMK yang dihitung ke CPL. Pilih angka itu untuk mencabut
-            keterkaitan beserta catatannya.
-          </p>
-        </div>
+      <KartuBagian
+        id="judul-matriks"
+        judul="Matriks CPMK terhadap CPL"
+        keterangan="Hanya keterkaitan yang disetujui. Angka pada sel adalah porsi bobot CPMK yang dihitung ke CPL. Pilih angka itu untuk mencabut keterkaitan beserta catatannya."
+      >
         <TabelMatriks
           kolom={kolom}
           baris={baris}
           onCabut={(c) => bukaTolak({ ...c, status: "DISETUJUI" })}
         />
-      </section>
+      </KartuBagian>
       <DialogTolak key={putaran} sasaran={sasaran} onTutup={() => setSasaran(null)} />
     </>
   );
@@ -123,16 +119,11 @@ function DaftarUsulan({ usulan, onTolak }: { usulan: Usulan[]; onTolak: (s: Sasa
   }
 
   return (
-    <section aria-labelledby="judul-usulan" className="flex flex-col gap-4 rounded-xl bg-card p-5 shadow-sm">
-      <div>
-        <h2 id="judul-usulan" className="type-subtitle-2-semibold">
-          Usulan menunggu validasi
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Usulan dari Koordinator Mata Kuliah. Hanya keterkaitan yang disetujui yang tampil di matriks dan dihitung ke capaian CPL; penolakan
-          wajib disertai catatan.
-        </p>
-      </div>
+    <KartuBagian
+      id="judul-usulan"
+      judul="Usulan menunggu validasi"
+      keterangan="Usulan dari Koordinator Mata Kuliah. Hanya keterkaitan yang disetujui yang tampil di matriks dan dihitung ke capaian CPL; penolakan wajib disertai catatan."
+    >
       {galat && (
         <Alert variant="destructive">
           <AlertDescription>{galat}</AlertDescription>
@@ -147,12 +138,12 @@ function DaftarUsulan({ usulan, onTolak }: { usulan: Usulan[]; onTolak: (s: Sasa
           <Table aria-label="Usulan keterkaitan menunggu validasi">
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead>Mata Kuliah</TableHead>
-                <TableHead>CPMK (bobot)</TableHead>
-                <TableHead>CPL</TableHead>
-                <TableHead className="text-right">Porsi</TableHead>
-                <TableHead>Diusulkan oleh</TableHead>
-                <TableHead className="text-right">Aksi</TableHead>
+                <TableHead className="px-4 py-3">Mata Kuliah</TableHead>
+                <TableHead className="px-4 py-3">CPMK (bobot)</TableHead>
+                <TableHead className="px-4 py-3">CPL</TableHead>
+                <TableHead className="px-4 py-3 text-right">Porsi</TableHead>
+                <TableHead className="px-4 py-3">Diusulkan oleh</TableHead>
+                <TableHead className="px-4 py-3 text-right">Aksi</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -161,22 +152,22 @@ function DaftarUsulan({ usulan, onTolak }: { usulan: Usulan[]; onTolak: (s: Sasa
                 const bolehSetuju = u.cpmkAktif && u.cplAktif;
                 return (
                   <TableRow key={kunci}>
-                    <TableCell className="min-w-36 align-top whitespace-normal">{u.mataKuliah}</TableCell>
-                    <TableCell className="max-w-sm min-w-48 align-top whitespace-normal">
+                    <TableCell className="min-w-36 px-4 py-3.5 align-top whitespace-normal">{u.mataKuliah}</TableCell>
+                    <TableCell className="max-w-sm min-w-48 px-4 py-3.5 align-top whitespace-normal">
                       <span className="font-mono text-xs">{u.kodeCpmk}</span>
                       <span className="ml-1 text-xs">({angka(u.bobot)}%)</span>
                       {!u.cpmkAktif && <span className="ml-1 text-xs text-muted-foreground">nonaktif</span>}
-                      <p className="text-xs text-muted-foreground">{u.rumusanCpmk}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{u.rumusanCpmk}</p>
                     </TableCell>
-                    <TableCell className="max-w-sm min-w-48 align-top whitespace-normal">
+                    <TableCell className="max-w-sm min-w-48 px-4 py-3.5 align-top whitespace-normal">
                       <span className="font-mono text-xs">{u.kodeCpl}</span>
                       {!u.cplAktif && <span className="ml-1 text-xs text-muted-foreground">(nonaktif)</span>}
-                      <p className="text-xs text-muted-foreground">{u.rumusanCpl}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{u.rumusanCpl}</p>
                     </TableCell>
-                    <TableCell className="text-right align-top">{angka(u.porsi)}%</TableCell>
-                    <TableCell className="align-top whitespace-normal">{u.pengusul ?? "–"}</TableCell>
-                    <TableCell className="align-top">
-                      <div className="flex flex-col items-stretch gap-2">
+                    <TableCell className="px-4 py-3.5 text-right align-top tabular-nums">{angka(u.porsi)}%</TableCell>
+                    <TableCell className="px-4 py-3.5 align-top whitespace-normal">{u.pengusul ?? "–"}</TableCell>
+                    <TableCell className="px-4 py-3.5 align-top">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5">
                         <Button
                           size="sm"
                           iconStart={<Check aria-hidden="true" />}
@@ -209,7 +200,7 @@ function DaftarUsulan({ usulan, onTolak }: { usulan: Usulan[]; onTolak: (s: Sasa
           </Table>
         </div>
       )}
-    </section>
+    </KartuBagian>
   );
 }
 

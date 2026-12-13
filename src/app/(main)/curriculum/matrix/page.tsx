@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { PilihParameterUrl } from "@/components/_shared/UrlParamSelector";
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
+import { KELAS_KARTU_BAGIAN } from "@/components/_shared/SectionCard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cekPeran } from "@/server/security/access/roles";
 import { ambilMatriks, susunMatriks } from "@/server/modules/curriculum/mapping";
@@ -31,7 +32,7 @@ async function Isi({ prodiId, kurikulumDiminta }: { prodiId: number; kurikulumDi
   const dipilih = daftarKurikulum.find((k) => String(k.id) === kurikulumDiminta) ?? daftarKurikulum[0] ?? null;
   if (!dipilih) {
     return (
-      <div className="rounded-xl bg-card p-5 shadow-sm">
+      <div className={KELAS_KARTU_BAGIAN}>
         <Alert>
           <AlertDescription>Program studi Anda belum memiliki kurikulum. Minta Admin menambahkan kurikulum pada Data Induk.</AlertDescription>
         </Alert>
@@ -71,15 +72,15 @@ async function Isi({ prodiId, kurikulumDiminta }: { prodiId: number; kurikulumDi
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 rounded-xl bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className={`flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${KELAS_KARTU_BAGIAN}`}>
+        <div className="space-y-0.5">
           <p className="text-sm font-medium">Kurikulum</p>
           <p className="text-xs text-muted-foreground">CPMK hanya dapat dikaitkan dengan CPL pada kurikulum yang sama.</p>
         </div>
         <PilihParameterUrl
           parameter="kurikulum"
           nilai={dipilih.id}
-          opsi={daftarKurikulum.map((k) => ({ nilai: String(k.id), label: `${k.kode} · ${k.nama}${k.aktif ? "" : " (nonaktif)"}` }))}
+          opsi={daftarKurikulum.map((k) => ({ nilai: String(k.id), label: `${k.kode} - ${k.nama}${k.aktif ? "" : " (nonaktif)"}` }))}
           label="Kurikulum"
           placeholder="Pilih kurikulum"
           className="w-72"

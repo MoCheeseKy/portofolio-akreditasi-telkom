@@ -239,7 +239,7 @@ export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, 
               </p>
             )}
 
-            <DialogFooter className="flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <DialogFooter className="-mx-6 -mb-6 flex-col-reverse gap-2 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
               <Button
                 type="button"
                 variant="ghost"

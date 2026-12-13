@@ -62,8 +62,10 @@ export default async function Beranda({ searchParams }: PageProps<"/home">) {
         judul="Beranda"
         subjudul={
           kaprodi
-            ? `Capaian CPL, Portofolio Mata Kuliah, dan rencana CQI · ${akses.data.keterangan}`
-            : `Kelengkapan portofolio per program studi · ${akses.data.keterangan}`
+            ? `Capaian CPL, Portofolio Mata Kuliah, dan rencana CQI (${akses.data.keterangan})`
+            : lingkup.fakultasId === null
+              ? "Kelengkapan portofolio per program studi"
+              : `Kelengkapan portofolio per program studi (${akses.data.keterangan})`
         }
         aksi={
           periode.length > 0 ? (

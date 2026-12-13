@@ -13,7 +13,7 @@ import { imporMahasiswa, imporMataKuliah } from "@/server/modules/imports/master
 import { imporDosenPengampu, imporKelas, imporPesertaKelas } from "@/server/modules/imports/classes";
 
 /*
- * POST /api/imports/[type] — unggah dan proses berkas impor data induk (SDD 10.3, KF-DI-03 s.d. 05).
+ * POST /api/imports/[type]: unggah dan proses berkas impor data induk (SDD 10.3, KF-DI-03 s.d. 05).
  * Berkas asli disimpan di bucket `temporary` (SDD 11.2), lalu setiap baris diproses dan laporan per
  * baris dikembalikan. Lingkup diperiksa per baris oleh modul impor karena satu berkas dapat memuat
  * data beberapa program studi.

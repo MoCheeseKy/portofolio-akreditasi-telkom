@@ -6,7 +6,7 @@ import { wajibLingkup, wajibPeran } from "@/server/security/access/roles";
 import { alirkanPaket, isiPaketMk, MIME_ZIP } from "@/server/reports/zip/zip-package";
 
 /*
- * GET /api/reports/course-portfolios/[id]/zip — paket bukti ZIP Portofolio Mata Kuliah (KF-LAP-05; SDD 10.3) untuk
+ * GET /api/reports/course-portfolios/[id]/zip: paket bukti ZIP Portofolio Mata Kuliah (KF-LAP-05; SDD 10.3) untuk
  * semua peran dalam lingkup portofolio (SDD 9.3): PDF portofolio dan seluruh dokumennya per jenis.
  */
 
