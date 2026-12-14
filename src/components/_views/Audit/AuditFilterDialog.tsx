@@ -1,5 +1,7 @@
 "use client";
 
+import { PilihanCari } from "@/components/_shared/FormFields/ComboboxField";
+
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
@@ -15,7 +17,6 @@ import type { ChipPenyaringAktif, KunciPenyaringAudit, NilaiPenyaringAudit, Opsi
 
 interface BilahPenyaringAuditProps {
   judulId: string;
-  ringkasanEntri: string;
   nilaiAwal: NilaiPenyaringAudit;
   opsi: OpsiPenyaringAudit;
   chipAktif: readonly ChipPenyaringAktif[];
@@ -43,10 +44,10 @@ function buatUrlAudit(nilai: NilaiPenyaringAudit): string {
 }
 
 /**
- * Bilah atas kartu Aktivitas pada Log Audit: ringkasan jumlah entri, tombol pemicu modal penyaring
- * dengan lencana jumlah aktif, serta deretan chip penyaring yang dapat dilepas satu per satu.
+ * Bilah atas kartu Aktivitas pada Log Audit: tombol pemicu modal filter
+ * dengan lencana jumlah aktif, serta deretan chip filter yang dapat dilepas satu per satu.
  */
-export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, chipAktif }: BilahPenyaringAuditProps) {
+export function BilahPenyaringAudit({ judulId, nilaiAwal, opsi, chipAktif }: BilahPenyaringAuditProps) {
   const router = useRouter();
   const [terbuka, setTerbuka] = useState(false);
   const [draf, setDraf] = useState<NilaiPenyaringAudit>(nilaiAwal);
@@ -93,9 +94,6 @@ export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, 
           <h2 id={judulId} className="type-subtitle-2-semibold">
             Aktivitas
           </h2>
-          <span className="text-xs text-muted-foreground" aria-live="polite">
-            {ringkasanEntri}
-          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -125,7 +123,7 @@ export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, 
             ) : (
               <SlidersHorizontal aria-hidden="true" className="size-4" />
             )}
-            <span>Penyaring</span>
+            <span>Filter</span>
             {jumlahAktif > 0 && (
               <Badge
                 variant="secondary"
@@ -140,10 +138,10 @@ export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, 
 
       {chipAktif.length > 0 && (
         <div
-          aria-label="Penyaring aktif"
+          aria-label="Filter aktif"
           className="flex flex-wrap items-center gap-2 border-t border-border/70 pt-3"
         >
-          <span className="text-xs font-medium text-muted-foreground">Disaring:</span>
+          <span className="text-xs font-medium text-muted-foreground">Filter:</span>
           {chipAktif.map((chip) => (
             <span
               key={chip.kunci}
@@ -155,7 +153,7 @@ export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, 
                 type="button"
                 disabled={sedangMemuat}
                 onClick={() => hapusSatuChip(chip.kunci)}
-                aria-label={`Hapus penyaring ${chip.label}`}
+                aria-label={`Hapus filter ${chip.label}`}
                 className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/15 hover:text-primary"
               >
                 <X aria-hidden="true" className="size-3" />
@@ -168,22 +166,25 @@ export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, 
       <Dialog open={terbuka} onOpenChange={setTerbuka}>
         <DialogContent className="p-6 sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-bold">Penyaring Log Audit</DialogTitle>
+            <DialogTitle className="font-heading text-lg font-bold">Filter Log Audit</DialogTitle>
             <DialogDescription>
-              Saring riwayat aktivitas berdasarkan pelaku, objek, jenis aksi, ID rekaman, atau rentang tanggal (WIB).
+              Filter riwayat aktivitas berdasarkan pelaku, objek, jenis aksi, ID rekaman, atau rentang tanggal (WIB).
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={terapkan} className="mt-2 flex flex-col gap-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <PilihanModal
-                id="penyaring-pelaku"
-                label="Pelaku"
-                nilai={draf.pelaku}
-                opsi={opsi.pelaku}
-                placeholder="Semua pelaku"
-                onUbah={(v) => setDraf((s) => ({ ...s, pelaku: v }))}
-              />
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="filter-pelaku">Pelaku</Label>
+                <PilihanCari
+                  id="filter-pelaku"
+                  nilai={draf.pelaku}
+                  opsi={opsi.pelaku}
+                  placeholder="Semua pelaku (ketik nama)"
+                  pesanTidakCocok="Pelaku tidak ditemukan."
+                  onUbah={(v) => setDraf((s) => ({ ...s, pelaku: v }))}
+                />
+              </div>
               <PilihanModal
                 id="penyaring-objek"
                 label="Objek"
@@ -255,7 +256,7 @@ export function BilahPenyaringAudit({ judulId, ringkasanEntri, nilaiAwal, opsi, 
                   Batal
                 </Button>
                 <Button type="submit" disabled={rentangTerbalik} iconStart={<Search aria-hidden="true" />}>
-                  Terapkan penyaring
+                  Terapkan filter
                 </Button>
               </div>
             </DialogFooter>

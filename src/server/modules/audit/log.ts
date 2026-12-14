@@ -13,7 +13,7 @@ import type { LingkupPeran } from "@/lib/constants/roles";
  * yang diubah (kolom `fakultas_id`, `prodi_id`).
  */
 
-export const UKURAN_HALAMAN = 50;
+export const UKURAN_HALAMAN = 20;
 
 /**
  * Syarat lingkup baca log menurut peran aktif (fungsi murni). `null` berarti peran itu tidak boleh

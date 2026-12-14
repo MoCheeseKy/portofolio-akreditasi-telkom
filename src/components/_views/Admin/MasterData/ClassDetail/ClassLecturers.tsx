@@ -6,6 +6,7 @@ import { UserMinus } from "lucide-react";
 
 import { KonfirmasiAksi } from "@/components/_shared/ConfirmAction";
 import { TabelData, type FiturTabel } from "@/components/_shared/DataTable";
+import { BidangPilihanCari } from "@/components/_shared/FormFields/ComboboxField";
 import { BidangPilihan, type OpsiPilihan } from "@/components/_shared/FormFields/SelectField";
 import { DialogFormulir } from "@/components/_shared/FormDialog";
 import type { PeranPengampu } from "@/generated/prisma/enums";
@@ -98,11 +99,13 @@ function FormulirPengampu({ kelasId, awal, opsiDosen }: { kelasId: number; awal?
           {awal ? (
             <input type="hidden" name="dosenId" value={awal.dosenId} />
           ) : (
-            <BidangPilihan
+            <BidangPilihanCari
               name="dosenId"
               label="Dosen"
               opsi={opsiDosen}
               nilaiAwal={nilai("dosenId", undefined)}
+              placeholder="Ketik nama atau kode dosen"
+              pesanTidakCocok="Dosen tidak ditemukan."
               galat={galat.dosenId}
               pesanKosong="Semua dosen aktif sudah menjadi pengampu kelas ini."
             />

@@ -7,6 +7,7 @@ import { UserMinus } from "lucide-react";
 import { KonfirmasiAksi } from "@/components/_shared/ConfirmAction";
 import { TabelData, type FiturTabel } from "@/components/_shared/DataTable";
 import { BidangIsian } from "@/components/_shared/FormFields/InputField";
+import { BidangPilihanCari } from "@/components/_shared/FormFields/ComboboxField";
 import { BidangPilihan, type OpsiPilihan } from "@/components/_shared/FormFields/SelectField";
 import { DialogFormulir } from "@/components/_shared/FormDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -127,11 +128,13 @@ function FormulirKaprodi({ opsiProdi, opsiDosen, hariIni }: { opsiProdi: OpsiPil
             galat={galat.prodiId}
             pesanKosong="Semua program studi aktif sudah memiliki Kaprodi. Akhiri penugasan lama untuk menggantinya."
           />
-          <BidangPilihan
+          <BidangPilihanCari
             name="dosenId"
             label="Dosen"
             opsi={opsiDosen}
             nilaiAwal={nilai("dosenId")}
+            placeholder="Ketik nama atau kode dosen"
+            pesanTidakCocok="Dosen tidak ditemukan."
             galat={galat.dosenId}
             pesanKosong="Belum ada dosen aktif."
           />

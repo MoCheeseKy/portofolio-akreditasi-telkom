@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
+import { KakiPaginasi } from "@/components/_shared/TablePagination";
 
 import { AksesDitolak } from "@/components/_shared/AccessDenied";
 import { Halaman } from "@/components/_shared/PageContainer";
@@ -88,14 +88,12 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
     chipAktif.push({ kunci: "sampai", label: "Sampai", nilaiTampil: penyaring.sampai });
   }
 
-  const ringkasanEntri = jumlah === 0 ? "Tidak ada entri" : `Menampilkan ${awal}–${akhir} dari ${jumlah} entri`;
-
   return (
     <div className="flex flex-col gap-4">
       {tidakValid.length > 0 && (
         <Alert>
           <AlertDescription>
-            Penyaring berikut tidak valid sehingga diabaikan: {tidakValid.join(", ")}. Periksa isiannya, lalu terapkan lagi.
+            Filter berikut tidak valid sehingga diabaikan: {tidakValid.join(", ")}. Periksa isiannya, lalu terapkan lagi.
           </AlertDescription>
         </Alert>
       )}
@@ -103,7 +101,6 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
       <section aria-labelledby="judul-log" className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
         <BilahPenyaringAudit
           judulId="judul-log"
-          ringkasanEntri={ringkasanEntri}
           nilaiAwal={nilaiAwal}
           opsi={opsiModal}
           chipAktif={chipAktif}
@@ -118,13 +115,13 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
               <p className="text-sm font-medium text-foreground">Tidak ada aktivitas yang cocok</p>
               <p className="text-xs text-muted-foreground">
                 {chipAktif.length > 0
-                  ? "Coba ubah atau hapus sebagian penyaring untuk melihat riwayat perubahan lainnya."
+                  ? "Coba ubah atau hapus sebagian filter untuk melihat riwayat perubahan lainnya."
                   : "Belum ada catatan perubahan data dalam lingkup peran aktif Anda."}
               </p>
             </div>
             {chipAktif.length > 0 && (
               <Link href="/audit" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                Atur ulang penyaring
+                Atur ulang filter
               </Link>
             )}
           </div>
@@ -205,40 +202,31 @@ async function Isi({ syarat, parameter }: { syarat: Syarat; parameter: Record<st
           </div>
         )}
 
-        {jumlahHalaman > 1 && (
-          <nav aria-label="Halaman log audit" className="flex items-center justify-between gap-2 border-t border-border pt-4">
-            <TautanHalaman penyaring={penyaring} halaman={penyaring.halaman - 1} aktif={penyaring.halaman > 1}>
-              <ChevronLeft aria-hidden="true" /> Sebelumnya
-            </TautanHalaman>
-            <span className="text-xs text-muted-foreground sm:text-sm">
-              Halaman {Math.min(penyaring.halaman, jumlahHalaman)} dari {jumlahHalaman}
-            </span>
-            <TautanHalaman penyaring={penyaring} halaman={penyaring.halaman + 1} aktif={penyaring.halaman < jumlahHalaman}>
-              Berikutnya <ChevronRight aria-hidden="true" />
-            </TautanHalaman>
-          </nav>
-        )}
+        <KakiPaginasi
+          jumlah={jumlah}
+          awal={awal}
+          akhir={akhir}
+          halaman={Math.min(penyaring.halaman, jumlahHalaman)}
+          jumlahHalaman={jumlahHalaman}
+          labelNav="Halaman log audit"
+          sebelum={{
+            disabled: penyaring.halaman <= 1,
+            href: penyaring.halaman > 1 ? tautanHalamanAudit(penyaring, penyaring.halaman - 1) : null,
+          }}
+          berikut={{
+            disabled: penyaring.halaman >= jumlahHalaman,
+            href: penyaring.halaman < jumlahHalaman ? tautanHalamanAudit(penyaring, penyaring.halaman + 1) : null,
+          }}
+        />
       </section>
     </div>
   );
 }
 
-function TautanHalaman({ penyaring, halaman, aktif, children }: { penyaring: PenyaringLog; halaman: number; aktif: boolean; children: ReactNode }) {
-  const kelas = buttonVariants({ variant: "outline", size: "sm" });
-  if (!aktif) {
-    return (
-      <span aria-disabled="true" className={`${kelas} pointer-events-none opacity-50`}>
-        {children}
-      </span>
-    );
-  }
+function tautanHalamanAudit(penyaring: PenyaringLog, halaman: number): string {
   const parameter = new URLSearchParams();
   for (const [k, v] of Object.entries({ ...penyaring, halaman })) {
     if (v !== undefined) parameter.set(k, String(v));
   }
-  return (
-    <Link href={`/audit?${parameter.toString()}`} className={kelas}>
-      {children}
-    </Link>
-  );
+  return `/audit?${parameter.toString()}`;
 }

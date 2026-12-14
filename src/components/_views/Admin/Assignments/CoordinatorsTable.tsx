@@ -7,7 +7,8 @@ import { UserCheck, UserMinus } from "lucide-react";
 import { KonfirmasiAksi } from "@/components/_shared/ConfirmAction";
 import { PilihPeriode } from "@/components/_shared/PeriodSelector";
 import { TabelData, type FiturTabel } from "@/components/_shared/DataTable";
-import { BidangPilihan, type OpsiPilihan } from "@/components/_shared/FormFields/SelectField";
+import { BidangPilihanCari } from "@/components/_shared/FormFields/ComboboxField";
+import { type OpsiPilihan } from "@/components/_shared/FormFields/SelectField";
 import { DialogFormulir } from "@/components/_shared/FormDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -126,11 +127,13 @@ function FormulirKoordinator({ baris, periodeId, opsiDosen }: { baris: BarisKoor
         <>
           <input type="hidden" name="mataKuliahId" value={baris.mataKuliahId} />
           <input type="hidden" name="periodeAkademikId" value={periodeId} />
-          <BidangPilihan
+          <BidangPilihanCari
             name="dosenId"
             label="Dosen"
             opsi={opsiDosen}
             nilaiAwal={nilai("dosenId", awal)}
+            placeholder="Ketik nama atau kode dosen"
+            pesanTidakCocok="Dosen tidak ditemukan."
             galat={galat.dosenId}
             keterangan={
               baris.koordinatorId === null && baris.usulanId !== null

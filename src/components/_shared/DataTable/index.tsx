@@ -17,11 +17,10 @@ import {
   useTable,
   type TableOptions,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
-import { cn } from "cn";
+import { ArrowDown, ArrowUp, ArrowUpDown, Search, X } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { KakiPaginasi } from "@/components/_shared/TablePagination";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /** Fitur tabel bersama: pencarian, pengurutan, dan halaman di sisi klien. */
@@ -69,20 +68,38 @@ export function TabelData<TData extends object>({
   idBaris,
 }: TabelDataProps<TData>) {
   const [cari, setCari] = useState("");
+  const [halamanIndex, setHalamanIndex] = useState(0);
+
+  function ubahCari(nilaiBaru: string) {
+    setCari(nilaiBaru);
+    setHalamanIndex(0);
+  }
+
   const table = useTable({
     features: fiturTabel,
     columns: kolom,
     data,
     getRowId: idBaris ? (baris) => idBaris(baris) : undefined,
     globalFilterFn: "includesString",
-    state: { globalFilter: cari },
-    onGlobalFilterChange: (nilai) => setCari(typeof nilai === "function" ? nilai(cari) : String(nilai ?? "")),
-    initialState: { pagination: { pageIndex: 0, pageSize: UKURAN_HALAMAN } },
+    state: {
+      globalFilter: cari,
+      pagination: { pageIndex: halamanIndex, pageSize: UKURAN_HALAMAN },
+    },
+    onGlobalFilterChange: (nilai) => ubahCari(typeof nilai === "function" ? nilai(cari) : String(nilai ?? "")),
+    onPaginationChange: (pembaru) => {
+      const berikut =
+        typeof pembaru === "function" ? pembaru({ pageIndex: halamanIndex, pageSize: UKURAN_HALAMAN }) : pembaru;
+      setHalamanIndex(berikut.pageIndex);
+    },
   });
 
   const baris = table.getRowModel().rows;
   const jumlah = table.getFilteredRowModel().rows.length;
   const { pageIndex, pageSize } = table.state.pagination;
+  const jumlahHalaman = Math.max(1, table.getPageCount());
+  if (halamanIndex >= jumlahHalaman) {
+    setHalamanIndex(jumlahHalaman - 1);
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -92,7 +109,7 @@ export function TabelData<TData extends object>({
           <Input
             type="text"
             value={cari}
-            onChange={(e) => setCari(e.target.value)}
+            onChange={(e) => ubahCari(e.target.value)}
             placeholder={placeholderCari}
             aria-label={placeholderCari}
             className="pr-8 pl-9"
@@ -100,7 +117,7 @@ export function TabelData<TData extends object>({
           {cari && (
             <button
               type="button"
-              onClick={() => setCari("")}
+              onClick={() => ubahCari("")}
               aria-label="Bersihkan pencarian"
               className="absolute top-1/2 right-2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
@@ -171,36 +188,15 @@ export function TabelData<TData extends object>({
         </Table>
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-2 pt-1 text-xs text-muted-foreground sm:flex-row">
-        <p aria-live="polite">
-          {jumlah === 0
-            ? "0 data"
-            : `Menampilkan ${pageIndex * pageSize + 1}–${Math.min((pageIndex + 1) * pageSize, jumlah)} dari ${jumlah} data`}
-        </p>
-        <div className={cn("flex items-center gap-2", table.getPageCount() <= 1 && "hidden")}>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-            aria-label="Halaman sebelumnya"
-          >
-            <ChevronLeft />
-          </Button>
-          <span className="tabular-nums">
-            Halaman {pageIndex + 1} dari {table.getPageCount()}
-          </span>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-            aria-label="Halaman berikutnya"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-      </div>
+      <KakiPaginasi
+        jumlah={jumlah}
+        awal={jumlah === 0 ? 0 : pageIndex * pageSize + 1}
+        akhir={Math.min((pageIndex + 1) * pageSize, jumlah)}
+        halaman={pageIndex + 1}
+        jumlahHalaman={table.getPageCount()}
+        sebelum={{ onClick: () => table.previousPage(), disabled: !table.getCanPreviousPage() }}
+        berikut={{ onClick: () => table.nextPage(), disabled: !table.getCanNextPage() }}
+      />
     </div>
   );
 }
